@@ -1,0 +1,36 @@
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parent.parent
+
+ExternalMode = Literal["live", "replay", "record"]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+
+    database_url: str = f"sqlite:///{(ROOT / 'var' / 'app.db').as_posix()}"
+    storage_dir: Path = ROOT / "var" / "storage"
+    call_cache_dir: Path = ROOT / "var" / "call_cache"
+
+    # Replay is the default so that nothing spends money or needs a network by accident.
+    external_calls: ExternalMode = "replay"
+    external_cache_bypass: bool = False
+
+    sarvam_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str | None = None
+    openrouter_fallback_model: str | None = None
+    gmail_client_secret_path: Path | None = None
+    gmail_mailbox: str | None = None
+
+    bank_fingerprint_key: SecretStr = SecretStr("dev-only-change-me")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
