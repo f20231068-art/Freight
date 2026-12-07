@@ -38,7 +38,7 @@ _PATTERNS = tuple(
     (
         charge_type,
         re.compile(
-            r"(?:" + "|".join(map(re.escape, words)) + r")(?:es|s)?",  # plurals included
+            r"\b(?:" + "|".join(map(re.escape, words)) + r")(?:es|s)?\b",  # plurals included
             re.IGNORECASE,
         ),
     )
@@ -80,6 +80,7 @@ _STOP = frozenset(
     "to from the a of for per and charge charges fee service services load flat".split()
 )
 SAME_WORD = 0.85
+_OCEAN_WORDS = frozenset({"freight", "cargo", "shipment", "waybill", "container"})
 
 
 def _expanded(description: str) -> list[str]:
@@ -87,9 +88,14 @@ def _expanded(description: str) -> list[str]:
     text = (description or "").lower().replace("\u2192", " to ").replace("->", " to ")
     for pattern, replacement in _PHRASES:
         text = re.sub(pattern, replacement, text)
+    tokens = re.findall(r"[a-z0-9]+", text)
     found: list[str] = []
-    for token in re.findall(r"[a-z0-9]+", text):
-        if not any(c.isdigit() for c in token):
+    for token, following in zip(tokens, [*tokens[1:], ""], strict=True):
+        if any(c.isdigit() for c in token):
+            continue
+        if token == "sea" and following in _OCEAN_WORDS:  # sea freight, not Seattle
+            found.append(token)
+        else:
             found.extend(_ALIASES.get(token, token).split())
     return found
 
@@ -106,9 +112,13 @@ _CITY = re.compile(r"\b(?:" + "|".join(_CITIES) + r")\b")
 
 
 def _route(description: str) -> tuple[str, str] | None:
-    """(first, last) of the known cities named, in the order written."""
-    cities = _CITY.findall(" ".join(_expanded(description)))
-    return (cities[0], cities[-1]) if len(cities) >= 2 else None
+    """(origin, destination) from the known cities named; "to B from A" reads as A to B."""
+    tokens = _expanded(description)
+    cities = _CITY.findall(" ".join(tokens))
+    if len(cities) < 2:
+        return None
+    backwards = "to" in tokens and "from" in tokens and tokens.index("to") < tokens.index("from")
+    return (cities[-1], cities[0]) if backwards else (cities[0], cities[-1])
 
 
 def different_route(a: str, b: str) -> bool:
@@ -117,12 +127,18 @@ def different_route(a: str, b: str) -> bool:
     return bool(first and second) and first != second
 
 
+_HYPHEN_ROUTE = re.compile(r"\b([a-z]{3,})\s*-\s*([a-z]{3,})\b")
+
+
 def reversed_direction(a: str, b: str) -> bool:
-    """For places not in the city list: "X to Y" against "Y to X"."""
+    """For places not in the city list: "X to Y" or "X-Y" against its mirror image."""
 
     def ends(description):
         tokens = _expanded(description)
-        if tokens.count("to") != 1:
+        if "to" not in tokens:
+            pair = _HYPHEN_ROUTE.search((description or "").lower())
+            return pair.groups() if pair else None
+        if tokens.count("to") != 1 or "from" in tokens:
             return None
         at = tokens.index("to")
         before = [t for t in tokens[:at] if t not in _STOP]

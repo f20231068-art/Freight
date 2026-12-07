@@ -1,0 +1,1845 @@
+[
+  {
+    "id": "PO-ACC-001",
+    "title": "$250 side: exactly at the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9250.00",
+      "total": "9250.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "250.00",
+          "amount": "250.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: cap = min(250, 5% of 9250) = 250; not more than."
+  },
+  {
+    "id": "PO-ACC-002",
+    "title": "$250 side: one cent over",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9250.01",
+      "total": "9250.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "250.01",
+          "amount": "250.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 250.01 > 250."
+  },
+  {
+    "id": "PO-ACC-003",
+    "title": "5% side: exactly at the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2000.00",
+      "total": "2000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1900.00",
+          "amount": "1900.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 5% of net 2000.00 = 100.00."
+  },
+  {
+    "id": "PO-ACC-004",
+    "title": "5% side: one cent over",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2000.01",
+      "total": "2000.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1900.00",
+          "amount": "1900.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.01",
+          "amount": "100.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 100.01 > 5% of 2000.01 = 100.0005."
+  },
+  {
+    "id": "PO-ACC-005",
+    "title": "Two uncovered charges are totalled and exceed the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9300.00",
+      "total": "9300.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "150.00",
+          "amount": "150.00"
+        },
+        {
+          "description": "Chassis",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "150.00",
+          "amount": "150.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 300 > 250 although each is under."
+  },
+  {
+    "id": "PO-ACC-006",
+    "title": "Two uncovered charges totalling exactly the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9250.00",
+      "total": "9250.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "125.00",
+          "amount": "125.00"
+        },
+        {
+          "description": "Chassis",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "125.00",
+          "amount": "125.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 250 is not more than the cap."
+  },
+  {
+    "id": "PO-ACC-007",
+    "title": "Allowed accessorials do not count toward the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "10100.00",
+      "total": "10100.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "200.00",
+          "amount": "200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: detention is covered; only the 200 lumper is uncovered."
+  },
+  {
+    "id": "PO-ACC-008",
+    "title": "Large accessorial that is on the PO",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9900.00",
+      "total": "9900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: covered by the allowed list, so no note and no exception."
+  },
+  {
+    "id": "PO-ACC-009",
+    "title": "Cap uses net, not the tax-inclusive total",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2010.00",
+      "total": "2210.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1900.00",
+          "amount": "1900.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "110.00",
+          "amount": "110.00"
+        },
+        {
+          "description": "Sales tax",
+          "charge_type": null,
+          "qty": null,
+          "unit": null,
+          "unit_price": null,
+          "amount": "200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 5% of net 2010.00 = 100.50 < 110 (5% of the total would have allowed it)."
+  },
+  {
+    "id": "PO-ACC-010",
+    "title": "Unspecified lump exactly at the $250 cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9250.00",
+      "total": "9250.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "250.00",
+          "amount": "250.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: within the cap."
+  },
+  {
+    "id": "PO-ACC-011",
+    "title": "Unspecified lump one cent over the $250 cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9250.01",
+      "total": "9250.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "250.01",
+          "amount": "250.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: unspecified lines of 250.01 exceed the cap of 250.00, so ACCESSORIAL_UNSPECIFIED."
+  },
+  {
+    "id": "PO-ACC-012",
+    "title": "Unspecified lump exactly at the 5% cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2000.00",
+      "total": "2000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1900.00",
+          "amount": "1900.00"
+        },
+        {
+          "description": "Miscellaneous",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 5% of 2000.00."
+  },
+  {
+    "id": "PO-ACC-013",
+    "title": "Unspecified lump one cent over the 5% cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2000.01",
+      "total": "2000.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1900.00",
+          "amount": "1900.00"
+        },
+        {
+          "description": "Miscellaneous",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.01",
+          "amount": "100.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 100.01 exceeds 5% of the invoice net (100.0005), so ACCESSORIAL_UNSPECIFIED."
+  },
+  {
+    "id": "PO-ACC-014",
+    "title": "Several unspecified lumps are totalled",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9260.00",
+      "total": "9260.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Misc",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "130.00",
+          "amount": "130.00"
+        },
+        {
+          "description": "Other charges",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "130.00",
+          "amount": "130.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 260 > 250."
+  },
+  {
+    "id": "PO-ACC-015",
+    "title": "Named and unspecified totals are tested separately",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9400.00",
+      "total": "9400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "200.00",
+          "amount": "200.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "200.00",
+          "amount": "200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: ACCESSORIAL_NOT_ON_PO excludes unspecified lines; each bucket is within 250."
+  },
+  {
+    "id": "PO-ACC-016",
+    "title": "Named charges over the cap while the lump is within it",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9400.00",
+      "total": "9400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: one rule fires and the other bucket still earns the within-cap note."
+  },
+  {
+    "id": "PO-ACC-017",
+    "title": "Both buckets over the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9600.00",
+      "total": "9600.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO",
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: named and unspecified totals of 300 each exceed the 250 cap, so both rules fire."
+  },
+  {
+    "id": "PO-ACC-018",
+    "title": "Unspecified is uncovered even if listed as allowed",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "unspecified_accessorial"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9300.00",
+      "total": "9300.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Accessorials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: unspecified_accessorial lines are always uncovered."
+  },
+  {
+    "id": "PO-ACC-019",
+    "title": "Empty allowed list: allowed types come from the PO lines",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          },
+          {
+            "line_no": 2,
+            "charge_type": "detention",
+            "description": "Detention",
+            "unit": "hour",
+            "unit_rate": "75.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9600.00",
+      "total": "9600.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "4",
+          "unit": "hour",
+          "unit_price": "75.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: detention is matched to its PO line; lumper has none and is 300 > 250."
+  },
+  {
+    "id": "PO-ACC-020",
+    "title": "Matched PO line is covered even if its type is missing from the allowed list",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          },
+          {
+            "line_no": 2,
+            "charge_type": "detention",
+            "description": "Detention",
+            "unit": "hour",
+            "unit_rate": "75.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9300.00",
+      "total": "9300.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "4",
+          "unit": "hour",
+          "unit_price": "75.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: a matched line is covered."
+  },
+  {
+    "id": "PO-ACC-021",
+    "title": "Uncovered fuel surcharge within the cap",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9200.00",
+      "total": "9200.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Fuel surcharge",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "200.00",
+          "amount": "200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: fuel_surcharge is ancillary and within the cap."
+  },
+  {
+    "id": "PO-ACC-022",
+    "title": "Unrounded 5% cap: the cent below it is within",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.10",
+      "total": "1000.10",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "950.10",
+          "amount": "950.10"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "50.00",
+          "amount": "50.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: the cap is exactly 50.005 and 50.00 does not exceed it."
+  },
+  {
+    "id": "PO-ACC-023",
+    "title": "Unrounded 5% cap: the cent above it exceeds",
+    "category": "accessorials",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.10",
+      "total": "1000.10",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "950.09",
+          "amount": "950.09"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "50.01",
+          "amount": "50.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: compared without rounding, 50.01 exceeds 50.005."
+  }
+]

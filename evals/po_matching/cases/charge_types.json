@@ -1,0 +1,1666 @@
+[
+  {
+    "id": "PO-CHG-001",
+    "title": "'Det' as a whole word is detention",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Det 3 hrs",
+          "charge_type": null,
+          "qty": "1",
+          "unit": null,
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2 order 4: det is detention, which is allowed."
+  },
+  {
+    "id": "PO-CHG-002",
+    "title": "'Detroit' is not detention",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Detroit yard move",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: keywords match whole words only; the line is 'other', uncovered ancillary above the 250 cap."
+  },
+  {
+    "id": "PO-CHG-003",
+    "title": "FSC is fuel surcharge",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "FSC",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 3: fsc is fuel_surcharge, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-004",
+    "title": "'Fuel surcharge' is not the 'fuel' type",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Fuel surcharge",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: fuel_surcharge is tested before fuel; fuel on the allowed list does not cover it."
+  },
+  {
+    "id": "PO-CHG-005",
+    "title": "'Fuel tax' is tax, not fuel",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5000.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Fuel tax",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2 order 1: tax wins, and tax lines are not checked."
+  },
+  {
+    "id": "PO-CHG-006",
+    "title": "Customs duty is not tax and must be on the PO",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Customs duty",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2 order 15: customs_duty is ancillary and not allowed."
+  },
+  {
+    "id": "PO-CHG-007",
+    "title": "Extracted charge type overrides keywords",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "drayage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.00",
+      "total": "900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Yard move",
+          "charge_type": "drayage",
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: a type given on the invoice is used as is."
+  },
+  {
+    "id": "PO-CHG-008",
+    "title": "'Lift gate' written as two words",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "liftgate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Lift gate",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 8: 'lift gate' is liftgate, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-009",
+    "title": "'Unloading' is lumper",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "lumper"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Unloading",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 6: 'unloading' is lumper, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-010",
+    "title": "'Truck ordered not used' is TONU",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "tonu"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Truck ordered not used",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 7: the phrase is tonu, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-011",
+    "title": "'Terminal handling' is a terminal fee, not handling",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "handling"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Terminal handling",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: terminal_fee is tested before handling, so it is not covered."
+  },
+  {
+    "id": "PO-CHG-012",
+    "title": "'Pallet handling' is handling",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "handling"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Pallet handling",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 19: the line is handling, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-013",
+    "title": "'Misc' is an unspecified accessorial",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Misc",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_UNSPECIFIED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2 order 24; 400 exceeds the cap of 250."
+  },
+  {
+    "id": "PO-CHG-014",
+    "title": "Tire work is parts, a primary type",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "labour"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "700.00",
+      "total": "700.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Technician labor",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Tire replacement",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_LINE_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: parts is primary; labour is covered, so the tire line is PO_LINE_NOT_ON_PO."
+  },
+  {
+    "id": "PO-CHG-015",
+    "title": "Diesel is the fuel type",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "fuel"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3500.00",
+      "total": "3500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Diesel",
+          "charge_type": null,
+          "qty": "1000",
+          "unit": "gallon",
+          "unit_price": "3.50",
+          "amount": "3500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 22: diesel is the primary type fuel, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-016",
+    "title": "Sales tax lines are ignored",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5000.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Sales tax",
+          "charge_type": null,
+          "qty": null,
+          "unit": null,
+          "unit_price": null,
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: tax is not checked against the PO."
+  },
+  {
+    "id": "PO-CHG-017",
+    "title": "'Port fee' is a terminal fee",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "terminal_fee"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5200.00",
+      "total": "5200.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Port fee",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "200.00",
+          "amount": "200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2, order 17: 'port fee' is terminal_fee, which the PO allows."
+  },
+  {
+    "id": "PO-CHG-018",
+    "title": "'Documentation' fee not on the PO within the cap",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5075.00",
+      "total": "5075.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Documentation fee",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "75.00",
+          "amount": "75.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "ACCESSORIAL_WITHIN_CAP"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2 order 16; 75 is within min(250, 5% of 5075)."
+  },
+  {
+    "id": "PO-CHG-019",
+    "title": "Layover, hazmat, tolls, demurrage, inside delivery and wharfage keywords",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "layover",
+          "hazmat",
+          "tolls",
+          "demurrage",
+          "inside_delivery",
+          "terminal_fee"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "6800.00",
+      "total": "6800.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Layover",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Hazardous materials",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Toll",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Demurrage",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Inside delivery",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        },
+        {
+          "description": "Wharfage",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: each keyword resolves to a type on the allowed list; a miss would be 300 over the 250 cap."
+  },
+  {
+    "id": "PO-CHG-020",
+    "title": "'Fuel surcharges' is fuel_surcharge, not fuel",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Fuel surcharges",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: a trailing s is allowed, so this is the ancillary fuel_surcharge and not on the allowed list."
+  },
+  {
+    "id": "PO-CHG-021",
+    "title": "Plural 'Detentions' is detention",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5400.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Detentions",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "400.00",
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: a trailing s is allowed."
+  },
+  {
+    "id": "PO-CHG-022",
+    "title": "'Taxes' is tax",
+    "category": "charge_types",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5000.00",
+      "total": "5400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        },
+        {
+          "description": "Taxes",
+          "charge_type": null,
+          "qty": null,
+          "unit": null,
+          "unit_price": null,
+          "amount": "400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 2: a trailing es is allowed, and tax lines are not checked."
+  }
+]

@@ -1,0 +1,1686 @@
+[
+  {
+    "id": "PO-BAL-001",
+    "title": "Split billing: third invoice fills the PO exactly",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "9000.00",
+        "billed": "6000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3000.00",
+      "total": "3000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "3000.00",
+          "amount": "3000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: equal to available."
+  },
+  {
+    "id": "PO-BAL-002",
+    "title": "Split billing: third invoice within tolerance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "9000.00",
+        "billed": "6000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3060.00",
+      "total": "3060.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "3060.00",
+          "amount": "3060.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "WITHIN_TOLERANCE"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: tolerance 60 on available 3000."
+  },
+  {
+    "id": "PO-BAL-003",
+    "title": "Split billing: third invoice tips over, cumulative still within",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "9000.00",
+        "billed": "6000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3100.00",
+      "total": "3100.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "3100.00",
+          "amount": "3100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 3100 > 3060 with money billed; 9100 is not above 9000 + 180."
+  },
+  {
+    "id": "PO-BAL-004",
+    "title": "Cumulative total exactly at approved plus tolerance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "9000.00",
+        "billed": "6000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3180.00",
+      "total": "3180.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "3180.00",
+          "amount": "3180.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5 TOL-07: 6000 + 3180 = 9180 is not above 9180."
+  },
+  {
+    "id": "PO-BAL-005",
+    "title": "Cumulative total one cent above",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "9000.00",
+        "billed": "6000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "3180.01",
+      "total": "3180.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "3180.01",
+          "amount": "3180.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5, TOL-07: billed 6000 plus 3180.01 is one cent above approved 9000 plus 180 tolerance."
+  },
+  {
+    "id": "PO-BAL-006",
+    "title": "Nothing billed or reserved: far over is only a tolerance breach",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "12000.00",
+      "total": "12000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "12000.00",
+          "amount": "12000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: TOL-04 needs billed+reserved above 0 and TOL-07 needs billed above 0."
+  },
+  {
+    "id": "PO-BAL-007",
+    "title": "Reserved money: amount equal to the remaining balance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "4000.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "6000.00",
+      "total": "6000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "6000.00",
+          "amount": "6000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 1: available is 6000."
+  },
+  {
+    "id": "PO-BAL-008",
+    "title": "Reserved money: within tolerance of the remaining balance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "4000.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "6120.00",
+      "total": "6120.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "6120.00",
+          "amount": "6120.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "WITHIN_TOLERANCE"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 120 on 6000."
+  },
+  {
+    "id": "PO-BAL-009",
+    "title": "Reserved money is not spendable",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "4000.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "6500.00",
+      "total": "6500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "6500.00",
+          "amount": "6500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: over 6120 while reserved is above 0; billed is 0 so no cumulative."
+  },
+  {
+    "id": "PO-BAL-010",
+    "title": "Available exactly zero through billing",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "10000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "100.00",
+      "total": "100.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: tolerance on 0 is 0; 10100 is within approved plus 200."
+  },
+  {
+    "id": "PO-BAL-011",
+    "title": "Available exactly zero through reservations",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "10000.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "100.00",
+      "total": "100.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: other invoices hold the whole PO."
+  },
+  {
+    "id": "PO-BAL-012",
+    "title": "Negative availability: no tolerance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "9000.00",
+        "reserved": "1500.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "50.00",
+      "total": "50.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "50.00",
+          "amount": "50.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: available -500, tolerance 0; billed+amount 9050 is under approved."
+  },
+  {
+    "id": "PO-BAL-013",
+    "title": "Over-billed PO",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "10500.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "300.00",
+      "total": "300.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "300.00",
+          "amount": "300.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: available -500 and billed+amount 10800 is above 10200 under any tolerance."
+  },
+  {
+    "id": "PO-BAL-014",
+    "title": "Fully billed status with money apparently left",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "fully_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "5000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.00",
+      "total": "1000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1000.00",
+          "amount": "1000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5 TOL-04: status fully_billed alone raises insufficient funds."
+  },
+  {
+    "id": "PO-BAL-015",
+    "title": "Cumulative uses the $500 cap on approved: exactly at it",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "40000.00",
+        "billed": "39000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1500.00",
+      "total": "1500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1500.00",
+          "amount": "1500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: tolerance on approved is 500, so 40500 is not above."
+  },
+  {
+    "id": "PO-BAL-016",
+    "title": "Cumulative uses the $500 cap on approved: one cent above",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "40000.00",
+        "billed": "39000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1500.01",
+      "total": "1500.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "1500.01",
+          "amount": "1500.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 39000 plus 1500.01 is one cent above approved 40000 plus the 500 cap."
+  },
+  {
+    "id": "PO-BAL-017",
+    "title": "Cumulative uses the PO tolerance override: within",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "8000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": "0.05",
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2400.00",
+      "total": "2400.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "2400.00",
+          "amount": "2400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: approved tolerance min(500, 500); 10400 is not above 10500, while 2400 exceeds 2000 + 100."
+  },
+  {
+    "id": "PO-BAL-018",
+    "title": "Cumulative uses the PO tolerance override: above",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "8000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": "0.05",
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "2500.01",
+      "total": "2500.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "2500.01",
+          "amount": "2500.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 10500.01 > 10500."
+  },
+  {
+    "id": "PO-BAL-019",
+    "title": "Under-billing: one cent below half",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "4999.99",
+      "total": "4999.99",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "4999.99",
+          "amount": "4999.99"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "UNDER_BILLED"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: below 50% of available 10000."
+  },
+  {
+    "id": "PO-BAL-020",
+    "title": "Under-billing: exactly half",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "5000.00",
+      "total": "5000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "5000.00",
+          "amount": "5000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: the test is strictly below 50%."
+  },
+  {
+    "id": "PO-BAL-021",
+    "title": "Small invoice on a multi-shipment PO",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "500.00",
+      "total": "500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "500.00",
+          "amount": "500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: UNDER_BILLED needs single_shipment."
+  },
+  {
+    "id": "PO-BAL-022",
+    "title": "Under-billing is measured against available, not approved",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "10000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "6000.00",
+      "total": "6000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "6000.00",
+          "amount": "6000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 6000 is 60% of available 10000 though 30% of approved."
+  },
+  {
+    "id": "PO-BAL-023",
+    "title": "Under-billing of a reduced balance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "8000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.00",
+      "total": "900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass_with_note",
+      "rules": [],
+      "notes": [
+        "UNDER_BILLED"
+      ],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: below half of available 2000."
+  },
+  {
+    "id": "PO-BAL-024",
+    "title": "Negative availability does not zero the cumulative tolerance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "1000.00",
+        "billed": "900.00",
+        "reserved": "200.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "110.00",
+      "total": "110.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "110.00",
+          "amount": "110.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: TOL-07 keeps its tolerance of 20, and 1010 does not exceed 1020."
+  },
+  {
+    "id": "PO-BAL-025",
+    "title": "Negative availability: cumulative fires beyond its own tolerance",
+    "category": "balance",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "1000.00",
+        "billed": "900.00",
+        "reserved": "200.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "120.01",
+      "total": "120.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "120.01",
+          "amount": "120.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: 900 + 120.01 exceeds 1000 + 20."
+  }
+]

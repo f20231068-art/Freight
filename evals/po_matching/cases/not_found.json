@@ -1,0 +1,1347 @@
+[
+  {
+    "id": "PO-NF-001",
+    "title": "Unknown number while one PO fits: suggest, never auto-match",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: a stated number that fails M1-M3 raises PO_NOT_FOUND; the M4 candidate is only a suggestion."
+  },
+  {
+    "id": "PO-NF-002",
+    "title": "Unknown number and the only other PO is closed: no suggestion",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "closed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: suggestions are the M4 candidates; a closed PO is not one."
+  },
+  {
+    "id": "PO-NF-003",
+    "title": "Unknown number with two fitting POs: both suggested, not ambiguous",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-5522",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521",
+        "PO-5522"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: the rule stays PO_NOT_FOUND; all M4 candidates are listed as suggestions."
+  },
+  {
+    "id": "PO-NF-004",
+    "title": "Unknown number from an uncleared vendor: no inference confirmation",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": false
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: nothing was auto-matched, so there is no inferred match to raise PO_CONFIRM_INFERRED."
+  },
+  {
+    "id": "PO-NF-005",
+    "title": "Unknown number; only another vendor's PO would fit",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-7000",
+        "vendor_id": "V2",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3 M4 condition 1: another vendor's PO is never a candidate, so no suggestion."
+  },
+  {
+    "id": "PO-NF-006",
+    "title": "Unknown number: item fit filters the suggestions",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-6000",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "drayage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3 M4 condition 7: PO-6000 leaves the primary linehaul line uncovered, so only PO-5521 is suggested."
+  },
+  {
+    "id": "PO-NF-007",
+    "title": "Transposed digits are not fuzzy-matched",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5512",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: only exact, normalised, confusables and reference matching exist; a transposition fails all."
+  },
+  {
+    "id": "PO-NF-008",
+    "title": "A trailing suffix makes a different number",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521-A",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: normalisation keeps the letter A (5521A differs from 5521)."
+  },
+  {
+    "id": "PO-NF-009",
+    "title": "No partial or prefix matching of PO numbers",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-55210",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 55210 is not equal to 5521 on any key."
+  },
+  {
+    "id": "PO-NF-010",
+    "title": "A reference naming the vendor's closed PO is listed beside the M4 candidate",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-6000",
+        "vendor_id": "V1",
+        "status": "closed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [
+        "Ref 6000"
+      ],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521",
+        "PO-6000"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: POs named in reference fields and the M4 candidates are listed as suggestions; nothing is matched."
+  },
+  {
+    "id": "PO-NF-011",
+    "title": "Unknown number and the vendor has no PO at all",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: M1-M3 fail and there are no M4 candidates."
+  },
+  {
+    "id": "PO-NF-012",
+    "title": "Unknown number: the fitting PO lacks balance, so nothing is suggested",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "9000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3 M4 condition 5: 9000 exceeds available 1000 plus tolerance, so there is no suggestion."
+  },
+  {
+    "id": "PO-NF-013",
+    "title": "A printed unknown number is not rescued by a reference field",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [
+        "Ref 5521"
+      ],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: M3 applies only when no PO number is printed; the referenced PO is only suggested."
+  },
+  {
+    "id": "PO-NF-014",
+    "title": "Several hits that all belong to other vendors count as no match",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-05521",
+        "vendor_id": "V2",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO5521",
+        "vendor_id": "V3",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-6000",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO 5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-6000"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: two or more other-vendor hits are treated as no match, so PO_NOT_FOUND rather than a vendor mismatch."
+  },
+  {
+    "id": "PO-NF-015",
+    "title": "No notes when nothing is matched: bundled invoice",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": []
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-5521"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: no notes are produced without a matched PO, so no BUNDLED_INVOICE."
+  }
+]

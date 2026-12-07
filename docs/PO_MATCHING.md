@@ -78,11 +78,11 @@ OCR form `P0`); remove leading zeros. The confusables key additionally maps `O�
 
 - Within one step, if any hit belongs to the invoice's vendor, other vendors' hits are ignored.
 - Two or more of the vendor's POs matching at the same step → `PO_AMBIGUOUS`.
-- Two or more hits, all other vendors' → treated as no match. A single other-vendor hit stands
+- Two or more hits, all other vendors' → treated as no match, and no later step is tried. A single other-vendor hit stands
   (and raises `PO_VENDOR_MISMATCH`).
 - **A PO number is printed but M1–M2 fail → `PO_NOT_FOUND`.** Nothing is auto-matched, even if a
   reference field or one PO looks right; POs named in reference fields and the M4 candidates are
-  listed as suggestions (**new**).
+  listed as suggestions (**new**). Only the invoice vendor's POs are ever suggested from reference fields.
 
 ### M4 inference
 
@@ -104,7 +104,8 @@ Exactly one candidate → matched, `inferred`. Several → `PO_AMBIGUOUS` with c
 (most covered lines, then most rates agreeing). None → `PO_NOT_FOUND`, with the reason each of the
 vendor's POs was excluded.
 
-An inferred match for a vendor with `allow_po_inference = false` also raises `PO_CONFIRM_INFERRED`.
+An inferred match for a vendor with `allow_po_inference = false` also raises the exception
+`PO_CONFIRM_INFERRED`.
 
 ## 4. Checking invoice lines against PO lines (**new**, except the two LOGIC rules noted)
 
@@ -132,9 +133,11 @@ service services load flat`. Two words are the same if equal or at least 85% sim
 
 **Routes.** The known cities are the twelve above. If both descriptions name two or more of them and
 the (first, last) pair differs, **including the same pair reversed**, that PO line is not a candidate:
-no judge is asked. For other places, "X to Y" against "Y to X" is never matched by wording (step 3
-or 4); it goes to the judge. A description with no words left after filtering matches nothing by
-wording and goes to the judge.
+no judge is asked. "to B from A" reads as A to B. `sea` before freight, cargo, shipment, waybill or
+container is the ocean, not Seattle. A misspelt city is not a known city.
+For other places, "X to Y" or "X-Y" against its mirror image is never matched by wording (step 3 or
+4); that PO line is set aside and any other candidates are still matched, else it goes to the judge.
+A description (invoice or PO line) with no words left after filtering matches nothing by wording.
 
 1. Candidates = PO lines with the same charge type (an `other` invoice line: all PO lines).
 2. No candidates → the line is **unmatched**.
@@ -174,6 +177,9 @@ allowed list. It is **uncovered** if neither, and not unverified.
 - Quantity checks run only where the PO line has `max_qty`; rate checks only where it has `unit_rate`.
 - Quantity missing: counts as 1 when the PO unit is `load`; otherwise (including no PO unit) note
   `QTY_NOT_VERIFIABLE`.
+- A unit difference raises `RATE_MISMATCH` only where the PO line has a `unit_rate`. For `max_qty`,
+  a quantity in a different unit cannot be counted: note `QTY_NOT_VERIFIABLE`.
+- `other` lines are ancillary, so they count towards the accessorial cap.
 - A negative line is never netted against a line cap or an accessorial total.
 - The 5% cap is compared exactly, without rounding.
 - Several invoice lines matched to one PO line are added together for quantity and amount.
@@ -187,7 +193,7 @@ Any negative line → note `CREDIT_APPLIED` (E37).
 
 | Rule | Fires when | Effect on later checks |
 | --- | --- | --- |
-| `PO_VENDOR_MISMATCH` | The PO belongs to another vendor | **Stop.** No other checks |
+| `PO_VENDOR_MISMATCH` | The PO belongs to another vendor | **Stop.** No other checks or notes |
 | `PO_CLOSED` | Status `closed` or `cancelled` | Continue |
 | `PO_EXPIRED` | Status `expired`, or service date outside the window | Continue |
 | `CURRENCY_MISMATCH` | Currencies differ | Coverage rules still run; skip rate, quantity, line cap, accessorial cap, breakdown amount test and all balance rules and notes (`UNDER_BILLED` too) |

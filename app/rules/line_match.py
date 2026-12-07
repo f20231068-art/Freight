@@ -42,7 +42,10 @@ def _text_match(line: InvoiceLine, charge_type: str, candidates) -> POLine | Non
     if not mine:  # nothing but filler words: it says nothing about which item this is
         return None
     candidates = [
-        c for c in candidates if not ct.reversed_direction(line.description, c.description)
+        c
+        for c in candidates
+        if ct.words(c.description)  # a PO line of filler words says nothing either
+        and not ct.reversed_direction(line.description, c.description)
     ]
     same = [c for c in candidates if ct.identical(mine, ct.words(c.description))]
     if len(same) == 1:
