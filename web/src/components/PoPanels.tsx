@@ -2,6 +2,7 @@ import { Check, ChevronDown, Minus, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { isNegative, money, percent } from "../format";
+import { PoLink } from "./PoLink";
 import type { Allocation, Balance, Criterion } from "../types";
 
 const CRITERIA: Record<string, string> = {
@@ -24,7 +25,9 @@ export function WhyThisPo({
   allocation,
   chosen,
   byPerson,
+  from,
 }: {
+  from: string;
   allocation: Allocation[];
   chosen: string | null;
   byPerson: boolean;
@@ -80,6 +83,9 @@ export function WhyThisPo({
                     </span>
                   </li>
                 ))}
+                <li className="pl-6 text-[12px]">
+                  <PoLink po={a.po} from={from} label={`Open ${a.po}`} />
+                </li>
               </ul>
             )}
           </li>
@@ -89,7 +95,7 @@ export function WhyThisPo({
   );
 }
 
-export function PoBalance({ balance }: { balance: Balance }) {
+export function PoBalance({ balance, from }: { balance: Balance; from: string }) {
   const over = isNegative(balance.after);
   const billed = percent(balance.billed, balance.approved);
   const invoice = Math.min(100 - billed, percent(balance.invoice, balance.approved));
@@ -103,7 +109,7 @@ export function PoBalance({ balance }: { balance: Balance }) {
   return (
     <section aria-labelledby="balance" className="panel p-4">
       <h2 id="balance" className="text-[14px] font-bold">
-        {balance.po} balance
+        <PoLink po={balance.po} from={from} /> balance
       </h2>
       <div className="mt-2.5 flex h-2 gap-px overflow-hidden rounded-full bg-dock" aria-hidden>
         <motion.span className="bg-ink" initial={{ width: 0 }} animate={{ width: `${billed}%` }} />

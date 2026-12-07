@@ -89,4 +89,5 @@ workspace, lists usable on narrow screens.
 
 ## Honesty in the UI
 
-Until the API exists, screens run on sample data and say so on screen.
+Until the API exists, screens run on sample data. The owner removed the banner saying so
+(2026-12-07); drawn pages still carry a small "sample page" caption.

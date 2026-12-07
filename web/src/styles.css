@@ -132,3 +132,10 @@
     opacity: 0;
   }
 }
+
+@keyframes slide-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}

@@ -1,8 +1,9 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCopy, Play } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCopy, Columns2, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { InvoicePage } from "../components/InvoicePage";
+import { PoCovers } from "../components/PoCovers";
 import { PoBalance, WhyThisPo } from "../components/PoPanels";
 import { ReasonButton } from "../components/ReasonButton";
 import { RouteLine } from "../components/RouteLine";
@@ -29,10 +30,19 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
   const { Icon, tone } = STATUS[invoice.status];
   const busy = invoice.status === "processing";
 
-  const settle = (status: "approved" | "rejected" | "duplicate", headline: string, reason: string) =>
+  const settle = (status: "approved" | "rejected", headline: string, reason: string) =>
     decide(
       invoice.id,
-      { status, headline, why: `Priya: ${reason}.`, suggested: null, reason, rules: [], group: null },
+      {
+        status,
+        headline,
+        why: `Priya: ${reason}.`,
+        suggested: null,
+        reason,
+        rules: [],
+        approvedAt: status === "approved" ? new Date().toISOString() : null,
+        approvedBy: status === "approved" ? "Priya" : null,
+      },
       `${headline}: ${invoice.number ?? invoice.file}`,
     );
 
@@ -83,7 +93,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
                 onChoose={(reason) => {
                   const outcome = invoice.outcomes![po];
                   const why = `${outcome.why} Priya chose the PO: ${reason.toLowerCase()}.`;
-                  run(invoice.id, { ...outcome, why }, PO_STAGE);
+                  run(invoice.id, { ...outcome, why, by: "Priya" }, PO_STAGE);
                 }}
               />
             ))
@@ -93,13 +103,11 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
                 <ReasonButton shortcut="r" label="Reject" reasons={REJECT_REASONS} onChoose={(r) => settle("rejected", "Rejected", r)} />
               </>
             )}
-        {invoice.status === "duplicate" && invoice.group && (
-          <ReasonButton
-            primary
-            label="Confirm duplicate"
-            reasons={["Vendor resent the same invoice", "Same load already paid"]}
-            onChoose={(r) => settle("duplicate", "Confirmed duplicate", r)}
-          />
+        {invoice.group && (
+          <Link to={`/duplicates/${invoice.group}`} className={`btn ${invoice.status === "held" ? "btn-primary" : ""}`}>
+            <Columns2 size={15} aria-hidden />
+            {invoice.status === "held" ? "Compare side by side" : "See the look-alike"}
+          </Link>
         )}
         {invoice.vendorNote && (
           <button
@@ -122,8 +130,10 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
       {invoice.status === "review" && (
         <p className="px-4 pb-4 text-[12px] text-slate">Correcting values and re-running arrives with the processing service.</p>
       )}
-      {invoice.status === "duplicate" && (
-        <p className="px-4 pb-4 text-[12px] text-slate">Held in group {invoice.group}. Side-by-side compare is not built yet.</p>
+      {invoice.status === "held" && (
+        <p className="px-4 pb-4 text-[12px] text-slate">
+          Held in group {invoice.group}. It cannot be approved from here.
+        </p>
       )}
     </section>
   );
@@ -198,10 +208,14 @@ export function Workspace() {
 
         <div className="min-w-0 space-y-3 max-lg:order-1 lg:max-xl:col-start-2 lg:max-xl:row-start-1">
           <DecisionCard invoice={invoice} />
+          {invoice.status !== "processing" &&
+            (invoice.po ? [invoice.po] : (invoice.candidates ?? [])).map((po) => (
+              <PoCovers key={po} po={po} from={invoice.id} />
+            ))}
           {invoice.allocation.length > 0 && invoice.status !== "processing" && (
-            <WhyThisPo allocation={invoice.allocation} chosen={invoice.po} byPerson={Boolean(invoice.candidates)} />
+            <WhyThisPo allocation={invoice.allocation} chosen={invoice.po} byPerson={Boolean(invoice.candidates)} from={invoice.id} />
           )}
-          {invoice.balance && invoice.status !== "processing" && <PoBalance balance={invoice.balance} />}
+          {invoice.balance && invoice.status !== "processing" && <PoBalance balance={invoice.balance} from={invoice.id} />}
 
           {invoice.fields.length > 0 && (
             <section aria-labelledby="values" className="panel p-4">

@@ -3,8 +3,8 @@
 Takes freight invoices from email or upload to a decision (Approved, Exception, Rejected,
 Duplicate) with the reasoning visible at every step.
 
-**Status:** database, record/replay layer, PO matching with PO checks, vendor matching, and a front
-end (Inbox, upload panel, invoice workspace) that runs on sample data. There is no PDF extraction,
+**Status:** database, record/replay layer, PO matching with PO checks, vendor matching, duplicate
+scoring and resolution rules, and a front end that runs on sample data. There is no PDF extraction,
 pipeline or API behind it yet. See [docs/PLAN.md](docs/PLAN.md) and
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -14,8 +14,18 @@ pipeline or API behind it yet. See [docs/PLAN.md](docs/PLAN.md) and
 python tasks.py web        # http://localhost:5173
 ```
 
+| Screen | What it does |
+| --- | --- |
+| Inbox, Data review, Exceptions | The work queues; a PO number opens the PO in a new tab |
+| Invoice | Route through the stages, the page, the decision and what the PO covers |
+| Duplicates | Both invoices side by side, why they were flagged, and which to keep |
+| Approved | Everything ready to pay or paid, with CSV export |
+| Purchase orders | Balances, and each PO's terms compared with the invoice you came from |
+
 Every company and invoice on screen is fictional, nothing is saved, and uploaded files stay in the
-browser. PO matching, PO scores and balances in the sample data come from the real rules; the other
+browser. A new tab starts again from the sample data, and PO balances do not change when you
+approve something. PO pages and invoice pages are drawn from records, not scanned files. PO
+matching, PO scores, duplicate scores and duplicate choices come from the real rules; the other
 pipeline stages are illustrative. Regenerate it with `uv run python -m scripts.make_ui_sample`.
 The design system is in [web/DESIGN.md](web/DESIGN.md).
 
@@ -30,6 +40,13 @@ uv run python -m scripts.probe_jev           # one real Jev call; needs OPENROUT
 ```
 
 The eval tests the rules on structured invoice data, not on reading PDFs.
+
+## Duplicate checks
+
+`app/rules/duplicates.py` scores a pair of invoices and applies the hard rules (DUP-01 to DUP-04).
+`app/rules/duplicate_resolution.py` decides which choices a person is offered, which one is
+suggested and when a second approver is needed. Nothing is resolved automatically. Tests are in
+`tests/rules/test_duplicates.py`.
 
 ## Setup
 
@@ -65,7 +82,7 @@ Copy `.env.example` to `.env`. Nothing is required for tests: external calls def
 | Path | Contents |
 | --- | --- |
 | `app/models.py` | The 16 documented tables plus `jobs`, `users` and `po_lines` |
-| `app/rules/` | PO matching and allotment, line checks, tolerance rules, vendor matching |
+| `app/rules/` | PO matching and allotment, line checks, tolerance rules, vendor matching, duplicates |
 | `web/` | React front end on sample data |
 | `app/llm/jev.py` | Jev client, checked against a live response in `docs/api-probes/` |
 | `app/db.py` | Engine; `write_session` takes the write lock before the first read |

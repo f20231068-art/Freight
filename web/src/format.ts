@@ -11,11 +11,23 @@ function cents(value: string): bigint {
   return value.startsWith("-") ? -amount : amount;
 }
 
-export function sumMoney(values: (string | null)[]): string {
-  const total = values.reduce((sum, v) => (v === null ? sum : sum + cents(v)), 0n);
+function decimal(total: bigint): string {
   const size = total < 0n ? -total : total;
   return `${total < 0n ? "-" : ""}${size / 100n}.${String(size % 100n).padStart(2, "0")}`;
 }
+
+export const sumMoney = (values: (string | null)[]) =>
+  decimal(values.reduce((sum, v) => (v === null ? sum : sum + cents(v)), 0n));
+
+export const subtractMoney = (a: string, b: string) => decimal(cents(a) - cents(b));
+
+/** A date with no time, such as a PO's end date: never shifted by time zone. */
+export const day = (iso: string | null) =>
+  iso === null
+    ? "Not set"
+    : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+        new Date(`${iso}T00:00:00Z`),
+      );
 
 /** Share of `part` in `whole`, 0 to 100, for bar widths only. */
 export function percent(part: string, whole: string): number {

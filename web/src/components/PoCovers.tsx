@@ -1,0 +1,40 @@
+import { FileText } from "lucide-react";
+import { day, money } from "../format";
+import { PURCHASE_ORDERS } from "../store";
+import { PoLink } from "./PoLink";
+
+/** What a PO agreed, beside the invoice that is being checked against it. */
+export function PoCovers({ po, from }: { po: string; from: string }) {
+  const order = PURCHASE_ORDERS.find((p) => p.po === po);
+  if (!order) return null;
+  return (
+    <section aria-label={`What ${po} covers`} className="panel p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[14px] font-bold">
+          <FileText size={16} strokeWidth={1.75} aria-hidden />
+          What {po} covers
+        </h2>
+        <span className="text-[13px]">
+          <PoLink po={po} from={from} label="Open PO" />
+        </span>
+      </div>
+      <p className="mt-0.5 text-[12px] text-slate">
+        {order.validTill ? `Valid ${day(order.validFrom)} to ${day(order.validTill)}` : "No end date"}
+        {order.refs.length > 0 && `, for ${order.refs.join(", ")}`}
+      </p>
+      <ul className="mt-2 divide-y divide-rule text-[13px]">
+        {order.lines.map((line) => (
+          <li key={line.no} className="flex justify-between gap-3 py-1.5">
+            <span>{line.description}</span>
+            <span className="money whitespace-nowrap text-slate">
+              {line.rate ? `${money(line.rate)}${line.unit ? ` per ${line.unit}` : ""}` : "No fixed rate"}
+            </span>
+          </li>
+        ))}
+        {order.extras.length > 0 && (
+          <li className="py-1.5 text-slate">Extras allowed: {order.extras.join(", ").replaceAll("_", " ")}</li>
+        )}
+      </ul>
+    </section>
+  );
+}

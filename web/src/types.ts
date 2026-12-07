@@ -5,7 +5,9 @@ export type Status =
   | "review"
   | "exception"
   | "rejected"
-  | "duplicate";
+  | "held"
+  | "duplicate"
+  | "superseded";
 
 export type StageState = "done" | "flagged" | "running" | "waiting";
 
@@ -31,6 +33,8 @@ export interface Line {
   rate: string | null;
   amount: string;
   onPo: "matched" | "type_allowed" | "uncovered" | "unverified" | null;
+  /** The PO line it was matched to. */
+  poLine: number | null;
 }
 
 export interface Rule {
@@ -76,6 +80,8 @@ export interface Outcome {
   balance: Balance | null;
   lines: Line[];
   stages: Stage[];
+  /** The person whose choice led to this run, if any. */
+  by?: string;
 }
 
 export interface Invoice extends Outcome {
@@ -91,6 +97,10 @@ export interface Invoice extends Outcome {
   allocation: Allocation[];
   vendorNote: string | null;
   group: string | null;
+  approvedAt: string | null;
+  /** "Automatic", or the person who approved it. */
+  approvedBy: string | null;
+  paidAt: string | null;
   candidates?: string[];
   /** Result of processing a ready invoice. */
   outcome?: Outcome;
@@ -98,4 +108,56 @@ export interface Invoice extends Outcome {
   outcomes?: Record<string, Outcome>;
   /** True for files added in this browser session. */
   local?: boolean;
+}
+
+export type Action = "keep_newer" | "keep_older" | "pay_difference" | "keep_both" | "discard_all";
+export type Fate = "rerun" | "superseded" | "duplicate" | "rejected" | "paid" | "difference";
+
+export interface GroupOption {
+  action: Action;
+  /** Reasons a second person is needed. Empty when one person may decide. */
+  secondApprover: string[];
+  effects: string[];
+  fate: Record<string, Fate>;
+  outcomes: Record<string, Outcome>;
+}
+
+/** Look-alike invoices held together until someone chooses. */
+export interface Group {
+  id: string;
+  vendor: string;
+  label: "certain" | "probable" | "possible";
+  score: number;
+  rules: string[];
+  note: string;
+  difference: string;
+  /** Earlier first. */
+  members: { id: string; was: string; locked: boolean }[];
+  signals: { key: string; label: string; earned: number; possible: number; available: boolean; detail: string }[];
+  diff: { status: "same" | "changed" | "added" | "removed"; description: string; older: string | null; newer: string | null }[];
+  sameFields: string[];
+  differentFields: string[];
+  suggestion: { action: Action | null; why: string };
+  options: GroupOption[];
+  decision?: { action: Action; reason: string; note: string; waiting: boolean };
+}
+
+export interface PurchaseOrder {
+  po: string;
+  vendor: string;
+  currency: string;
+  approved: string;
+  billed: string;
+  reserved: string;
+  available: string;
+  validFrom: string | null;
+  validTill: string | null;
+  ended: boolean;
+  basis: string;
+  tolerance: string;
+  rateThreshold: string;
+  rateCeilingOnly: boolean;
+  refs: string[];
+  lines: { no: number; description: string; unit: string | null; rate: string | null }[];
+  extras: string[];
 }

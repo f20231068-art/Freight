@@ -3,21 +3,26 @@
     uv run python -m scripts.make_ui_sample
 
 Every company and invoice here is fictional. PO matching, PO scores and PO balances come from the
-real rule engine, so the screens show what it decides. The other pipeline stages are not built yet
-and their text is illustrative.
+real rule engine, and so do duplicate scores, notes and choices, so the screens show what it
+decides. The other pipeline stages are not built yet and their text is illustrative.
 """
 
 import json
+from dataclasses import replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from app.rules.charge_types import classify
+from app.rules.duplicate_resolution import describe, explain, options, suggest
+from app.rules.duplicates import DupDoc, compare, line_diff, normalise_invoice_no
+from app.rules.po_checks import RATE_TOLERANCE, tolerance
 from app.rules.po_match import check_po
 from app.rules.types import PO, Invoice, InvoiceLine, POLine, Vendor
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "src" / "sample" / "data.json"
 D = Decimal
+TODAY = date(2026, 12, 7)  # the day the sample is set on
 
 STAGES = [
     "Intake",
@@ -97,7 +102,7 @@ POS = (
         po_no="PO-5602",
         vendor_id="lonestar",
         approved_amount=D("5800"),
-        billed=D("1450"),
+        billed=D("2900"),
         status="partially_billed",
         lines=(
             POLine(1, "drayage", "Drayage Port of Houston to Katy", "load", D("1200")),
@@ -108,6 +113,7 @@ POS = (
     ),
     lane_po("PO-5710", "greatlakes", "Detroit to Columbus", "2150", "8600", **WINDOW),
     lane_po("PO-5744", "greatlakes", "Detroit to Columbus", "2150", "6450", **WINDOW),
+    lane_po("PO-5801", "prairie", "Omaha to Denver", "9000", "10500", **WINDOW),
 )
 
 NAMES = {
@@ -116,6 +122,7 @@ NAMES = {
     "greatlakes": "Great Lakes Carriers",
     "blueridge": "Blue Ridge Haulage",
     "cascade": "Cascade Freight",
+    "prairie": "Prairie Line Logistics",
 }
 
 
@@ -195,8 +202,42 @@ def balance_of(po: PO, amount: Decimal):
     }
 
 
+def po_row(po: PO):
+    """A purchase order as the screens show it, with the limits the rules will apply."""
+    return {
+        "po": po.po_no,
+        "vendor": NAMES[po.vendor_id],
+        "currency": po.currency,
+        "approved": str(po.approved_amount),
+        "billed": str(po.billed),
+        "reserved": str(po.reserved),
+        "available": str(po.available),
+        "validFrom": po.valid_from.isoformat() if po.valid_from else None,
+        "validTill": po.valid_till.isoformat() if po.valid_till else None,
+        "ended": bool(po.valid_till and po.valid_till < TODAY),
+        "basis": po.amount_basis,
+        "tolerance": str(tolerance(po, po.available)),
+        "rateThreshold": f"{(po.rate_tolerance_pct or RATE_TOLERANCE) * 100:f}".rstrip("0").rstrip(
+            "."
+        ),
+        "rateCeilingOnly": po.rate_ceiling_only,
+        "refs": list(po.freight_refs),
+        "lines": [
+            {
+                "no": x.line_no,
+                "description": x.description,
+                "unit": x.unit,
+                "rate": None if x.unit_rate is None else str(x.unit_rate),
+            }
+            for x in po.lines
+        ],
+        "extras": list(po.allowed_charge_types),
+    }
+
+
 def line_rows(lines, result):
     status = {c.line_index: c.status for c in result.line_checks} if result else {}
+    po_line = {c.line_index: c.po_line_no for c in result.line_checks} if result else {}
     return [
         {
             "description": item.description,
@@ -205,12 +246,13 @@ def line_rows(lines, result):
             "rate": None if item.unit_price is None else str(item.unit_price),
             "amount": str(item.amount),
             "onPo": status.get(index),
+            "poLine": po_line.get(index),
         }
         for index, item in enumerate(lines)
     ]
 
 
-def matched(vendor_id, number, issued, lines, po_number=None, refs=()):
+def matched(vendor_id, number, issued, lines, po_number=None, refs=(), pos=POS):
     total = sum((item.amount for item in lines), D(0))
     invoice = Invoice(
         vendor_id=vendor_id,
@@ -221,7 +263,7 @@ def matched(vendor_id, number, issued, lines, po_number=None, refs=()):
         freight_refs=tuple(refs),
         lines=tuple(lines),
     )
-    return total, check_po(invoice, Vendor(vendor_id, allow_po_inference=True), POS)
+    return total, check_po(invoice, Vendor(vendor_id, allow_po_inference=True), pos)
 
 
 def record(key, vendor_id, number, issued, received, lines, **rest):
@@ -244,6 +286,9 @@ def record(key, vendor_id, number, issued, received, lines, **rest):
         "vendorNote": None,
         "group": None,
         "suggested": None,
+        "approvedAt": None,
+        "approvedBy": None,
+        "paidAt": None,
     }
     return base | rest
 
@@ -345,9 +390,10 @@ def clean():
         line("Chassis, 3 days", "150.00", "3", "day", "50.00"),
         line("Fuel surcharge", "100.00"),
     ]
-    total, result = matched("lonestar", number, issued, lines, po_number="PO-5602")
+    # As PO-5602 stood when this one was checked: only the earlier invoice billed.
+    po = replace(next(p for p in POS if p.po_no == "PO-5602"), billed=D("1450"))
+    total, result = matched("lonestar", number, issued, lines, po_number="PO-5602", pos=(po,))
     assert result.outcome == "pass", (result.rules, result.notes)
-    po = next(p for p in POS if p.po_no == "PO-5602")
     return record(
         "lsd-2207",
         "lonestar",
@@ -361,6 +407,8 @@ def clean():
         poMethod=result.match_method,
         reason="Matched the PO, no action needed",
         headline="Approved without review",
+        approvedAt="2026-12-07T03:05:40Z",
+        approvedBy="Automatic",
         why=f"Every charge is on {po.po_no}, at the agreed rate, within the balance.",
         fields=fields(number, issued, "Lone Star Drayage", total, "PO-5602", []),
         balance=balance_of(po, total),
@@ -422,43 +470,241 @@ def ambiguous():
     )
 
 
-def duplicate():
-    number, issued = "INV 1032", date(2026, 11, 24)
+def held_stages(note: str):
+    return stages(9, "flagged", {4: "Read from the text layer", 9: note})
+
+
+def dup_doc(rec_id, vendor_id, number, issued, lines, po_number=None, refs=(), file_hash=None):
+    return DupDoc(
+        id=rec_id,
+        vendor_id=vendor_id,
+        number=number,
+        total=sum((item.amount for item in lines), D(0)),
+        invoice_date=issued,
+        po_number=po_number,
+        freight_refs=tuple(refs),
+        lines=tuple(lines),
+        file_hash=file_hash or rec_id,
+    )
+
+
+def compared_fields(older_rec, newer_rec):
+    """Which printed values agree, so both pages can highlight them the same way."""
+    left = {f["key"]: f["value"] for f in older_rec["fields"]}
+    right = {f["key"]: f["value"] for f in newer_rec["fields"]}
+    same, differ = [], []
+    for key, value in left.items():
+        other = right.get(key)
+        if value is None or other is None or key == "currency":
+            continue
+        equal = value == other
+        if key == "number":
+            equal = normalise_invoice_no(value)[0] == normalise_invoice_no(other)[0]
+        (same if equal else differ).append(key)
+    return same, differ
+
+
+def group(group_id, older, newer, *, older_paid=False, was, outcomes=None):
+    """One duplicate group, as the rules see it. `older` and `newer` are (record, DupDoc)."""
+    (older_rec, a), (newer_rec, b) = older, newer
+    match = compare(a, b)
+    assert match.forms_group, match
+    action, why = suggest(a, b, match, older_paid=older_paid)
+    found = options(a, b, match, older_paid=older_paid, uploaders=("Sam", "Sam"), resolver="Priya")
+    same, differ = compared_fields(older_rec, newer_rec)
+    return {
+        "id": group_id,
+        "vendor": older_rec["vendor"],
+        "label": match.label,
+        "score": match.score,
+        "rules": list(match.hard_rules),
+        "note": explain(a, b, match),
+        "difference": str(b.total - a.total),
+        "members": [
+            {"id": older_rec["id"], "was": was[0], "locked": older_paid},
+            {"id": newer_rec["id"], "was": was[1], "locked": False},
+        ],
+        "signals": [
+            {
+                "key": x.key,
+                "label": x.label,
+                "earned": x.earned,
+                "possible": x.possible,
+                "available": x.available,
+                "detail": x.detail,
+            }
+            for x in match.signals
+        ],
+        "diff": [
+            {
+                "status": r.status,
+                "description": r.description,
+                "older": None if r.older is None else str(r.older),
+                "newer": None if r.newer is None else str(r.newer),
+            }
+            for r in line_diff(a, b)
+        ],
+        "sameFields": same,
+        "differentFields": differ,
+        "suggestion": {"action": action, "why": why},
+        "options": [
+            {
+                "action": o.action,
+                "secondApprover": list(o.second_approver),
+                "effects": describe(o, a, b),
+                "fate": o.fate,
+                "outcomes": {} if o.second_approver else (outcomes or {}).get(o.action, {}),
+            }
+            for o in found
+        ],
+    }
+
+
+def paid_resend():
+    """An invoice that was already paid arrives again."""
+    issued = date(2026, 11, 24)
     lines = [
         line("Linehaul Chicago to Dallas", "9000.00", "1", "load", "9000.00"),
         line("Fuel surcharge", "590.00"),
     ]
     total = sum((item.amount for item in lines), D(0))
-    return record(
+    older = record(
+        "inv-1032",
+        "acme",
+        "INV-1032",
+        issued,
+        "2026-11-25T08:00:00Z",
+        lines,
+        status="approved",
+        group="DG-0001",
+        uploadedBy="Sam",
+        reason="Paid on 3 Dec",
+        headline="Approved and paid",
+        why="Approved without review and paid on 3 Dec.",
+        approvedAt="2026-11-25T08:01:00Z",
+        approvedBy="Automatic",
+        paidAt="2026-12-03T10:00:00Z",
+        fields=fields("INV-1032", issued, "Acme Trucking", total, None, ["LOAD-4390"]),
+        stages=stages(None, "done", {13: "Approved. Paid on 3 Dec."}),
+    )
+    newer = record(
         "inv-1032-b",
         "acme",
-        number,
+        "INV 1032",
         issued,
         "2026-12-05T09:10:00Z",
         lines,
-        status="duplicate",
+        status="held",
         group="DG-0001",
-        reason="Looks like INV-1032, paid on 3 Dec",
-        headline="Possible duplicate of INV-1032",
-        why="Same vendor, invoice number, date and amount. INV-1032 was paid on 3 Dec.",
-        suggested="Confirm it is a duplicate. Nothing is paid until you decide.",
-        rules=[
-            {
-                "id": "DUP_CERTAIN",
-                "text": "Same invoice number once punctuation is ignored",
-                "field": "number",
-            }
-        ],
-        fields=fields(number, issued, "Acme Trucking", total, None, []),
-        stages=stages(
-            9,
-            "flagged",
-            {
-                4: "Read from the text layer",
-                8: "Acme Trucking, exact name",
-                9: "Held with INV-1032 in group DG-0001",
-            },
+        uploadedBy="Sam",
+        reason="Same as INV-1032, which is paid",
+        headline="Held: looks like INV-1032",
+        why="Nothing is paid until someone compares the two.",
+        rules=[{"id": "DUP_CERTAIN", "text": "Certain duplicate", "field": "number"}],
+        fields=fields("INV 1032", issued, "Acme Trucking", total, None, ["LOAD-4390"]),
+        stages=held_stages("Held with INV-1032 in group DG-0001"),
+    )
+    refs = ["LOAD-4390"]
+    found = group(
+        "DG-0001",
+        (older, dup_doc("inv-1032", "acme", "INV-1032", issued, lines, refs=refs)),
+        (newer, dup_doc("inv-1032-b", "acme", "INV 1032", issued, lines, refs=refs)),
+        older_paid=True,
+        was=("Paid on 3 Dec", "New, not yet checked"),
+    )
+    return [newer, older], found
+
+
+def revised():
+    """The LOGIC doc's worked example: a second copy that adds one charge."""
+    refs, po_number = ["PRO 881204"], "PO-5801"
+    lines = [
+        line("Linehaul Omaha to Denver", "9000.00", "1", "load", "9000.00"),
+        line("Fuel surcharge", "620.00"),
+        line("Detention at delivery", "250.00", "5", "hr", "50.00"),
+    ]
+    more = [*lines, line("Detention at pickup", "450.00", "9", "hr", "50.00")]
+    po = next(p for p in POS if p.po_no == po_number)
+    built = []
+    outcomes = {}
+    for key, number, issued, received, items, action in (
+        ("pl-1055", "INV-1055", date(2026, 12, 3), "2026-12-04T03:32:00Z", lines, "keep_older"),
+        (
+            "pl-1055-b",
+            "Invoice 1055 (2)",
+            date(2026, 12, 4),
+            "2026-12-05T04:15:00Z",
+            more,
+            "keep_newer",
         ),
+    ):
+        total, result = matched("prairie", number, issued, items, po_number=po_number, refs=refs)
+        assert result.outcome == "pass", (number, result.rules, result.notes)
+        outcomes[action] = {
+            key: approved_on(po, total, items, result, "PO-5801 is printed on the invoice")
+        }
+        older = key == "pl-1055"
+        rec = record(
+            key,
+            "prairie",
+            number,
+            issued,
+            received,
+            items,
+            result=result,
+            status="held",
+            group="DG-0002",
+            uploadedBy="Sam",
+            po=po_number,
+            poMethod="exact",
+            reason=("Payment held: a second copy arrived" if older else "Second copy of INV-1055"),
+            headline="Held: possible duplicate",
+            why="Both copies are out of processing until someone chooses which to keep.",
+            rules=[{"id": "DUP_PROBABLE", "text": "Probable duplicate", "field": "number"}],
+            approvedAt="2026-12-04T03:33:00Z" if older else None,
+            approvedBy="Automatic" if older else None,
+            fields=fields(number, issued, "Prairie Line Logistics", total, po_number, refs),
+            balance=balance_of(po, total),
+            stages=held_stages("Held in group DG-0002"),
+        )
+        doc = dup_doc(key, "prairie", number, issued, items, po_number, refs)
+        built.append((rec, doc))
+    found = group(
+        "DG-0002",
+        *built,
+        was=("Was approved. Payment is now held", "New, not yet checked"),
+        outcomes=outcomes,
+    )
+    assert found["score"] == 93, found["score"]
+    return [rec for rec, _ in built], found
+
+
+def earlier_paid():
+    number, issued = "LSD-2198", date(2026, 11, 28)
+    lines = [
+        line("Drayage Port of Houston to Katy", "1200.00", "1", "load", "1200.00"),
+        line("Chassis, 3 days", "150.00", "3", "day", "50.00"),
+        line("Fuel surcharge", "100.00"),
+    ]
+    total = sum((item.amount for item in lines), D(0))
+    return record(
+        "lsd-2198",
+        "lonestar",
+        number,
+        issued,
+        "2026-11-29T05:00:00Z",
+        lines,
+        status="approved",
+        po="PO-5602",
+        poMethod="exact",
+        reason="Paid on 5 Dec",
+        headline="Approved and paid",
+        why="Approved without review and paid on 5 Dec.",
+        approvedAt="2026-11-29T05:01:00Z",
+        approvedBy="Automatic",
+        paidAt="2026-12-05T10:00:00Z",
+        fields=fields(number, issued, "Lone Star Drayage", total, "PO-5602", []),
+        stages=stages(None, "done", {13: "Approved. Paid on 5 Dec."}),
     )
 
 
@@ -556,10 +802,27 @@ def ready():
 
 
 def main() -> None:
-    invoices = [ready(), over_po(), clean(), ambiguous(), duplicate(), data_review(), rejected()]
+    resend_records, resend = paid_resend()
+    revised_records, revision = revised()
+    invoices = [
+        ready(),
+        over_po(),
+        clean(),
+        ambiguous(),
+        *resend_records,
+        *revised_records,
+        data_review(),
+        rejected(),
+        earlier_paid(),
+    ]
+    data = {
+        "invoices": invoices,
+        "groups": [revision, resend],
+        "pos": [po_row(p) for p in sorted(POS, key=lambda p: p.po_no)],
+    }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"invoices": invoices}, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {len(invoices)} sample invoices to {OUT}")
+    OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {len(invoices)} sample invoices and {len(data['groups'])} groups to {OUT}")
 
 
 if __name__ == "__main__":

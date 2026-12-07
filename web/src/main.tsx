@@ -9,8 +9,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
+import { Approved } from "./screens/Approved";
+import { Compare } from "./screens/Compare";
+import { Duplicates } from "./screens/Duplicates";
 import { Inbox } from "./screens/Inbox";
 import { NotBuilt } from "./screens/NotBuilt";
+import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
 import { Workspace } from "./screens/Workspace";
 import { StoreProvider } from "./store";
 
@@ -24,10 +28,13 @@ createRoot(document.getElementById("root")!).render(
               <Route index element={<Inbox key="inbox" queue="inbox" />} />
               <Route path="data-review" element={<Inbox key="review" queue="review" />} />
               <Route path="exceptions" element={<Inbox key="exceptions" queue="exceptions" />} />
-              <Route path="duplicates" element={<Inbox key="duplicates" queue="duplicates" />} />
+              <Route path="duplicates" element={<Duplicates />} />
+              <Route path="duplicates/:id" element={<Compare />} />
+              <Route path="approved" element={<Approved />} />
               <Route path="invoices" element={<Inbox key="all" queue="all" />} />
               <Route path="invoices/:id" element={<Workspace />} />
-              <Route path="purchase-orders" element={<NotBuilt title="Purchase orders" />} />
+              <Route path="purchase-orders" element={<PurchaseOrders />} />
+              <Route path="purchase-orders/:po" element={<PurchaseOrderPage />} />
               <Route path="vendors" element={<NotBuilt title="Vendors" />} />
               <Route path="overview" element={<NotBuilt title="Overview" />} />
               <Route path="rules" element={<NotBuilt title="Rules and audit" />} />

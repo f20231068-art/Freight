@@ -3,6 +3,7 @@ import {
   ChartColumn,
   Check,
   CircleAlert,
+  CircleCheck,
   Copy,
   Files,
   Inbox,
@@ -29,12 +30,13 @@ const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inb
       { to: "/", label: "Inbox", Icon: Inbox, count: "ready" },
       { to: "/data-review", label: "Data review", Icon: ScanSearch, count: "review" },
       { to: "/exceptions", label: "Exceptions", Icon: CircleAlert, count: "exception" },
-      { to: "/duplicates", label: "Duplicates", Icon: Copy, count: "duplicate" },
+      { to: "/duplicates", label: "Duplicates", Icon: Copy, count: "held" },
     ],
   },
   {
     group: "Records",
     items: [
+      { to: "/approved", label: "Approved", Icon: CircleCheck, count: "approved" },
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
       { to: "/vendors", label: "Vendors", Icon: Building2 },
@@ -53,7 +55,8 @@ export const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { invoices } = useStore();
+  const { invoices, groups } = useStore();
+  const openGroups = groups.filter((g) => !g.decision).length;
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
       <div className="flex items-center gap-2.5 px-2">
@@ -70,7 +73,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <p className="mb-1 px-2 text-[12px] text-slate">{group}</p>
           <ul>
             {items.map(({ to, label, Icon, count }) => {
-              const waiting = count ? invoices.filter((i) => i.status === count).length : 0;
+              const waiting =
+                count === "held" ? openGroups : count ? invoices.filter((i) => i.status === count).length : 0;
               return (
                 <li key={to}>
                   <NavLink
@@ -206,9 +210,6 @@ export function Shell() {
             </span>
           </div>
         </header>
-        <p className="shrink-0 border-b border-rule bg-interstate-tint px-5 py-1.5 text-[12px] text-ink">
-          Sample data. Companies and invoices are fictional, and nothing you do here is saved.
-        </p>
         <main id="main" className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>

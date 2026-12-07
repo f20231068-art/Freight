@@ -56,6 +56,7 @@ and pays less automatically.
 | D-47 | 2026-12-07 | TOL-07 can never fire without TOL-03 under the balance formula. | Keep it as an extra, clearer reason. | Harmless; E51 is still caught. |
 | D-48 | 2026-12-07 | Owner: the rate threshold is decided in the PO. TOL-06 fixes 1%. | `rate_tolerance_pct` on the PO (default 1%) and `rate_ceiling_only` for POs where billing below is fine. | Owner's decision; supersedes D-38. |
 | D-49 | 2026-12-07 | Owner: items are one criterion among company, dates and so on for allotting an invoice to a PO. This replaces D-35 and LOGIC's all-or-nothing M4. | Company is the gate; items, shipment reference, rates, dates and balance are scored (weights 40/30/15/15/15, minimum 60, lead 15). | Owner's decision. Weights are my proposal; **please sanity-check them.** |
+| D-50 | 2026-12-07 | DUP-04 (same load and charge already billed, score 100) also matches the worked example, which LOGIC scores 93. | DUP-04 applies only when DUP-02 and DUP-03 do not: a different invoice number, or another company. | Its stated purpose is the carrier-and-factor case; the worked example stays true. |
 
 ## Assumed values (not given by any source)
 

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import sample from "./sample/data.json";
-import type { Invoice, Outcome } from "./types";
+import type { Action, Group, Invoice, Outcome, PurchaseOrder } from "./types";
 
 export interface Toast {
   id: number;
@@ -11,24 +11,33 @@ export interface Toast {
 
 interface Store {
   invoices: Invoice[];
+  groups: Group[];
+  /** Settle a duplicate group, or send it to a second approver. With Undo. */
+  resolve: (groupId: string, action: Action, reason: string, note: string) => void;
   toast: Toast | null;
   dismissToast: () => void;
   notify: (text: string, undo?: () => void) => void;
   /** Apply a decision, with Undo. Sample data only: nothing is saved. */
   decide: (id: string, change: Partial<Invoice>, message: string) => void;
   /** Play a run from stage `from`, ending in `outcome`. */
-  run: (id: string, outcome: Outcome, from: number) => void;
+  run: (id: string, outcome: Outcome, from: number, quiet?: boolean) => void;
   addFiles: (files: File[]) => void;
 }
 
+export const PURCHASE_ORDERS = sample.pos as unknown as PurchaseOrder[];
+
 const Context = createContext<Store | null>(null);
 const STEP_MS = 330;
+const PO_STAGE = 10;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [invoices, setInvoices] = useState(() =>
     [...(sample.invoices as unknown as Invoice[])].sort((a, b) => b.received.localeCompare(a.received)),
   );
+  const [groups, setGroups] = useState(sample.groups as unknown as Group[]);
   const [toast, setToast] = useState<Toast | null>(null);
+  /** Pending steps of a playing run, so Undo can stop it. */
+  const runs = useRef(new Map<string, number[]>());
   const timer = useRef<number>(undefined);
 
   const dismissToast = useCallback(() => setToast(null), []);
@@ -57,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const run = useCallback(
-    (id: string, outcome: Outcome, from: number) => {
+    (id: string, outcome: Outcome, from: number, quiet = false) => {
       const at = (stage: number) =>
         patch(id, (i) => ({
           ...i,
@@ -68,18 +77,76 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ),
         }));
       const total = outcome.stages.length;
+      const steps: number[] = [];
+      runs.current.set(id, steps);
       for (let stage = from; stage <= total; stage += 1) {
-        window.setTimeout(
-          () => {
-            if (stage < total) return at(stage);
-            patch(id, (i) => ({ ...i, ...outcome }));
-            notify(outcome.status === "approved" ? `Approved on ${outcome.po}` : outcome.reason);
-          },
-          (stage - from) * STEP_MS,
-        );
+        const step = () => {
+          if (stage < total) return at(stage);
+          const approved = outcome.status === "approved";
+          patch(id, (i) => ({
+            ...i,
+            ...outcome,
+            rules: outcome.rules,
+            approvedAt: approved ? new Date().toISOString() : null,
+            approvedBy: approved ? (outcome.by ?? "Automatic") : null,
+          }));
+          if (!quiet) notify(approved ? `Approved on ${outcome.po}` : outcome.reason);
+        };
+        steps.push(window.setTimeout(step, (stage - from) * STEP_MS));
       }
     },
     [notify, patch],
+  );
+
+  const resolve = useCallback(
+    (groupId: string, action: Action, reason: string, note: string) => {
+      const group = groups.find((g) => g.id === groupId);
+      const option = group?.options.find((o) => o.action === action);
+      if (!group || !option) return;
+      const before = invoices.filter((i) => group.members.some((m) => m.id === i.id));
+      const waiting = option.secondApprover.length > 0;
+      setGroups((all) =>
+        all.map((g) => (g.id === groupId ? { ...g, decision: { action, reason, note, waiting } } : g)),
+      );
+
+      if (!waiting) {
+        for (const member of before) {
+          const fate = option.fate[member.id];
+          const other = before.find((i) => i.id !== member.id)?.number ?? "the other invoice";
+          const outcome = option.outcomes[member.id];
+          if (fate === "rerun" && outcome) {
+            run(member.id, { ...outcome, by: "Priya" }, PO_STAGE, true);
+          } else if (fate === "superseded" || fate === "duplicate" || fate === "rejected") {
+            const headline = {
+              superseded: `Superseded by ${other}`,
+              duplicate: `Closed: duplicate of ${other}`,
+              rejected: "Rejected: vendor asked for one clean invoice",
+            }[fate];
+            patch(member.id, (i) => ({
+              ...i,
+              status: fate,
+              headline,
+              reason: headline,
+              why: `Priya: ${reason.toLowerCase()}.`,
+              suggested: null,
+              rules: [],
+              approvedAt: null,
+              approvedBy: null,
+            }));
+          }
+        }
+      }
+
+      notify(waiting ? `${groupId} sent for approval` : `${groupId} settled`, () => {
+        for (const member of before) {
+          runs.current.get(member.id)?.forEach(window.clearTimeout);
+          patch(member.id, () => member);
+        }
+        setGroups((all) => all.map((g) => (g.id === groupId ? group : g)));
+        notify("Undone");
+      });
+    },
+    [groups, invoices, notify, patch, run],
   );
 
   const addFiles = useCallback(
@@ -114,6 +181,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         allocation: [],
         vendorNote: null,
         group: null,
+        approvedAt: null,
+        approvedBy: null,
+        paidAt: null,
       }));
       setInvoices((all) => [...added, ...all]);
       notify(`${added.length} ${added.length === 1 ? "file" : "files"} added to the Inbox`);
@@ -122,8 +192,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ invoices, toast, dismissToast, notify, decide, run, addFiles }),
-    [invoices, toast, dismissToast, notify, decide, run, addFiles],
+    () => ({ invoices, groups, toast, dismissToast, notify, decide, run, resolve, addFiles }),
+    [invoices, groups, toast, dismissToast, notify, decide, run, resolve, addFiles],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

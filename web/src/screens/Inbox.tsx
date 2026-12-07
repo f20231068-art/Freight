@@ -3,20 +3,21 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { typing } from "../components/Shell";
+import { PoLink } from "../components/PoLink";
 import { StatusPill } from "../components/StatusPill";
 import { money, sumMoney, when } from "../format";
 import { useStore } from "../store";
 import type { Invoice, Status } from "../types";
 
-type Queue = "inbox" | "review" | "exceptions" | "duplicates" | "all";
+type Queue = "inbox" | "review" | "exceptions" | "all";
 
-const NEEDS_YOU: Status[] = ["review", "exception", "duplicate"];
+const NEEDS_YOU: Status[] = ["review", "exception", "held"];
+const CLOSED: Status[] = ["approved", "rejected", "duplicate", "superseded"];
 
 const QUEUES: Record<Queue, { title: string; only?: Status[]; empty: string }> = {
   inbox: { title: "Inbox", empty: "Nothing here yet. Upload a PDF invoice to start." },
   review: { title: "Data review", only: ["review"], empty: "Nothing waiting. Every value was read clearly." },
   exceptions: { title: "Exceptions", only: ["exception"], empty: "Nothing waiting. No invoice has broken a rule." },
-  duplicates: { title: "Duplicates", only: ["duplicate"], empty: "Nothing waiting. No look-alike invoices are held." },
   all: { title: "All invoices", empty: "No invoices yet." },
 };
 
@@ -24,13 +25,13 @@ const VIEWS: { key: string; label: string; match: (s: Status) => boolean }[] = [
   { key: "all", label: "All", match: () => true },
   { key: "needs", label: "Needs you", match: (s) => NEEDS_YOU.includes(s) },
   { key: "ready", label: "Ready", match: (s) => s === "ready" || s === "processing" },
-  { key: "done", label: "Done", match: (s) => s === "approved" || s === "rejected" },
+  { key: "done", label: "Done", match: (s) => CLOSED.includes(s) },
 ];
 
 const GRID =
   "xl:grid xl:grid-cols-[28px_88px_minmax(120px,1.3fr)_88px_92px_76px_136px_minmax(110px,1.4fr)_88px] xl:items-center xl:gap-x-3";
 
-function matches(invoice: Invoice, query: string) {
+export function matches(invoice: Invoice, query: string) {
   const text = [invoice.vendor, invoice.number, invoice.po, invoice.amount, invoice.file, money(invoice.amount)]
     .join(" ")
     .toLowerCase();
@@ -62,7 +63,12 @@ export function Inbox({ queue }: { queue: Queue }) {
   const inQueue = invoices.filter((i) => !only || only.includes(i.status));
   const active = VIEWS.find((v) => v.key === view)!;
   const rows = inQueue.filter((i) => (queue !== "inbox" || active.match(i.status)) && matches(i, query));
-  const waiting = invoices.filter((i) => NEEDS_YOU.includes(i.status));
+  // A duplicate group is one decision, and only one of its copies can ever be paid.
+  const waiting = invoices.filter(
+    (i, n) =>
+      NEEDS_YOU.includes(i.status) &&
+      (!i.group || invoices.findIndex((o) => o.group === i.group && o.status === "held") === n),
+  );
   const runnable = invoices.filter((i) => i.status === "ready" && i.outcome);
   const picked = rows.filter((i) => selected.has(i.id));
   const pickedReady = picked.filter((i) => i.status === "ready" && i.outcome);
@@ -197,7 +203,17 @@ export function Inbox({ queue }: { queue: Queue }) {
                       <span className="truncate text-[13px] max-xl:hidden">{invoice.number ?? <span className="text-slate">Missing</span>}</span>
                       <span className="money text-right font-medium max-xl:order-2">{money(invoice.amount)}</span>
                       <span className="text-[13px] max-xl:hidden">
-                        {invoice.po ?? <span className="text-slate">—</span>}
+                        {invoice.po ? (
+                          <PoLink po={invoice.po} from={invoice.id} />
+                        ) : invoice.status === "exception" && invoice.candidates ? (
+                          invoice.candidates.map((po) => (
+                            <span key={po} className="block">
+                              <PoLink po={po} from={invoice.id} />
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-slate">—</span>
+                        )}
                         {invoice.poMethod === "inferred" && <span className="block text-[12px] text-slate">inferred</span>}
                       </span>
                       <span className="max-xl:order-3 max-xl:col-start-2">
@@ -214,8 +230,12 @@ export function Inbox({ queue }: { queue: Queue }) {
                             Process
                           </button>
                         ) : (
-                          <Link id={`open-${invoice.id}`} to={`/invoices/${invoice.id}`} className="btn btn-sm">
-                            {NEEDS_YOU.includes(invoice.status) ? "Review" : "Open"}
+                          <Link
+                            id={`open-${invoice.id}`}
+                            to={invoice.status === "held" ? `/duplicates/${invoice.group}` : `/invoices/${invoice.id}`}
+                            className="btn btn-sm"
+                          >
+                            {invoice.status === "held" ? "Compare" : NEEDS_YOU.includes(invoice.status) ? "Review" : "Open"}
                             <span className="sr-only"> {label}</span>
                             <ChevronRight size={14} aria-hidden />
                           </Link>

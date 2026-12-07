@@ -18,7 +18,8 @@
      "qty": "1",
      "rate": "1200.00",
      "amount": "1200.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     },
     {
      "description": "Fuel surcharge",
@@ -26,7 +27,8 @@
      "qty": null,
      "rate": null,
      "amount": "100.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     }
    ],
    "rules": [],
@@ -35,6 +37,9 @@
    "vendorNote": null,
    "group": null,
    "suggested": null,
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
    "status": "ready",
    "reason": "Not processed yet",
    "headline": "Ready to process",
@@ -188,11 +193,11 @@
     "balance": {
      "po": "PO-5602",
      "approved": "5800",
-     "billed": "1450",
+     "billed": "2900",
      "reserved": "0",
-     "available": "4350",
+     "available": "2900",
      "invoice": "1300.00",
-     "after": "3050.00"
+     "after": "1600.00"
     },
     "lines": [
      {
@@ -201,7 +206,8 @@
       "qty": "1",
       "rate": "1200.00",
       "amount": "1200.00",
-      "onPo": "matched"
+      "onPo": "matched",
+      "poLine": 1
      },
      {
       "description": "Fuel surcharge",
@@ -209,7 +215,8 @@
       "qty": null,
       "rate": null,
       "amount": "100.00",
-      "onPo": "matched"
+      "onPo": "matched",
+      "poLine": 3
      }
     ],
     "stages": [
@@ -318,7 +325,8 @@
      "qty": "1",
      "rate": "9000.00",
      "amount": "9000.00",
-     "onPo": "matched"
+     "onPo": "matched",
+     "poLine": 1
     },
     {
      "description": "Fuel surcharge",
@@ -326,7 +334,8 @@
      "qty": null,
      "rate": null,
      "amount": "620.00",
-     "onPo": "matched"
+     "onPo": "matched",
+     "poLine": 2
     },
     {
      "description": "Detention at delivery",
@@ -334,7 +343,8 @@
      "qty": "5",
      "rate": "50.00",
      "amount": "250.00",
-     "onPo": "type_allowed"
+     "onPo": "type_allowed",
+     "poLine": null
     }
    ],
    "rules": [
@@ -461,6 +471,9 @@
    "vendorNote": null,
    "group": null,
    "suggested": "Ask the buyer to raise the PO, or reject the invoice.",
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
    "status": "exception",
    "reason": "Over PO-5521 by $600.00",
    "headline": "Over PO-5521 by $600.00",
@@ -621,7 +634,8 @@
      "qty": "1",
      "rate": "1200.00",
      "amount": "1200.00",
-     "onPo": "matched"
+     "onPo": "matched",
+     "poLine": 1
     },
     {
      "description": "Chassis, 3 days",
@@ -629,7 +643,8 @@
      "qty": "3",
      "rate": "50.00",
      "amount": "150.00",
-     "onPo": "matched"
+     "onPo": "matched",
+     "poLine": 2
     },
     {
      "description": "Fuel surcharge",
@@ -637,7 +652,8 @@
      "qty": null,
      "rate": null,
      "amount": "100.00",
-     "onPo": "matched"
+     "onPo": "matched",
+     "poLine": 3
     }
    ],
    "rules": [],
@@ -654,6 +670,9 @@
    "vendorNote": null,
    "group": null,
    "suggested": null,
+   "approvedAt": "2026-12-07T03:05:40Z",
+   "approvedBy": "Automatic",
+   "paidAt": null,
    "status": "approved",
    "reason": "Matched the PO, no action needed",
    "headline": "Approved without review",
@@ -814,7 +833,8 @@
      "qty": "1",
      "rate": "2150.00",
      "amount": "2150.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     },
     {
      "description": "Fuel surcharge",
@@ -822,7 +842,8 @@
      "qty": null,
      "rate": null,
      "amount": "250.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     }
    ],
    "rules": [
@@ -900,6 +921,9 @@
    "vendorNote": null,
    "group": null,
    "suggested": "Pick the PO this load was booked on.",
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
    "status": "exception",
    "reason": "2 POs fit equally well",
    "headline": "Choose the PO",
@@ -985,7 +1009,8 @@
        "qty": "1",
        "rate": "2150.00",
        "amount": "2150.00",
-       "onPo": "matched"
+       "onPo": "matched",
+       "poLine": 1
       },
       {
        "description": "Fuel surcharge",
@@ -993,7 +1018,8 @@
        "qty": null,
        "rate": null,
        "amount": "250.00",
-       "onPo": "matched"
+       "onPo": "matched",
+       "poLine": 2
       }
      ],
      "stages": [
@@ -1108,7 +1134,8 @@
        "qty": "1",
        "rate": "2150.00",
        "amount": "2150.00",
-       "onPo": "matched"
+       "onPo": "matched",
+       "poLine": 1
       },
       {
        "description": "Fuel surcharge",
@@ -1116,7 +1143,8 @@
        "qty": null,
        "rate": null,
        "amount": "250.00",
-       "onPo": "matched"
+       "onPo": "matched",
+       "poLine": 2
       }
      ],
      "stages": [
@@ -1301,7 +1329,7 @@
    "number": "INV 1032",
    "issued": "2026-11-24",
    "received": "2026-12-05T09:10:00Z",
-   "uploadedBy": "Priya",
+   "uploadedBy": "Sam",
    "amount": "9590.00",
    "po": null,
    "poMethod": null,
@@ -1312,7 +1340,8 @@
      "qty": "1",
      "rate": "9000.00",
      "amount": "9000.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     },
     {
      "description": "Fuel surcharge",
@@ -1320,13 +1349,14 @@
      "qty": null,
      "rate": null,
      "amount": "590.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     }
    ],
    "rules": [
     {
      "id": "DUP_CERTAIN",
-     "text": "Same invoice number once punctuation is ignored",
+     "text": "Certain duplicate",
      "field": "number"
     }
    ],
@@ -1334,11 +1364,14 @@
    "balance": null,
    "vendorNote": null,
    "group": "DG-0001",
-   "suggested": "Confirm it is a duplicate. Nothing is paid until you decide.",
-   "status": "duplicate",
-   "reason": "Looks like INV-1032, paid on 3 Dec",
-   "headline": "Possible duplicate of INV-1032",
-   "why": "Same vendor, invoice number, date and amount. INV-1032 was paid on 3 Dec.",
+   "suggested": null,
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
+   "status": "held",
+   "reason": "Same as INV-1032, which is paid",
+   "headline": "Held: looks like INV-1032",
+   "why": "Nothing is paid until someone compares the two.",
    "fields": [
     {
      "key": "vendor",
@@ -1385,8 +1418,8 @@
     {
      "key": "ref",
      "label": "Shipment reference",
-     "value": null,
-     "confidence": null,
+     "value": "LOAD-4390",
+     "confidence": 97,
      "check": false
     }
    ],
@@ -1442,13 +1475,614 @@
     {
      "name": "Vendor",
      "state": "done",
-     "found": "Acme Trucking, exact name",
+     "found": null,
      "ms": 65
     },
     {
      "name": "Look-alike check",
      "state": "flagged",
      "found": "Held with INV-1032 in group DG-0001",
+     "ms": 180
+    },
+    {
+     "name": "PO match",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Tolerance and balance",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Policy checks",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Approval",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    }
+   ]
+  },
+  {
+   "id": "inv-1032",
+   "file": "INV-1032.pdf",
+   "vendor": "Acme Trucking",
+   "number": "INV-1032",
+   "issued": "2026-11-24",
+   "received": "2026-11-25T08:00:00Z",
+   "uploadedBy": "Sam",
+   "amount": "9590.00",
+   "po": null,
+   "poMethod": null,
+   "lines": [
+    {
+     "description": "Linehaul Chicago to Dallas",
+     "type": "base_rate",
+     "qty": "1",
+     "rate": "9000.00",
+     "amount": "9000.00",
+     "onPo": null,
+     "poLine": null
+    },
+    {
+     "description": "Fuel surcharge",
+     "type": "fuel_surcharge",
+     "qty": null,
+     "rate": null,
+     "amount": "590.00",
+     "onPo": null,
+     "poLine": null
+    }
+   ],
+   "rules": [],
+   "allocation": [],
+   "balance": null,
+   "vendorNote": null,
+   "group": "DG-0001",
+   "suggested": null,
+   "approvedAt": "2026-11-25T08:01:00Z",
+   "approvedBy": "Automatic",
+   "paidAt": "2026-12-03T10:00:00Z",
+   "status": "approved",
+   "reason": "Paid on 3 Dec",
+   "headline": "Approved and paid",
+   "why": "Approved without review and paid on 3 Dec.",
+   "fields": [
+    {
+     "key": "vendor",
+     "label": "Vendor",
+     "value": "Acme Trucking",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "value": "INV-1032",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "value": "24 Nov 2026",
+     "confidence": 98,
+     "check": false
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "value": "$9,590.00",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "currency",
+     "label": "Currency",
+     "value": "USD",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "value": null,
+     "confidence": null,
+     "check": false
+    },
+    {
+     "key": "ref",
+     "label": "Shipment reference",
+     "value": "LOAD-4390",
+     "confidence": 97,
+     "check": false
+    }
+   ],
+   "stages": [
+    {
+     "name": "Intake",
+     "state": "done",
+     "found": null,
+     "ms": 40
+    },
+    {
+     "name": "File checks",
+     "state": "done",
+     "found": null,
+     "ms": 120
+    },
+    {
+     "name": "Exact copy check",
+     "state": "done",
+     "found": null,
+     "ms": 15
+    },
+    {
+     "name": "Document type",
+     "state": "done",
+     "found": null,
+     "ms": 210
+    },
+    {
+     "name": "Reading",
+     "state": "done",
+     "found": null,
+     "ms": 3400
+    },
+    {
+     "name": "Tidying values",
+     "state": "done",
+     "found": null,
+     "ms": 30
+    },
+    {
+     "name": "Completeness",
+     "state": "done",
+     "found": null,
+     "ms": 12
+    },
+    {
+     "name": "Arithmetic",
+     "state": "done",
+     "found": null,
+     "ms": 9
+    },
+    {
+     "name": "Vendor",
+     "state": "done",
+     "found": null,
+     "ms": 65
+    },
+    {
+     "name": "Look-alike check",
+     "state": "done",
+     "found": null,
+     "ms": 180
+    },
+    {
+     "name": "PO match",
+     "state": "done",
+     "found": null,
+     "ms": 90
+    },
+    {
+     "name": "Tolerance and balance",
+     "state": "done",
+     "found": null,
+     "ms": 25
+    },
+    {
+     "name": "Policy checks",
+     "state": "done",
+     "found": null,
+     "ms": 18
+    },
+    {
+     "name": "Approval",
+     "state": "done",
+     "found": "Approved. Paid on 3 Dec.",
+     "ms": 40
+    }
+   ]
+  },
+  {
+   "id": "pl-1055",
+   "file": "INV-1055.pdf",
+   "vendor": "Prairie Line Logistics",
+   "number": "INV-1055",
+   "issued": "2026-12-03",
+   "received": "2026-12-04T03:32:00Z",
+   "uploadedBy": "Sam",
+   "amount": "9870.00",
+   "po": "PO-5801",
+   "poMethod": "exact",
+   "lines": [
+    {
+     "description": "Linehaul Omaha to Denver",
+     "type": "base_rate",
+     "qty": "1",
+     "rate": "9000.00",
+     "amount": "9000.00",
+     "onPo": "matched",
+     "poLine": 1
+    },
+    {
+     "description": "Fuel surcharge",
+     "type": "fuel_surcharge",
+     "qty": null,
+     "rate": null,
+     "amount": "620.00",
+     "onPo": "matched",
+     "poLine": 2
+    },
+    {
+     "description": "Detention at delivery",
+     "type": "detention",
+     "qty": "5",
+     "rate": "50.00",
+     "amount": "250.00",
+     "onPo": "type_allowed",
+     "poLine": null
+    }
+   ],
+   "rules": [
+    {
+     "id": "DUP_PROBABLE",
+     "text": "Probable duplicate",
+     "field": "number"
+    }
+   ],
+   "allocation": [],
+   "balance": {
+    "po": "PO-5801",
+    "approved": "10500",
+    "billed": "0",
+    "reserved": "0",
+    "available": "10500",
+    "invoice": "9870.00",
+    "after": "630.00"
+   },
+   "vendorNote": null,
+   "group": "DG-0002",
+   "suggested": null,
+   "approvedAt": "2026-12-04T03:33:00Z",
+   "approvedBy": "Automatic",
+   "paidAt": null,
+   "status": "held",
+   "reason": "Payment held: a second copy arrived",
+   "headline": "Held: possible duplicate",
+   "why": "Both copies are out of processing until someone chooses which to keep.",
+   "fields": [
+    {
+     "key": "vendor",
+     "label": "Vendor",
+     "value": "Prairie Line Logistics",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "value": "INV-1055",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "value": "03 Dec 2026",
+     "confidence": 98,
+     "check": false
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "value": "$9,870.00",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "currency",
+     "label": "Currency",
+     "value": "USD",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "value": "PO-5801",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "ref",
+     "label": "Shipment reference",
+     "value": "PRO 881204",
+     "confidence": 97,
+     "check": false
+    }
+   ],
+   "stages": [
+    {
+     "name": "Intake",
+     "state": "done",
+     "found": null,
+     "ms": 40
+    },
+    {
+     "name": "File checks",
+     "state": "done",
+     "found": null,
+     "ms": 120
+    },
+    {
+     "name": "Exact copy check",
+     "state": "done",
+     "found": null,
+     "ms": 15
+    },
+    {
+     "name": "Document type",
+     "state": "done",
+     "found": null,
+     "ms": 210
+    },
+    {
+     "name": "Reading",
+     "state": "done",
+     "found": "Read from the text layer",
+     "ms": 3400
+    },
+    {
+     "name": "Tidying values",
+     "state": "done",
+     "found": null,
+     "ms": 30
+    },
+    {
+     "name": "Completeness",
+     "state": "done",
+     "found": null,
+     "ms": 12
+    },
+    {
+     "name": "Arithmetic",
+     "state": "done",
+     "found": null,
+     "ms": 9
+    },
+    {
+     "name": "Vendor",
+     "state": "done",
+     "found": null,
+     "ms": 65
+    },
+    {
+     "name": "Look-alike check",
+     "state": "flagged",
+     "found": "Held in group DG-0002",
+     "ms": 180
+    },
+    {
+     "name": "PO match",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Tolerance and balance",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Policy checks",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    },
+    {
+     "name": "Approval",
+     "state": "waiting",
+     "found": null,
+     "ms": null
+    }
+   ]
+  },
+  {
+   "id": "pl-1055-b",
+   "file": "Invoice_1055_(2).pdf",
+   "vendor": "Prairie Line Logistics",
+   "number": "Invoice 1055 (2)",
+   "issued": "2026-12-04",
+   "received": "2026-12-05T04:15:00Z",
+   "uploadedBy": "Sam",
+   "amount": "10320.00",
+   "po": "PO-5801",
+   "poMethod": "exact",
+   "lines": [
+    {
+     "description": "Linehaul Omaha to Denver",
+     "type": "base_rate",
+     "qty": "1",
+     "rate": "9000.00",
+     "amount": "9000.00",
+     "onPo": "matched",
+     "poLine": 1
+    },
+    {
+     "description": "Fuel surcharge",
+     "type": "fuel_surcharge",
+     "qty": null,
+     "rate": null,
+     "amount": "620.00",
+     "onPo": "matched",
+     "poLine": 2
+    },
+    {
+     "description": "Detention at delivery",
+     "type": "detention",
+     "qty": "5",
+     "rate": "50.00",
+     "amount": "250.00",
+     "onPo": "type_allowed",
+     "poLine": null
+    },
+    {
+     "description": "Detention at pickup",
+     "type": "detention",
+     "qty": "9",
+     "rate": "50.00",
+     "amount": "450.00",
+     "onPo": "type_allowed",
+     "poLine": null
+    }
+   ],
+   "rules": [
+    {
+     "id": "DUP_PROBABLE",
+     "text": "Probable duplicate",
+     "field": "number"
+    }
+   ],
+   "allocation": [],
+   "balance": {
+    "po": "PO-5801",
+    "approved": "10500",
+    "billed": "0",
+    "reserved": "0",
+    "available": "10500",
+    "invoice": "10320.00",
+    "after": "180.00"
+   },
+   "vendorNote": null,
+   "group": "DG-0002",
+   "suggested": null,
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
+   "status": "held",
+   "reason": "Second copy of INV-1055",
+   "headline": "Held: possible duplicate",
+   "why": "Both copies are out of processing until someone chooses which to keep.",
+   "fields": [
+    {
+     "key": "vendor",
+     "label": "Vendor",
+     "value": "Prairie Line Logistics",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "value": "Invoice 1055 (2)",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "value": "04 Dec 2026",
+     "confidence": 98,
+     "check": false
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "value": "$10,320.00",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "currency",
+     "label": "Currency",
+     "value": "USD",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "value": "PO-5801",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "ref",
+     "label": "Shipment reference",
+     "value": "PRO 881204",
+     "confidence": 97,
+     "check": false
+    }
+   ],
+   "stages": [
+    {
+     "name": "Intake",
+     "state": "done",
+     "found": null,
+     "ms": 40
+    },
+    {
+     "name": "File checks",
+     "state": "done",
+     "found": null,
+     "ms": 120
+    },
+    {
+     "name": "Exact copy check",
+     "state": "done",
+     "found": null,
+     "ms": 15
+    },
+    {
+     "name": "Document type",
+     "state": "done",
+     "found": null,
+     "ms": 210
+    },
+    {
+     "name": "Reading",
+     "state": "done",
+     "found": "Read from the text layer",
+     "ms": 3400
+    },
+    {
+     "name": "Tidying values",
+     "state": "done",
+     "found": null,
+     "ms": 30
+    },
+    {
+     "name": "Completeness",
+     "state": "done",
+     "found": null,
+     "ms": 12
+    },
+    {
+     "name": "Arithmetic",
+     "state": "done",
+     "found": null,
+     "ms": 9
+    },
+    {
+     "name": "Vendor",
+     "state": "done",
+     "found": null,
+     "ms": 65
+    },
+    {
+     "name": "Look-alike check",
+     "state": "flagged",
+     "found": "Held in group DG-0002",
      "ms": 180
     },
     {
@@ -1495,7 +2129,8 @@
      "qty": null,
      "rate": null,
      "amount": "1875.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     }
    ],
    "rules": [
@@ -1510,6 +2145,9 @@
    "vendorNote": null,
    "group": null,
    "suggested": "Compare the total with the page, then confirm or correct it.",
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
    "status": "review",
    "reason": "Total is hard to read (61%)",
    "headline": "Check the total",
@@ -1670,7 +2308,8 @@
      "qty": null,
      "rate": null,
      "amount": "1640.00",
-     "onPo": null
+     "onPo": null,
+     "poLine": null
     }
    ],
    "rules": [
@@ -1685,6 +2324,9 @@
    "vendorNote": "Your invoice dated 2 Dec 2026 for $1,640.00 has no invoice number. Please resend it with an invoice number.",
    "group": null,
    "suggested": "Send the vendor the note below so they can resend it.",
+   "approvedAt": null,
+   "approvedBy": null,
+   "paidAt": null,
    "status": "rejected",
    "reason": "No invoice number",
    "headline": "Rejected: no invoice number",
@@ -1825,6 +2467,1060 @@
      "found": null,
      "ms": null
     }
+   ]
+  },
+  {
+   "id": "lsd-2198",
+   "file": "LSD-2198.pdf",
+   "vendor": "Lone Star Drayage",
+   "number": "LSD-2198",
+   "issued": "2026-11-28",
+   "received": "2026-11-29T05:00:00Z",
+   "uploadedBy": "Priya",
+   "amount": "1450.00",
+   "po": "PO-5602",
+   "poMethod": "exact",
+   "lines": [
+    {
+     "description": "Drayage Port of Houston to Katy",
+     "type": "drayage",
+     "qty": "1",
+     "rate": "1200.00",
+     "amount": "1200.00",
+     "onPo": null,
+     "poLine": null
+    },
+    {
+     "description": "Chassis, 3 days",
+     "type": "chassis",
+     "qty": "3",
+     "rate": "50.00",
+     "amount": "150.00",
+     "onPo": null,
+     "poLine": null
+    },
+    {
+     "description": "Fuel surcharge",
+     "type": "fuel_surcharge",
+     "qty": null,
+     "rate": null,
+     "amount": "100.00",
+     "onPo": null,
+     "poLine": null
+    }
+   ],
+   "rules": [],
+   "allocation": [],
+   "balance": null,
+   "vendorNote": null,
+   "group": null,
+   "suggested": null,
+   "approvedAt": "2026-11-29T05:01:00Z",
+   "approvedBy": "Automatic",
+   "paidAt": "2026-12-05T10:00:00Z",
+   "status": "approved",
+   "reason": "Paid on 5 Dec",
+   "headline": "Approved and paid",
+   "why": "Approved without review and paid on 5 Dec.",
+   "fields": [
+    {
+     "key": "vendor",
+     "label": "Vendor",
+     "value": "Lone Star Drayage",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "value": "LSD-2198",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "value": "28 Nov 2026",
+     "confidence": 98,
+     "check": false
+    },
+    {
+     "key": "total",
+     "label": "Total",
+     "value": "$1,450.00",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "currency",
+     "label": "Currency",
+     "value": "USD",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "value": "PO-5602",
+     "confidence": 99,
+     "check": false
+    },
+    {
+     "key": "ref",
+     "label": "Shipment reference",
+     "value": null,
+     "confidence": null,
+     "check": false
+    }
+   ],
+   "stages": [
+    {
+     "name": "Intake",
+     "state": "done",
+     "found": null,
+     "ms": 40
+    },
+    {
+     "name": "File checks",
+     "state": "done",
+     "found": null,
+     "ms": 120
+    },
+    {
+     "name": "Exact copy check",
+     "state": "done",
+     "found": null,
+     "ms": 15
+    },
+    {
+     "name": "Document type",
+     "state": "done",
+     "found": null,
+     "ms": 210
+    },
+    {
+     "name": "Reading",
+     "state": "done",
+     "found": null,
+     "ms": 3400
+    },
+    {
+     "name": "Tidying values",
+     "state": "done",
+     "found": null,
+     "ms": 30
+    },
+    {
+     "name": "Completeness",
+     "state": "done",
+     "found": null,
+     "ms": 12
+    },
+    {
+     "name": "Arithmetic",
+     "state": "done",
+     "found": null,
+     "ms": 9
+    },
+    {
+     "name": "Vendor",
+     "state": "done",
+     "found": null,
+     "ms": 65
+    },
+    {
+     "name": "Look-alike check",
+     "state": "done",
+     "found": null,
+     "ms": 180
+    },
+    {
+     "name": "PO match",
+     "state": "done",
+     "found": null,
+     "ms": 90
+    },
+    {
+     "name": "Tolerance and balance",
+     "state": "done",
+     "found": null,
+     "ms": 25
+    },
+    {
+     "name": "Policy checks",
+     "state": "done",
+     "found": null,
+     "ms": 18
+    },
+    {
+     "name": "Approval",
+     "state": "done",
+     "found": "Approved. Paid on 5 Dec.",
+     "ms": 40
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "id": "DG-0002",
+   "vendor": "Prairie Line Logistics",
+   "label": "probable",
+   "score": 93,
+   "rules": [
+    "DUP-03"
+   ],
+   "note": "This has the same invoice number, shipment and PO number as INV-1055. New on the newer one: Detention at pickup ($450.00). It asks for $450.00 more.",
+   "difference": "450.00",
+   "members": [
+    {
+     "id": "pl-1055",
+     "was": "Was approved. Payment is now held",
+     "locked": false
+    },
+    {
+     "id": "pl-1055-b",
+     "was": "New, not yet checked",
+     "locked": false
+    }
+   ],
+   "signals": [
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "earned": 30,
+     "possible": 30,
+     "available": true,
+     "detail": "INV-1055 and Invoice 1055 (2) are the same number once punctuation and copy marks are ignored"
+    },
+    {
+     "key": "reference",
+     "label": "Shipment reference",
+     "earned": 20,
+     "possible": 20,
+     "available": true,
+     "detail": "Both are for PRO 881204"
+    },
+    {
+     "key": "lines",
+     "label": "Charge lines",
+     "earned": 18,
+     "possible": 25,
+     "available": true,
+     "detail": "3 of 4 charge lines match"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "earned": 10,
+     "possible": 15,
+     "available": true,
+     "detail": "The $450.00 difference is exactly the lines that do not match"
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "earned": 10,
+     "possible": 10,
+     "available": true,
+     "detail": "Both quote PO-5801"
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "earned": 5,
+     "possible": 8,
+     "available": true,
+     "detail": "Invoice dates are 1 day apart"
+    },
+    {
+     "key": "wording",
+     "label": "Revision wording",
+     "earned": 0,
+     "possible": 5,
+     "available": true,
+     "detail": "Neither says it replaces the other"
+    },
+    {
+     "key": "channel",
+     "label": "Sender and file name",
+     "earned": 0,
+     "possible": 3,
+     "available": false,
+     "detail": "Not on both invoices"
+    }
+   ],
+   "diff": [
+    {
+     "status": "same",
+     "description": "Linehaul Omaha to Denver",
+     "older": "9000.00",
+     "newer": "9000.00"
+    },
+    {
+     "status": "same",
+     "description": "Fuel surcharge",
+     "older": "620.00",
+     "newer": "620.00"
+    },
+    {
+     "status": "same",
+     "description": "Detention at delivery",
+     "older": "250.00",
+     "newer": "250.00"
+    },
+    {
+     "status": "added",
+     "description": "Detention at pickup",
+     "older": null,
+     "newer": "450.00"
+    }
+   ],
+   "sameFields": [
+    "vendor",
+    "number",
+    "po",
+    "ref"
+   ],
+   "differentFields": [
+    "date",
+    "total"
+   ],
+   "suggestion": {
+    "action": "keep_newer",
+    "why": "The newer one adds one charge and drops none."
+   },
+   "options": [
+    {
+     "action": "keep_newer",
+     "secondApprover": [],
+     "effects": [
+      "INV-1055 is marked superseded and will not be paid.",
+      "Invoice 1055 (2) continues and is checked again from PO match."
+     ],
+     "fate": {
+      "pl-1055": "superseded",
+      "pl-1055-b": "rerun"
+     },
+     "outcomes": {
+      "pl-1055-b": {
+       "status": "approved",
+       "po": "PO-5801",
+       "poMethod": "exact",
+       "reason": "Matched the PO, no action needed",
+       "headline": "Approved",
+       "why": "Every charge is on PO-5801, at the agreed rate, within the balance.",
+       "suggested": null,
+       "rules": [],
+       "balance": {
+        "po": "PO-5801",
+        "approved": "10500",
+        "billed": "0",
+        "reserved": "0",
+        "available": "10500",
+        "invoice": "10320.00",
+        "after": "180.00"
+       },
+       "lines": [
+        {
+         "description": "Linehaul Omaha to Denver",
+         "type": "base_rate",
+         "qty": "1",
+         "rate": "9000.00",
+         "amount": "9000.00",
+         "onPo": "matched",
+         "poLine": 1
+        },
+        {
+         "description": "Fuel surcharge",
+         "type": "fuel_surcharge",
+         "qty": null,
+         "rate": null,
+         "amount": "620.00",
+         "onPo": "matched",
+         "poLine": 2
+        },
+        {
+         "description": "Detention at delivery",
+         "type": "detention",
+         "qty": "5",
+         "rate": "50.00",
+         "amount": "250.00",
+         "onPo": "type_allowed",
+         "poLine": null
+        },
+        {
+         "description": "Detention at pickup",
+         "type": "detention",
+         "qty": "9",
+         "rate": "50.00",
+         "amount": "450.00",
+         "onPo": "type_allowed",
+         "poLine": null
+        }
+       ],
+       "stages": [
+        {
+         "name": "Intake",
+         "state": "done",
+         "found": null,
+         "ms": 40
+        },
+        {
+         "name": "File checks",
+         "state": "done",
+         "found": null,
+         "ms": 120
+        },
+        {
+         "name": "Exact copy check",
+         "state": "done",
+         "found": null,
+         "ms": 15
+        },
+        {
+         "name": "Document type",
+         "state": "done",
+         "found": null,
+         "ms": 210
+        },
+        {
+         "name": "Reading",
+         "state": "done",
+         "found": "Read from the text layer",
+         "ms": 3400
+        },
+        {
+         "name": "Tidying values",
+         "state": "done",
+         "found": null,
+         "ms": 30
+        },
+        {
+         "name": "Completeness",
+         "state": "done",
+         "found": null,
+         "ms": 12
+        },
+        {
+         "name": "Arithmetic",
+         "state": "done",
+         "found": null,
+         "ms": 9
+        },
+        {
+         "name": "Vendor",
+         "state": "done",
+         "found": null,
+         "ms": 65
+        },
+        {
+         "name": "Look-alike check",
+         "state": "done",
+         "found": null,
+         "ms": 180
+        },
+        {
+         "name": "PO match",
+         "state": "done",
+         "found": "PO-5801 is printed on the invoice",
+         "ms": 90
+        },
+        {
+         "name": "Tolerance and balance",
+         "state": "done",
+         "found": null,
+         "ms": 25
+        },
+        {
+         "name": "Policy checks",
+         "state": "done",
+         "found": null,
+         "ms": 18
+        },
+        {
+         "name": "Approval",
+         "state": "done",
+         "found": "Approved and billed to PO-5801",
+         "ms": 40
+        }
+       ]
+      }
+     }
+    },
+    {
+     "action": "keep_older",
+     "secondApprover": [],
+     "effects": [
+      "INV-1055 continues and is checked again from PO match.",
+      "Invoice 1055 (2) is closed as a duplicate and will not be paid."
+     ],
+     "fate": {
+      "pl-1055": "rerun",
+      "pl-1055-b": "duplicate"
+     },
+     "outcomes": {
+      "pl-1055": {
+       "status": "approved",
+       "po": "PO-5801",
+       "poMethod": "exact",
+       "reason": "Matched the PO, no action needed",
+       "headline": "Approved",
+       "why": "Every charge is on PO-5801, at the agreed rate, within the balance.",
+       "suggested": null,
+       "rules": [],
+       "balance": {
+        "po": "PO-5801",
+        "approved": "10500",
+        "billed": "0",
+        "reserved": "0",
+        "available": "10500",
+        "invoice": "9870.00",
+        "after": "630.00"
+       },
+       "lines": [
+        {
+         "description": "Linehaul Omaha to Denver",
+         "type": "base_rate",
+         "qty": "1",
+         "rate": "9000.00",
+         "amount": "9000.00",
+         "onPo": "matched",
+         "poLine": 1
+        },
+        {
+         "description": "Fuel surcharge",
+         "type": "fuel_surcharge",
+         "qty": null,
+         "rate": null,
+         "amount": "620.00",
+         "onPo": "matched",
+         "poLine": 2
+        },
+        {
+         "description": "Detention at delivery",
+         "type": "detention",
+         "qty": "5",
+         "rate": "50.00",
+         "amount": "250.00",
+         "onPo": "type_allowed",
+         "poLine": null
+        }
+       ],
+       "stages": [
+        {
+         "name": "Intake",
+         "state": "done",
+         "found": null,
+         "ms": 40
+        },
+        {
+         "name": "File checks",
+         "state": "done",
+         "found": null,
+         "ms": 120
+        },
+        {
+         "name": "Exact copy check",
+         "state": "done",
+         "found": null,
+         "ms": 15
+        },
+        {
+         "name": "Document type",
+         "state": "done",
+         "found": null,
+         "ms": 210
+        },
+        {
+         "name": "Reading",
+         "state": "done",
+         "found": "Read from the text layer",
+         "ms": 3400
+        },
+        {
+         "name": "Tidying values",
+         "state": "done",
+         "found": null,
+         "ms": 30
+        },
+        {
+         "name": "Completeness",
+         "state": "done",
+         "found": null,
+         "ms": 12
+        },
+        {
+         "name": "Arithmetic",
+         "state": "done",
+         "found": null,
+         "ms": 9
+        },
+        {
+         "name": "Vendor",
+         "state": "done",
+         "found": null,
+         "ms": 65
+        },
+        {
+         "name": "Look-alike check",
+         "state": "done",
+         "found": null,
+         "ms": 180
+        },
+        {
+         "name": "PO match",
+         "state": "done",
+         "found": "PO-5801 is printed on the invoice",
+         "ms": 90
+        },
+        {
+         "name": "Tolerance and balance",
+         "state": "done",
+         "found": null,
+         "ms": 25
+        },
+        {
+         "name": "Policy checks",
+         "state": "done",
+         "found": null,
+         "ms": 18
+        },
+        {
+         "name": "Approval",
+         "state": "done",
+         "found": "Approved and billed to PO-5801",
+         "ms": 40
+        }
+       ]
+      }
+     }
+    },
+    {
+     "action": "keep_both",
+     "secondApprover": [
+      "Keeping both on a strong match"
+     ],
+     "effects": [
+      "INV-1055 continues and is checked again from PO match.",
+      "Invoice 1055 (2) continues and is checked again from PO match.",
+      "These two will not be flagged against each other again."
+     ],
+     "fate": {
+      "pl-1055": "rerun",
+      "pl-1055-b": "rerun"
+     },
+     "outcomes": {}
+    },
+    {
+     "action": "discard_all",
+     "secondApprover": [],
+     "effects": [
+      "INV-1055 is rejected.",
+      "Invoice 1055 (2) is rejected.",
+      "One note is drafted to the vendor asking for a single clean invoice."
+     ],
+     "fate": {
+      "pl-1055": "rejected",
+      "pl-1055-b": "rejected"
+     },
+     "outcomes": {}
+    }
+   ]
+  },
+  {
+   "id": "DG-0001",
+   "vendor": "Acme Trucking",
+   "label": "certain",
+   "score": 100,
+   "rules": [
+    "DUP-02"
+   ],
+   "note": "This has the same invoice number and shipment as INV-1032. The charges and the $9,590.00 total are identical.",
+   "difference": "0.00",
+   "members": [
+    {
+     "id": "inv-1032",
+     "was": "Paid on 3 Dec",
+     "locked": true
+    },
+    {
+     "id": "inv-1032-b",
+     "was": "New, not yet checked",
+     "locked": false
+    }
+   ],
+   "signals": [
+    {
+     "key": "number",
+     "label": "Invoice number",
+     "earned": 30,
+     "possible": 30,
+     "available": true,
+     "detail": "INV-1032 and INV 1032 are the same number once punctuation and copy marks are ignored"
+    },
+    {
+     "key": "reference",
+     "label": "Shipment reference",
+     "earned": 20,
+     "possible": 20,
+     "available": true,
+     "detail": "Both are for LOAD-4390"
+    },
+    {
+     "key": "lines",
+     "label": "Charge lines",
+     "earned": 25,
+     "possible": 25,
+     "available": true,
+     "detail": "2 of 2 charge lines match"
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "earned": 15,
+     "possible": 15,
+     "available": true,
+     "detail": "Both total $9,590.00"
+    },
+    {
+     "key": "po",
+     "label": "PO number",
+     "earned": 0,
+     "possible": 10,
+     "available": false,
+     "detail": "Not on both invoices"
+    },
+    {
+     "key": "date",
+     "label": "Invoice date",
+     "earned": 8,
+     "possible": 8,
+     "available": true,
+     "detail": "Same invoice date"
+    },
+    {
+     "key": "wording",
+     "label": "Revision wording",
+     "earned": 0,
+     "possible": 5,
+     "available": true,
+     "detail": "Neither says it replaces the other"
+    },
+    {
+     "key": "channel",
+     "label": "Sender and file name",
+     "earned": 0,
+     "possible": 3,
+     "available": false,
+     "detail": "Not on both invoices"
+    }
+   ],
+   "diff": [
+    {
+     "status": "same",
+     "description": "Linehaul Chicago to Dallas",
+     "older": "9000.00",
+     "newer": "9000.00"
+    },
+    {
+     "status": "same",
+     "description": "Fuel surcharge",
+     "older": "590.00",
+     "newer": "590.00"
+    }
+   ],
+   "sameFields": [
+    "vendor",
+    "number",
+    "date",
+    "total",
+    "ref"
+   ],
+   "differentFields": [],
+   "suggestion": {
+    "action": "keep_older",
+    "why": "The earlier one is already paid and the new one asks for no more."
+   },
+   "options": [
+    {
+     "action": "keep_older",
+     "secondApprover": [
+      "One of these is already paid"
+     ],
+     "effects": [
+      "INV-1032 stays paid.",
+      "INV 1032 is closed as a duplicate and will not be paid."
+     ],
+     "fate": {
+      "inv-1032": "paid",
+      "inv-1032-b": "duplicate"
+     },
+     "outcomes": {}
+    },
+    {
+     "action": "keep_both",
+     "secondApprover": [
+      "One of these is already paid",
+      "Keeping both on a strong match"
+     ],
+     "effects": [
+      "INV-1032 stays paid.",
+      "INV 1032 continues and is checked again from PO match.",
+      "These two will not be flagged against each other again."
+     ],
+     "fate": {
+      "inv-1032": "paid",
+      "inv-1032-b": "rerun"
+     },
+     "outcomes": {}
+    }
+   ]
+  }
+ ],
+ "pos": [
+  {
+   "po": "PO-5390",
+   "vendor": "Acme Trucking",
+   "currency": "USD",
+   "approved": "9500",
+   "billed": "0",
+   "reserved": "0",
+   "available": "9500",
+   "validFrom": "2026-07-01",
+   "validTill": "2026-09-30",
+   "ended": true,
+   "basis": "net",
+   "tolerance": "190.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Chicago to Dallas",
+     "unit": "load",
+     "rate": "8600"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
+   ]
+  },
+  {
+   "po": "PO-5488",
+   "vendor": "Acme Trucking",
+   "currency": "USD",
+   "approved": "15600",
+   "billed": "0",
+   "reserved": "0",
+   "available": "15600",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "312.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Chicago to Atlanta",
+     "unit": "load",
+     "rate": "7800"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
+   ]
+  },
+  {
+   "po": "PO-5521",
+   "vendor": "Acme Trucking",
+   "currency": "USD",
+   "approved": "10000",
+   "billed": "730",
+   "reserved": "0",
+   "available": "9270",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "185.40",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [
+    "LOAD-4471"
+   ],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Chicago to Dallas",
+     "unit": "load",
+     "rate": "9000"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
+   ]
+  },
+  {
+   "po": "PO-5602",
+   "vendor": "Lone Star Drayage",
+   "currency": "USD",
+   "approved": "5800",
+   "billed": "2900",
+   "reserved": "0",
+   "available": "2900",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "58.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Drayage Port of Houston to Katy",
+     "unit": "load",
+     "rate": "1200"
+    },
+    {
+     "no": 2,
+     "description": "Chassis",
+     "unit": null,
+     "rate": null
+    },
+    {
+     "no": 3,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": []
+  },
+  {
+   "po": "PO-5710",
+   "vendor": "Great Lakes Carriers",
+   "currency": "USD",
+   "approved": "8600",
+   "billed": "0",
+   "reserved": "0",
+   "available": "8600",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "172.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Detroit to Columbus",
+     "unit": "load",
+     "rate": "2150"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
+   ]
+  },
+  {
+   "po": "PO-5744",
+   "vendor": "Great Lakes Carriers",
+   "currency": "USD",
+   "approved": "6450",
+   "billed": "0",
+   "reserved": "0",
+   "available": "6450",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "129.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Detroit to Columbus",
+     "unit": "load",
+     "rate": "2150"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
+   ]
+  },
+  {
+   "po": "PO-5801",
+   "vendor": "Prairie Line Logistics",
+   "currency": "USD",
+   "approved": "10500",
+   "billed": "0",
+   "reserved": "0",
+   "available": "10500",
+   "validFrom": "2026-10-01",
+   "validTill": "2026-12-31",
+   "ended": false,
+   "basis": "net",
+   "tolerance": "210.00",
+   "rateThreshold": "1",
+   "rateCeilingOnly": false,
+   "refs": [],
+   "lines": [
+    {
+     "no": 1,
+     "description": "Linehaul Omaha to Denver",
+     "unit": "load",
+     "rate": "9000"
+    },
+    {
+     "no": 2,
+     "description": "Fuel surcharge",
+     "unit": null,
+     "rate": null
+    }
+   ],
+   "extras": [
+    "detention"
    ]
   }
  ]
