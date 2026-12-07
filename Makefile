@@ -1,3 +1,3 @@
-.PHONY: setup migrate test lint api
-setup migrate test lint api:
+.PHONY: setup migrate test lint api web
+setup migrate test lint api web:
 	python tasks.py $@

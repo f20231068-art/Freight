@@ -3,13 +3,25 @@
 Takes freight invoices from email or upload to a decision (Approved, Exception, Rejected,
 Duplicate) with the reasoning visible at every step.
 
-**Status:** database, record/replay layer, and PO matching with PO checks. There is no PDF
-extraction, pipeline or UI yet. See [docs/PLAN.md](docs/PLAN.md) and
+**Status:** database, record/replay layer, PO matching with PO checks, vendor matching, and a front
+end (Inbox, upload panel, invoice workspace) that runs on sample data. There is no PDF extraction,
+pipeline or API behind it yet. See [docs/PLAN.md](docs/PLAN.md) and
 [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## The front end
+
+```
+python tasks.py web        # http://localhost:5173
+```
+
+Every company and invoice on screen is fictional, nothing is saved, and uploaded files stay in the
+browser. PO matching, PO scores and balances in the sample data come from the real rules; the other
+pipeline stages are illustrative. Regenerate it with `uv run python -m scripts.make_ui_sample`.
+The design system is in [web/DESIGN.md](web/DESIGN.md).
 
 ## PO checks
 
-The rules are written out in [docs/PO_MATCHING.md](docs/PO_MATCHING.md). Their eval set (439 cases)
+The rules are written out in [docs/PO_MATCHING.md](docs/PO_MATCHING.md). Their eval set (504 cases)
 is in [evals/po_matching/](evals/po_matching/README.md):
 
 ```
@@ -21,7 +33,7 @@ The eval tests the rules on structured invoice data, not on reading PDFs.
 
 ## Setup
 
-Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Needs Python 3.11+, [uv](https://docs.astral.sh/uv/) and Node.js.
 
 ```
 python tasks.py setup      # install dependencies
@@ -53,7 +65,8 @@ Copy `.env.example` to `.env`. Nothing is required for tests: external calls def
 | Path | Contents |
 | --- | --- |
 | `app/models.py` | The 16 documented tables plus `jobs`, `users` and `po_lines` |
-| `app/rules/` | PO matching M1-M4, line checks, tolerance rules |
+| `app/rules/` | PO matching and allotment, line checks, tolerance rules, vendor matching |
+| `web/` | React front end on sample data |
 | `app/llm/jev.py` | Jev client (not yet verified against a live response) |
 | `app/db.py` | Engine; `write_session` takes the write lock before the first read |
 | `app/types.py` | Money as integer cents, UTC-only datetimes |

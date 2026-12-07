@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* Tokens from web/DESIGN.md. Status colours carry status and nothing else. */
+@theme {
+  --color-paper: #ffffff;
+  --color-dock: #f4f6f8;
+  --color-rule: #e2e7ed;
+  --color-edge: #c9d2dd;
+  --color-ink: #152234;
+  --color-slate: #566579;
+  --color-interstate: #1f55c4;
+  --color-interstate-tint: #eaf0fc;
+
+  --color-ok: #0f6b43;
+  --color-ok-tint: #e5f4ec;
+  --color-need: #8f4b00;
+  --color-need-tint: #fdf0dc;
+  --color-stop: #b02e26;
+  --color-stop-tint: #fceae8;
+  --color-idle: #4c5c70;
+  --color-idle-tint: #ecf0f4;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Overpass Variable", "IBM Plex Sans", system-ui, sans-serif;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  --shadow-float: 0 12px 32px -8px rgb(21 34 52 / 0.18), 0 0 0 1px rgb(21 34 52 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-dock font-sans text-[14px] leading-normal text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-interstate);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: #cfdcf7;
+  }
+}
+
+@utility money {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility btn {
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-control border border-edge bg-paper px-3.5 text-[13px] font-medium text-ink;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+  &:hover:not(:disabled) {
+    background: var(--color-dock);
+    border-color: #aebaca;
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+  &:hover:not(:disabled) {
+    background: #24364f;
+    border-color: #24364f;
+  }
+}
+
+@utility btn-sm {
+  @apply h-7.5 px-2.5;
+}
+
+@utility panel {
+  @apply rounded-panel border border-rule bg-paper;
+}
+
+/* The current stop on the route. */
+@keyframes route-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(31 85 196 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgb(31 85 196 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn,
+  .btn-sm {
+    min-height: 44px;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
