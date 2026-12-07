@@ -95,6 +95,14 @@
   @apply h-7.5 px-2.5;
 }
 
+@utility input {
+  @apply h-9 rounded-control border border-edge bg-paper px-2.5 text-[13px];
+  &:disabled {
+    background: var(--color-dock);
+    color: var(--color-slate);
+  }
+}
+
 @utility panel {
   @apply rounded-panel border border-rule bg-paper;
 }

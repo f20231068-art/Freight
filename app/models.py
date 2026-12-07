@@ -125,6 +125,9 @@ class Invoice(Base):
     overrides: Mapped[list | None] = mapped_column(JSON)  # D-15
     vendor_draft: Mapped[dict | None] = mapped_column(JSON)  # LOGIC section 8
     assigned_to: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    view: Mapped[dict | None] = mapped_column(JSON)  # the explained decision, as shown
+    approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    approved_by: Mapped[str | None] = mapped_column(String(80))
     paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # D-22
     payment_hold: Mapped[bool] = mapped_column(default=False)  # D-22
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
@@ -164,6 +167,7 @@ class LineItem(Base):
     unit_price: Mapped[Decimal | None] = mapped_column(DecimalText)
     amount: Mapped[Decimal | None] = mapped_column(Money)
     freight_ref: Mapped[str | None] = mapped_column(String(100))
+    unit: Mapped[str | None] = mapped_column(String(20))
     po_id: Mapped[int | None] = mapped_column(ForeignKey("purchase_orders.id"))  # E48
     po_line_id: Mapped[int | None] = mapped_column(ForeignKey("po_lines.id"))  # D-34
 

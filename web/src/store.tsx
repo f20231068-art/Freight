@@ -1,199 +1,119 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import sample from "./sample/data.json";
-import type { Action, Group, Invoice, Outcome, PurchaseOrder } from "./types";
+import type { State } from "./types";
 
 export interface Toast {
   id: number;
   text: string;
-  undo?: () => void;
+  bad?: boolean;
 }
 
-interface Store {
-  invoices: Invoice[];
-  groups: Group[];
-  /** Settle a duplicate group, or send it to a second approver. With Undo. */
-  resolve: (groupId: string, action: Action, reason: string, note: string) => void;
+interface Store extends State {
+  loaded: boolean;
+  /** Set when the server cannot be reached. */
+  offline: boolean;
+  setMe: (name: string) => void;
   toast: Toast | null;
   dismissToast: () => void;
-  notify: (text: string, undo?: () => void) => void;
-  /** Apply a decision, with Undo. Sample data only: nothing is saved. */
-  decide: (id: string, change: Partial<Invoice>, message: string) => void;
-  /** Play a run from stage `from`, ending in `outcome`. */
-  run: (id: string, outcome: Outcome, from: number, quiet?: boolean) => void;
-  addFiles: (files: File[]) => void;
+  notify: (text: string, bad?: boolean) => void;
+  /** Send one change to the server, then show the new state. False if it was refused. */
+  send: (path: string, body?: unknown, done?: string, method?: string) => Promise<Record<string, unknown> | false>;
+  upload: (files: File[], process: boolean) => Promise<boolean>;
 }
 
-export const PURCHASE_ORDERS = sample.pos as unknown as PurchaseOrder[];
-
+const EMPTY: State = { invoices: [], groups: [], pos: [], vendors: [], users: [], me: "Priya", nextPo: "PO-1", busy: false };
 const Context = createContext<Store | null>(null);
-const STEP_MS = 330;
-const PO_STAGE = 10;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [invoices, setInvoices] = useState(() =>
-    [...(sample.invoices as unknown as Invoice[])].sort((a, b) => b.received.localeCompare(a.received)),
-  );
-  const [groups, setGroups] = useState(sample.groups as unknown as Group[]);
+  const [state, setState] = useState<State>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [me, setName] = useState(() => localStorage.getItem("user") ?? "Priya");
   const [toast, setToast] = useState<Toast | null>(null);
-  /** Pending steps of a playing run, so Undo can stop it. */
-  const runs = useRef(new Map<string, number[]>());
   const timer = useRef<number>(undefined);
+  /** Only the newest request may replace the state. */
+  const latest = useRef(0);
 
   const dismissToast = useCallback(() => setToast(null), []);
-
-  const notify = useCallback((text: string, undo?: () => void) => {
+  const notify = useCallback((text: string, bad = false) => {
     window.clearTimeout(timer.current);
-    setToast({ id: Date.now(), text, undo });
-    timer.current = window.setTimeout(() => setToast(null), 10_000);
+    setToast({ id: Date.now(), text, bad });
+    timer.current = window.setTimeout(() => setToast(null), bad ? 12_000 : 6_000);
   }, []);
 
-  const patch = useCallback((id: string, change: (invoice: Invoice) => Invoice) => {
-    setInvoices((all) => all.map((i) => (i.id === id ? change(i) : i)));
-  }, []);
+  const refresh = useCallback(async () => {
+    const turn = ++latest.current;
+    try {
+      const response = await fetch("/api/state", { headers: { "X-User": me } });
+      if (!response.ok) throw new Error(response.statusText);
+      const next: State = await response.json();
+      if (turn !== latest.current) return;
+      setState(next);
+      setLoaded(true);
+      setOffline(false);
+    } catch {
+      if (turn === latest.current) setOffline(true);
+    }
+  }, [me]);
 
-  const decide = useCallback(
-    (id: string, change: Partial<Invoice>, message: string) => {
-      const before = invoices.find((i) => i.id === id);
-      if (!before) return;
-      patch(id, (i) => ({ ...i, ...change }));
-      notify(message, () => {
-        patch(id, () => before);
-        notify("Undone");
-      });
-    },
-    [invoices, notify, patch],
-  );
+  // Quick while something is processing, slow otherwise (other tabs and people change things too).
+  useEffect(() => {
+    void refresh();
+    const every = window.setInterval(() => void refresh(), state.busy ? 700 : 5000);
+    return () => window.clearInterval(every);
+  }, [refresh, state.busy]);
 
-  const run = useCallback(
-    (id: string, outcome: Outcome, from: number, quiet = false) => {
-      const at = (stage: number) =>
-        patch(id, (i) => ({
-          ...i,
-          status: "processing",
-          reason: `Stage ${stage + 1} of ${outcome.stages.length}`,
-          stages: outcome.stages.map((s, n) =>
-            n < stage ? s : { ...s, state: n === stage ? "running" : "waiting", found: null, ms: null },
-          ),
-        }));
-      const total = outcome.stages.length;
-      const steps: number[] = [];
-      runs.current.set(id, steps);
-      for (let stage = from; stage <= total; stage += 1) {
-        const step = () => {
-          if (stage < total) return at(stage);
-          const approved = outcome.status === "approved";
-          patch(id, (i) => ({
-            ...i,
-            ...outcome,
-            rules: outcome.rules,
-            approvedAt: approved ? new Date().toISOString() : null,
-            approvedBy: approved ? (outcome.by ?? "Automatic") : null,
-          }));
-          if (!quiet) notify(approved ? `Approved on ${outcome.po}` : outcome.reason);
-        };
-        steps.push(window.setTimeout(step, (stage - from) * STEP_MS));
+  const request = useCallback(
+    async (path: string, init: RequestInit, done?: string) => {
+      try {
+        const response = await fetch(path, { ...init, headers: { ...init.headers, "X-User": me } });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          notify(typeof body.detail === "string" ? body.detail : "That did not work. Try again.", true);
+          await refresh();
+          return false;
+        }
+        await refresh();
+        if (done) notify(done);
+        return body as Record<string, unknown>;
+      } catch {
+        notify("The server cannot be reached.", true);
+        return false;
       }
     },
-    [notify, patch],
+    [me, notify, refresh],
   );
 
-  const resolve = useCallback(
-    (groupId: string, action: Action, reason: string, note: string) => {
-      const group = groups.find((g) => g.id === groupId);
-      const option = group?.options.find((o) => o.action === action);
-      if (!group || !option) return;
-      const before = invoices.filter((i) => group.members.some((m) => m.id === i.id));
-      const waiting = option.secondApprover.length > 0;
-      setGroups((all) =>
-        all.map((g) => (g.id === groupId ? { ...g, decision: { action, reason, note, waiting } } : g)),
+  const send = useCallback<Store["send"]>(
+    (path, body, done, method = "POST") =>
+      request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) }, done),
+    [request],
+  );
+
+  const upload = useCallback(
+    async (files: File[], process: boolean) => {
+      const form = new FormData();
+      files.forEach((file) => form.append("files", file));
+      const count = `${files.length} ${files.length === 1 ? "invoice" : "invoices"}`;
+      return Boolean(
+        await request(
+          `/api/uploads?process=${process}`,
+          { method: "POST", body: form },
+          process ? `${count} uploaded and being checked` : `${count} added to the Inbox`,
+        ),
       );
-
-      if (!waiting) {
-        for (const member of before) {
-          const fate = option.fate[member.id];
-          const other = before.find((i) => i.id !== member.id)?.number ?? "the other invoice";
-          const outcome = option.outcomes[member.id];
-          if (fate === "rerun" && outcome) {
-            run(member.id, { ...outcome, by: "Priya" }, PO_STAGE, true);
-          } else if (fate === "superseded" || fate === "duplicate" || fate === "rejected") {
-            const headline = {
-              superseded: `Superseded by ${other}`,
-              duplicate: `Closed: duplicate of ${other}`,
-              rejected: "Rejected: vendor asked for one clean invoice",
-            }[fate];
-            patch(member.id, (i) => ({
-              ...i,
-              status: fate,
-              headline,
-              reason: headline,
-              why: `Priya: ${reason.toLowerCase()}.`,
-              suggested: null,
-              rules: [],
-              approvedAt: null,
-              approvedBy: null,
-            }));
-          }
-        }
-      }
-
-      notify(waiting ? `${groupId} sent for approval` : `${groupId} settled`, () => {
-        for (const member of before) {
-          runs.current.get(member.id)?.forEach(window.clearTimeout);
-          patch(member.id, () => member);
-        }
-        setGroups((all) => all.map((g) => (g.id === groupId ? group : g)));
-        notify("Undone");
-      });
     },
-    [groups, invoices, notify, patch, run],
+    [request],
   );
 
-  const addFiles = useCallback(
-    (files: File[]) => {
-      const added: Invoice[] = files.map((file, n) => ({
-        id: `local-${Date.now()}-${n}`,
-        local: true,
-        file: file.name,
-        vendor: file.name,
-        number: null,
-        issued: null,
-        received: new Date().toISOString(),
-        uploadedBy: "Priya",
-        amount: null,
-        status: "ready",
-        po: null,
-        poMethod: null,
-        reason: "Processing is not connected yet",
-        headline: "Ready to process",
-        why: "This file was added in your browser. It has not been read or sent anywhere.",
-        suggested: null,
-        rules: [],
-        balance: null,
-        lines: [],
-        stages: sample.invoices[0].stages.map((s: { name: string }, i: number) => ({
-          name: s.name,
-          state: i === 0 ? "done" : "waiting",
-          found: null,
-          ms: null,
-        })),
-        fields: [],
-        allocation: [],
-        vendorNote: null,
-        group: null,
-        approvedAt: null,
-        approvedBy: null,
-        paidAt: null,
-      }));
-      setInvoices((all) => [...added, ...all]);
-      notify(`${added.length} ${added.length === 1 ? "file" : "files"} added to the Inbox`);
-    },
-    [notify],
-  );
+  const setMe = useCallback((name: string) => {
+    localStorage.setItem("user", name);
+    setName(name);
+  }, []);
 
   const value = useMemo(
-    () => ({ invoices, groups, toast, dismissToast, notify, decide, run, resolve, addFiles }),
-    [invoices, groups, toast, dismissToast, notify, decide, run, resolve, addFiles],
+    () => ({ ...state, me, loaded, offline, setMe, toast, dismissToast, notify, send, upload }),
+    [state, me, loaded, offline, setMe, toast, dismissToast, notify, send, upload],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -29,7 +29,7 @@ export function Duplicates() {
               <h2 className="mb-2 text-[14px] font-bold">{title}</h2>
               <ul className="panel divide-y divide-rule">
                 {list.map((group) => {
-                  const pair = group.members.map((m) => invoices.find((i) => i.id === m.id)!);
+                  const pair = group.members.flatMap((m) => invoices.find((i) => i.id === m.id) ?? []);
                   return (
                     <li key={group.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4">
                       <Copy size={18} strokeWidth={1.75} className="text-stop" aria-hidden />

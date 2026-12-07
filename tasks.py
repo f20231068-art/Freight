@@ -1,5 +1,6 @@
 """Task runner that works without make (DECISIONS.md D-31): python tasks.py <task>."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -13,15 +14,26 @@ TASKS = {
     "lint": [["uv", "run", "ruff", "check", "."]],
     "api": [["uv", "run", "uvicorn", "app.api.main:create_app", "--factory", "--reload"]],
     "web": [[NPM, "--prefix", "web", "run", "dev"]],
+    # Wipe the local database and load the demo purchase orders and history.
+    "demo": [["uv", "run", "python", "-m", "app.demo.seed", "--reset"]],
+    # The whole product on http://127.0.0.1:8000.
+    "start": [
+        [NPM, "--prefix", "web", "run", "build"],
+        ["uv", "run", "uvicorn", "app.api.main:create_app", "--factory", "--port", "8000"],
+    ],
 }
+
+# "start" reads documents for real. An EXTERNAL_CALLS set in the shell still wins; .env does not.
+ENV = {"start": {"EXTERNAL_CALLS": "live"}}
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 1 or argv[0] not in TASKS:
         print(f"usage: python tasks.py [{' | '.join(TASKS)}]")
         return 2
+    env = {**ENV.get(argv[0], {}), **os.environ}
     for command in TASKS[argv[0]]:
-        code = subprocess.run(command).returncode
+        code = subprocess.run(command, env=env).returncode
         if code:
             return code
     return 0

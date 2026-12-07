@@ -1,11 +1,11 @@
 import { FileText } from "lucide-react";
 import { day, money } from "../format";
-import { PURCHASE_ORDERS } from "../store";
+import { useStore } from "../store";
 import { PoLink } from "./PoLink";
 
 /** What a PO agreed, beside the invoice that is being checked against it. */
 export function PoCovers({ po, from }: { po: string; from: string }) {
-  const order = PURCHASE_ORDERS.find((p) => p.po === po);
+  const order = useStore().pos.find((p) => p.po === po);
   if (!order) return null;
   return (
     <section aria-label={`What ${po} covers`} className="panel p-4">
@@ -21,6 +21,9 @@ export function PoCovers({ po, from }: { po: string; from: string }) {
       <p className="mt-0.5 text-[12px] text-slate">
         {order.validTill ? `Valid ${day(order.validFrom)} to ${day(order.validTill)}` : "No end date"}
         {order.refs.length > 0 && `, for ${order.refs.join(", ")}`}
+      </p>
+      <p className="money text-[12px] text-slate">
+        {money(order.available)} left of {money(order.approved)}
       </p>
       <ul className="mt-2 divide-y divide-rule text-[13px]">
         {order.lines.map((line) => (

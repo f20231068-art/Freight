@@ -3,6 +3,13 @@
 Written 2026-12-07. Sources, in order of precedence: LOGIC doc, UX doc, build brief.
 Every conflict or assumption is logged in [DECISIONS.md](DECISIONS.md) and referenced here as D-nn.
 
+## Status on 2026-12-07
+
+Built and working: upload, stages S0 to S13, PO ledger, duplicate review, PO create, edit and PDF,
+the screens, demo data. Not built: Gmail, Docling fallback, SSE, extraction accuracy gates and
+corpus, public datasets, the Vendors, Overview and Rules screens. The milestone table below is the
+original plan, not a record of progress.
+
 ## 0. Update 2026-12-07: due 2026-12-10, upload only
 
 Decided by the owner: ready by **10 December** (with time for a video), PDF upload only, Gmail in v2,

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ComparePage } from "../components/ComparePage";
+import { DocumentView } from "../components/DocumentView";
 import { CHOICE, ConfirmChoice } from "../components/ConfirmChoice";
 import { PoLink } from "../components/PoLink";
 import { StatusPill } from "../components/StatusPill";
@@ -227,7 +228,8 @@ function Evidence({ group }: { group: Group }) {
 
 export function Compare() {
   const { id } = useParams();
-  const { invoices, groups, resolve } = useStore();
+  const { invoices, groups, send, me, loaded } = useStore();
+  const [shown, setShown] = useState<"original" | "values">("original");
   const [chosen, setChosen] = useState<Action | null>(null);
   const [preview, setPreview] = useState<Action | null>(null);
   const group = groups.find((g) => g.id === id);
@@ -235,7 +237,7 @@ export function Compare() {
   if (!group)
     return (
       <div className="p-5">
-        <h1 className="text-[20px] font-bold">That group is not here</h1>
+        <h1 className="text-[20px] font-bold">{loaded ? "That group is not here" : "Loading"}</h1>
         <Link to="/duplicates" className="btn mt-3">
           Back to Duplicates
         </Link>
@@ -277,8 +279,19 @@ export function Compare() {
               {done.waiting ? "Waiting for a second approver: " : "Settled: "}
               {CHOICE[done.action].confirm.toLowerCase()}.
             </strong>{" "}
-            Priya, {done.reason.toLowerCase()}.{done.note && ` “${done.note}”`}
+            {done.by}, {done.reason.toLowerCase()}.{done.note && ` “${done.note}”`}
           </p>
+          {done.waiting && done.by !== me && (
+            <button className="btn btn-sm btn-primary" onClick={() => send(`/api/groups/${group.id}/second`, { accept: true }, "Approved and applied")}>
+              Approve as {me}
+            </button>
+          )}
+          {done.waiting && (
+            <button className="btn btn-sm" onClick={() => send(`/api/groups/${group.id}/second`, { accept: false }, "Sent back")}>
+              {done.by === me ? "Withdraw" : "Send back"}
+            </button>
+          )}
+          {done.waiting && done.by === me && <span className="w-full text-[12px]">Switch the name at the top right to a different person to approve.</span>}
           <Link to={next ? `/duplicates/${next.id}` : "/duplicates"} className="btn btn-sm">
             {next ? "Next group" : "Back to Duplicates"}
           </Link>
@@ -332,20 +345,35 @@ export function Compare() {
             </div>
           )}
 
-          <h2 className="mb-1.5 mt-4 text-[14px] font-bold">The two pages</h2>
-          <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate">
-            <span className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[3px] bg-interstate-tint ring-1 ring-interstate/40" /> Same on both
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-3 rounded-[3px] bg-need-tint ring-1 ring-need/50" /> Different
-            </span>
-            <span>Sample pages, drawn from the sample values.</span>
-          </p>
+          <div className="mb-1.5 mt-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[14px] font-bold">The two documents</h2>
+            <div className="flex gap-1" role="group" aria-label="How to show them">
+              {(["original", "values"] as const).map((v) => (
+                <button key={v} aria-pressed={shown === v} className={`btn btn-sm ${shown === v ? "btn-primary" : ""}`} onClick={() => setShown(v)}>
+                  {v === "original" ? "Original files" : "Highlight differences"}
+                </button>
+              ))}
+            </div>
+          </div>
+          {shown === "values" && (
+            <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate">
+              <span className="flex items-center gap-1.5">
+                <span className="size-3 rounded-[3px] bg-interstate-tint ring-1 ring-interstate/40" /> Same on both
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-3 rounded-[3px] bg-need-tint ring-1 ring-need/50" /> Different
+              </span>
+              <span>Built from the values read from each file.</span>
+            </p>
+          )}
           <div className="grid gap-3 md:grid-cols-2">
-            {SIDES.map((side, index) => (
-              <ComparePage key={side} invoice={pair[index]} group={group} side={side} />
-            ))}
+            {SIDES.map((side, index) =>
+              shown === "original" ? (
+                <DocumentView key={`${side}-${pair[index].id}`} invoice={pair[index]} />
+              ) : (
+                <ComparePage key={side} invoice={pair[index]} group={group} side={side} />
+              ),
+            )}
           </div>
         </div>
 
@@ -357,9 +385,11 @@ export function Compare() {
         olderPaid={group.members[0].locked}
         onClose={() => setChosen(null)}
         onConfirm={(reason, note) => {
-          resolve(group.id, chosen!, reason, note);
+          const action = chosen!;
+          const second = option(action)!.secondApprover.length > 0;
           setChosen(null);
           setPreview(null);
+          void send(`/api/groups/${group.id}/resolve`, { action, reason, note }, second ? "Sent for a second approval" : `${group.id} settled`);
         }}
       />
     </div>

@@ -7,6 +7,8 @@ __pycache__/
 
 # local data: database, stored originals, call cache
 var/
+# practice files written by `python tasks.py demo`
+demo_invoices/
 
 # secrets
 .env

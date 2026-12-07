@@ -1,0 +1,302 @@
+{
+  "type": "extract",
+  "job_id": "01a2518a-274f-786d-a164-fec466c92521",
+  "status": "completed",
+  "usage": {
+    "pages_total": 1,
+    "pages_processed": 1,
+    "pages_succeeded": 1,
+    "pages_failed": 0,
+    "pages_discarded": 0
+  },
+  "result": {
+    "document_type": "INVOICE",
+    "vendor_name": "Cascade Freight",
+    "invoice_number": "CF-0001",
+    "invoice_date": "12/01/2026",
+    "po_number": "PO-0001",
+    "currency": "USD",
+    "subtotal": "1,875.00",
+    "tax_total": null,
+    "total_amount": "1,875.00",
+    "payment_terms": "Net 30",
+    "bill_to_name": "Meridian Foods",
+    "shipment_references": "PRO 100001",
+    "revision_note": null,
+    "bank_account_number": null,
+    "line_items": [
+      {
+        "description": "Linehaul Seattle to Boise",
+        "quantity": "1",
+        "unit": "load",
+        "unit_price": "1,875.00",
+        "amount": "1,875.00"
+      }
+    ]
+  },
+  "annotations": {
+    "document_type": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "vendor_name": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "invoice_number": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "invoice_date": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "po_number": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "currency": {
+      "confidence": 0.9941,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf",
+          "region_norm": [
+            0.06770196078431373,
+            0.04708964264082374,
+            0.9221019607843137,
+            0.34661114476075106
+          ]
+        }
+      ]
+    },
+    "subtotal": {
+      "confidence": 0.9629,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf",
+          "region_norm": [
+            0.06770196078431373,
+            0.04708964264082374,
+            0.9221019607843137,
+            0.34661114476075106
+          ]
+        }
+      ]
+    },
+    "tax_total": {
+      "confidence": 0,
+      "sources": []
+    },
+    "total_amount": {
+      "confidence": 0.9629,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf",
+          "region_norm": [
+            0.06770196078431373,
+            0.04708964264082374,
+            0.9221019607843137,
+            0.34661114476075106
+          ]
+        }
+      ]
+    },
+    "payment_terms": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "bill_to_name": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "shipment_references": {
+      "confidence": 0.79,
+      "sources": [
+        {
+          "page_num": 1,
+          "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+          "filename": "invoice.pdf"
+        }
+      ]
+    },
+    "revision_note": {
+      "confidence": 0,
+      "sources": []
+    },
+    "bank_account_number": {
+      "confidence": 0,
+      "sources": []
+    },
+    "line_items": [
+      {
+        "description": {
+          "confidence": 1,
+          "sources": [
+            {
+              "page_num": 1,
+              "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+              "filename": "invoice.pdf",
+              "bbox_norm": [
+                0.08627450980392157,
+                0.2840702604482132,
+                0.26588235294117646,
+                0.29497274379164146
+              ],
+              "region_norm": [
+                0.06770196078431373,
+                0.04708964264082374,
+                0.9221019607843137,
+                0.34661114476075106
+              ]
+            }
+          ]
+        },
+        "quantity": {
+          "confidence": 1,
+          "sources": [
+            {
+              "page_num": 1,
+              "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+              "filename": "invoice.pdf",
+              "bbox_norm": [
+                0.5607843137254902,
+                0.28225317989097515,
+                0.5662745098039216,
+                0.29133858267716534
+              ],
+              "region_norm": [
+                0.06770196078431373,
+                0.04708964264082374,
+                0.9221019607843137,
+                0.34661114476075106
+              ]
+            }
+          ]
+        },
+        "unit": {
+          "confidence": 1,
+          "sources": [
+            {
+              "page_num": 1,
+              "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+              "filename": "invoice.pdf",
+              "bbox_norm": [
+                0.6188235294117647,
+                0.2810417928528165,
+                0.6486274509803922,
+                0.290732889158086
+              ],
+              "region_norm": [
+                0.06770196078431373,
+                0.04708964264082374,
+                0.9221019607843137,
+                0.34661114476075106
+              ]
+            }
+          ]
+        },
+        "unit_price": {
+          "confidence": 1,
+          "sources": [
+            {
+              "page_num": 1,
+              "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+              "filename": "invoice.pdf",
+              "region_norm": [
+                0.06770196078431373,
+                0.04708964264082374,
+                0.9221019607843137,
+                0.34661114476075106
+              ]
+            }
+          ]
+        },
+        "amount": {
+          "confidence": 1,
+          "sources": [
+            {
+              "page_num": 1,
+              "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+              "filename": "invoice.pdf",
+              "region_norm": [
+                0.06770196078431373,
+                0.04708964264082374,
+                0.9221019607843137,
+                0.34661114476075106
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "version": 1,
+  "source_map": {
+    "01a2518a-274f-798b-b7ab-5419b6a58d60:1": {
+      "document_id": "01a2518a-274f-798b-b7ab-5419b6a58d60",
+      "filename": "invoice.pdf"
+    }
+  },
+  "documents": [
+    {
+      "filename": "invoice.pdf",
+      "page_count": 1,
+      "status": "completed",
+      "partial": false,
+      "failed_pages": [],
+      "language": "en-IN"
+    }
+  ],
+  "mode": {
+    "requested": "basic",
+    "ran": "basic"
+  }
+}

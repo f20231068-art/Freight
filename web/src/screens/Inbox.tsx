@@ -11,7 +11,7 @@ import type { Invoice, Status } from "../types";
 
 type Queue = "inbox" | "review" | "exceptions" | "all";
 
-const NEEDS_YOU: Status[] = ["review", "exception", "held"];
+const NEEDS_YOU: Status[] = ["review", "exception", "held", "failed"];
 const CLOSED: Status[] = ["approved", "rejected", "duplicate", "superseded"];
 
 const QUEUES: Record<Queue, { title: string; only?: Status[]; empty: string }> = {
@@ -51,7 +51,7 @@ function Progress({ invoice }: { invoice: Invoice }) {
 }
 
 export function Inbox({ queue }: { queue: Queue }) {
-  const { invoices, run, notify } = useStore();
+  const { invoices, send, loaded } = useStore();
   const [params] = useSearchParams();
   const [view, setView] = useState("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -69,14 +69,17 @@ export function Inbox({ queue }: { queue: Queue }) {
       NEEDS_YOU.includes(i.status) &&
       (!i.group || invoices.findIndex((o) => o.group === i.group && o.status === "held") === n),
   );
-  const runnable = invoices.filter((i) => i.status === "ready" && i.outcome);
+  const runnable = invoices.filter((i) => i.status === "ready");
   const picked = rows.filter((i) => selected.has(i.id));
-  const pickedReady = picked.filter((i) => i.status === "ready" && i.outcome);
+  const pickedReady = picked.filter((i) => i.status === "ready" || i.status === "failed");
 
   const process = (list: Invoice[]) => {
-    list.forEach((i) => run(i.id, i.outcome!, 1));
     setSelected(new Set());
-    notify(`${list.length} ${list.length === 1 ? "invoice" : "invoices"} sent for processing`);
+    void send(
+      "/api/invoices/process",
+      { ids: list.map((i) => i.id) },
+      `${list.length} ${list.length === 1 ? "invoice" : "invoices"} sent for processing`,
+    );
   };
 
   useEffect(() => {
@@ -162,7 +165,7 @@ export function Inbox({ queue }: { queue: Queue }) {
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
             <Search size={20} strokeWidth={1.75} className="text-slate" aria-hidden />
-            <p>{query ? `No invoice matches “${query}”.` : empty}</p>
+            <p>{!loaded ? "Loading" : query ? `No invoice matches “${query}”.` : empty}</p>
           </div>
         ) : (
           <ul>
@@ -205,7 +208,7 @@ export function Inbox({ queue }: { queue: Queue }) {
                       <span className="text-[13px] max-xl:hidden">
                         {invoice.po ? (
                           <PoLink po={invoice.po} from={invoice.id} />
-                        ) : invoice.status === "exception" && invoice.candidates ? (
+                        ) : invoice.candidates.length ? (
                           invoice.candidates.map((po) => (
                             <span key={po} className="block">
                               <PoLink po={po} from={invoice.id} />
@@ -225,7 +228,7 @@ export function Inbox({ queue }: { queue: Queue }) {
                         {invoice.reason}
                       </span>
                       <span className="flex justify-end max-xl:order-3 max-xl:col-start-3">
-                        {invoice.status === "ready" && invoice.outcome ? (
+                        {invoice.status === "ready" ? (
                           <button id={`open-${invoice.id}`} className="btn btn-sm btn-primary" onClick={() => process([invoice])}>
                             Process
                           </button>

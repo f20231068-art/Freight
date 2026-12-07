@@ -7,6 +7,7 @@ export const STATUS = {
   approved: { word: "Approved", Icon: CircleCheck, tone: "bg-ok-tint text-ok" },
   review: { word: "Needs review", Icon: Eye, tone: "bg-need-tint text-need" },
   exception: { word: "Exception", Icon: TriangleAlert, tone: "bg-need-tint text-need" },
+  failed: { word: "Could not process", Icon: CircleX, tone: "bg-stop-tint text-stop" },
   rejected: { word: "Rejected", Icon: CircleX, tone: "bg-stop-tint text-stop" },
   held: { word: "Duplicate review", Icon: Copy, tone: "bg-stop-tint text-stop" },
   duplicate: { word: "Duplicate", Icon: Copy, tone: "bg-stop-tint text-stop" },

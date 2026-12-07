@@ -1,0 +1,604 @@
+"""What a person can do. Every action needs a reason and lands in the audit log.
+
+Each function runs inside the caller's `write_session` and returns the invoice ids that have to
+be checked again.
+"""
+
+import hashlib
+import re
+from decimal import Decimal
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app import ledger
+from app.enums import Channel, GroupStatus, InvoiceStatus, POStatus, UserRole
+from app.extraction import normalise as n
+from app.extraction.schema import Value
+from app.models import (
+    AuditLog,
+    DuplicateGroup,
+    DuplicateMatch,
+    File,
+    Invoice,
+    LineItem,
+    Message,
+    PurchaseOrder,
+    PurchaseOrderLine,
+    User,
+    Vendor,
+)
+from app.pipeline import data, groups
+from app.pipeline.engine import APPROVAL_LIMIT
+from app.rules.charge_types import classify
+from app.rules.duplicate_resolution import options
+from app.rules.duplicates import money
+from app.rules.po_match import normalise_po_no
+from app.rules.vendor import normalise_name
+from app.types import utcnow
+
+
+class Refused(Exception):
+    """The action is not allowed. The message is shown to the person."""
+
+
+def audit(session, user: User, verb: str, kind: str, key, reason: str, **detail) -> None:
+    session.add(
+        AuditLog(
+            actor=user.name,
+            action=verb,
+            object_type=kind,
+            object_id=str(key),
+            reason_code=reason[:60] or "unspecified",
+            note=detail.pop("note", None),
+            after_json=detail or None,
+        )
+    )
+
+
+def _need_reason(reason: str) -> None:
+    if not reason or not reason.strip():
+        raise Refused("A reason is required.")
+
+
+def _invoice(session, invoice_id: int, *allowed: InvoiceStatus) -> Invoice:
+    invoice = session.get(Invoice, invoice_id)
+    if invoice is None:
+        raise Refused("That invoice does not exist.")
+    if allowed and invoice.status not in allowed:
+        raise Refused(
+            f"Not possible while the invoice is {str(invoice.status).replace('_', ' ')}. "
+            "Refresh and look again."
+        )
+    return invoice
+
+
+def upload(session: Session, storage: Path, filename: str, content: bytes, user: User) -> int:
+    digest = hashlib.sha256(content).hexdigest()
+    name = re.sub(r"[^\w .()#-]", "_", Path(filename).name)[:150] or "invoice.pdf"
+    message = Message(channel=Channel.UPLOAD, uploaded_by=user.id)
+    session.add(message)
+    session.flush()
+    file = session.scalars(select(File).where(File.file_hash == digest)).first()
+    if file is None:
+        storage.mkdir(parents=True, exist_ok=True)
+        path = storage / f"{digest}.pdf"
+        path.write_bytes(content)
+        file = File(
+            message_id=message.id,
+            file_hash=digest,
+            storage_path=str(path),
+            mime="application/pdf",
+            size_bytes=len(content),
+        )
+        session.add(file)
+        session.flush()
+    invoice = Invoice(
+        file_id=file.id, message_id=message.id, filename=name, status=InvoiceStatus.RECEIVED
+    )
+    session.add(invoice)
+    session.flush()
+    audit(session, user, "upload", "invoice", invoice.id, "uploaded", file=name)
+    return invoice.id
+
+
+def approve(session, invoice_id: int, user: User, reason: str, note: str = "") -> list[int]:
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    fired = {r["id"] for r in (invoice.view or {}).get("rules", [])}
+    if invoice.po_id is None:
+        raise Refused("Choose a purchase order before approving.")
+    blocked = fired & {"VENDOR_UNKNOWN", "VENDOR_BLOCKED", "PO_VENDOR_MISMATCH", "PO_CLOSED"}
+    if blocked:
+        raise Refused("This cannot be approved over: fix the vendor or the PO first.")
+    if invoice.total > APPROVAL_LIMIT and user.role == UserRole.ANALYST:
+        raise Refused(f"Above {money(APPROVAL_LIMIT)}: only a lead can approve this.")
+
+    # The gate repeats the duplicate check at the moment of approval.
+    found = groups.find_look_alike(session, invoice)
+    if found and found[1].forms_group:
+        groups.form(session, found[0], invoice, found[1])
+        audit(session, user, "approve_blocked", "invoice", invoice.id, reason)
+        return []
+
+    po = session.get(PurchaseOrder, invoice.po_id)
+    amount = invoice.total if po.amount_basis == "gross" else invoice.net_amount
+    ledger.bill(session, invoice, po.id, amount, user.name)
+    ledger.refresh_status(session, po)
+    invoice.approved_at, invoice.approved_by = utcnow(), user.name
+    invoice.decision = "approved"
+    invoice.overrides = [*(invoice.overrides or []), {"approved": sorted(fired), "by": user.name}]
+    if "PO_CONFIRM_INFERRED" in fired:
+        session.get(Vendor, invoice.vendor_id).allow_po_inference = True
+    left = ledger.balances(session, po)["left"]
+    balance = (
+        f"{po.po_no} is now over by {money(-left)}" if left < 0 else f"{money(left)} is left on it"
+    )
+    invoice.view = {
+        **(invoice.view or {}),
+        "headline": f"Approved by {user.name}",
+        "why": f"{reason}. Billed to {po.po_no}; {balance}.",
+        "reason": reason,
+        "suggested": None,
+        "rules": [],
+    }
+    audit(session, user, "approve", "invoice", invoice.id, reason, note=note, amount=str(amount))
+    return []
+
+
+def reject(session, invoice_id: int, user: User, reason: str, note: str = "") -> list[int]:
+    _need_reason(reason)
+    invoice = _invoice(
+        session,
+        invoice_id,
+        InvoiceStatus.EXCEPTION,
+        InvoiceStatus.DATA_REVIEW,
+        InvoiceStatus.EXTRACTION_FAILED,
+        InvoiceStatus.STAGE_ERROR,
+        InvoiceStatus.RECEIVED,
+    )
+    ledger.release_all(session, invoice, user.name)
+    if invoice.po_id:
+        ledger.refresh_status(session, session.get(PurchaseOrder, invoice.po_id))
+    problems = [r["text"] for r in (invoice.view or {}).get("rules", [])]
+    invoice.status, invoice.decision = InvoiceStatus.REJECTED, "rejected"
+    invoice.decision_reason = reason
+    dated = f" dated {invoice.invoice_date:%d %b %Y}" if invoice.invoice_date else ""
+    total = f" for {money(invoice.total)}" if invoice.total is not None else ""
+    detail = f" Details: {'; '.join(problems)}." if problems else ""
+    number = invoice.invoice_no or invoice.filename
+    invoice.vendor_draft = {
+        "text": f"We cannot process invoice {number}{dated}{total}: {reason.lower()}.{detail} "
+        "Please send a corrected invoice."
+    }
+    invoice.view = {
+        **(invoice.view or {}),
+        "headline": f"Rejected by {user.name}",
+        "why": f"{reason}.",
+        "reason": reason,
+        "suggested": "Send the vendor the note below.",
+        "rules": [],
+    }
+    audit(session, user, "reject", "invoice", invoice.id, reason, note=note)
+    return []
+
+
+def reopen(session, invoice_id: int, user: User, reason: str) -> list[int]:
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.REJECTED)
+    invoice.status, invoice.vendor_draft = InvoiceStatus.QUEUED, None
+    audit(session, user, "reopen", "invoice", invoice.id, reason)
+    return [invoice.id]
+
+
+def reverse(session, invoice_id: int, user: User, reason: str) -> list[int]:
+    """E64: an approved, unpaid invoice turns out to be wrong."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.APPROVED)
+    if invoice.paid_at:
+        raise Refused("It is already paid, so the approval cannot be reversed here.")
+    ledger.release_all(session, invoice, user.name)
+    if invoice.po_id:
+        ledger.refresh_status(session, session.get(PurchaseOrder, invoice.po_id))
+    invoice.status, invoice.decision = InvoiceStatus.EXCEPTION, "exception"
+    invoice.approved_at = invoice.approved_by = None
+    invoice.view = {
+        **(invoice.view or {}),
+        "headline": f"Approval reversed by {user.name}",
+        "why": f"{reason}. The amount is back on the PO.",
+        "reason": "Approval reversed",
+        "suggested": "Approve again or reject.",
+        "rules": [],
+    }
+    audit(session, user, "reverse", "invoice", invoice.id, reason)
+    return []
+
+
+def mark_paid(session, invoice_id: int, user: User) -> list[int]:
+    invoice = _invoice(session, invoice_id, InvoiceStatus.APPROVED)
+    if invoice.paid_at:
+        raise Refused("Already marked as paid.")
+    invoice.paid_at = utcnow()
+    audit(session, user, "mark_paid", "invoice", invoice.id, "payment cleared")
+    return []
+
+
+def choose_po(session, invoice_id: int, user: User, po_no: str, reason: str) -> list[int]:
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    po = session.scalars(select(PurchaseOrder).where(PurchaseOrder.po_no == po_no)).first()
+    if po is None:
+        raise Refused(f"There is no purchase order {po_no}.")
+    invoice.overrides = [*(invoice.overrides or []), {"po": po.po_no, "by": user.name}]
+    invoice.status = InvoiceStatus.QUEUED
+    audit(session, user, "choose_po", "invoice", invoice.id, reason, po=po.po_no)
+    return [invoice.id]
+
+
+EDITABLE = {
+    "vendor_name": "Vendor",
+    "invoice_number": "Invoice number",
+    "invoice_date": "Invoice date",
+    "total_amount": "Total",
+    "currency": "Currency",
+    "po_number": "PO number",
+    "shipment_references": "Shipment reference",
+}
+
+
+def confirm_values(session, invoice_id: int, user: User, values: dict, reason: str) -> list[int]:
+    """The person has looked at the page: what they submit is certain (E19, E62)."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.DATA_REVIEW, InvoiceStatus.EXCEPTION)
+    current = data.current_fields(session, invoice.id)
+    changed = {}
+    for name in EDITABLE:
+        if name not in values:
+            continue
+        text = (values[name] or "").strip() or None
+        if name == "invoice_date" and text and n.parse_date(text) is None:
+            raise Refused("Write the date as MM/DD/YYYY or YYYY-MM-DD.")
+        if name == "total_amount" and text and n.money(text) is None:
+            raise Refused("The total must be a number.")
+        old = current.get(name)
+        if text != (old.text if old else None):
+            changed[name] = [old.text if old else None, text]
+        data.set_field(session, invoice.id, name, Value(text, 1.0, "analyst"), edited_by=user.id)
+    lines = current.get("line_confidence")
+    if lines:
+        data.set_field(session, invoice.id, "line_confidence", Value(lines.text, 1.0, "analyst"))
+    ledger.release_all(session, invoice, user.name)
+    invoice.status = InvoiceStatus.QUEUED
+    audit(session, user, "confirm_values", "invoice", invoice.id, reason, changed=changed)
+    return [invoice.id]
+
+
+def recheck(session, invoice_id: int, user: User) -> list[int]:
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    invoice.status = InvoiceStatus.QUEUED
+    audit(session, user, "recheck", "invoice", invoice.id, "check again")
+    return [invoice.id]
+
+
+# --- duplicate groups -------------------------------------------------------------------------
+
+
+def _uploader(session, invoice: Invoice) -> str:
+    message = session.get(Message, invoice.message_id)
+    user = session.get(User, message.uploaded_by) if message.uploaded_by else None
+    return user.name if user else "System"
+
+
+def group_choices(session, group: DuplicateGroup, user: User):
+    older, newer = (session.get(Invoice, i) for i in group.members)
+    a, b = data.dup_doc(session, older), data.dup_doc(session, newer)
+    match = groups.compare_pair(session, older, newer)
+    found = options(
+        a,
+        b,
+        match,
+        older_paid=bool(older.paid_at),
+        uploaders=(_uploader(session, older), _uploader(session, newer)),
+        resolver=user.name,
+    )
+    return older, newer, a, b, match, found
+
+
+def _open_group(session, group_id: int) -> DuplicateGroup:
+    group = session.get(DuplicateGroup, group_id)
+    if group is None or group.status != GroupStatus.OPEN:
+        raise Refused("That group is already settled.")
+    return group
+
+
+def resolve_group(
+    session, group_id: int, user: User, action: str, reason: str, note: str = ""
+) -> list[int]:
+    _need_reason(reason)
+    group = _open_group(session, group_id)
+    *_, found = group_choices(session, group, user)
+    option = next((o for o in found if o.action == action), None)
+    if option is None:
+        raise Refused("That choice is not available for this group.")
+    if option.second_approver:
+        group.suggestion = {
+            **(group.suggestion or {}),
+            "pending": {"action": action, "reason": reason, "note": note, "by": user.name},
+        }
+        audit(session, user, "propose_resolution", "group", group.id, reason, action=action)
+        return []
+    return _apply(session, group, user, option, reason, note, second=None)
+
+
+def second_approval(session, group_id: int, user: User, accept: bool) -> list[int]:
+    group = _open_group(session, group_id)
+    pending = (group.suggestion or {}).get("pending")
+    if not pending:
+        raise Refused("Nothing is waiting for approval on this group.")
+    if not accept:
+        group.suggestion = {**group.suggestion, "pending": None}
+        audit(session, user, "decline_resolution", "group", group.id, "declined")
+        return []
+    if user.name == pending["by"]:
+        raise Refused("A different person has to give the second approval.")
+    *_, found = group_choices(session, group, user)
+    option = next(o for o in found if o.action == pending["action"])
+    proposer = session.scalars(select(User).where(User.name == pending["by"])).one()
+    return _apply(session, group, proposer, option, pending["reason"], pending["note"], second=user)
+
+
+def _apply(session, group, user, option, reason, note, second) -> list[int]:
+    older, newer = (session.get(Invoice, i) for i in group.members)
+    groups.drop_reservation(session, group, user.name)
+    again: list[int] = []
+    for member, other in ((older, newer), (newer, older)):
+        fate = option.fate[str(member.id)]
+        member.payment_hold = False
+        other_name = other.invoice_no or "the other invoice"
+        if fate == "rerun":
+            member.status = InvoiceStatus.QUEUED
+            member.approved_at = member.approved_by = None
+            again.append(member.id)
+            continue
+        if fate == "paid":
+            continue
+        if fate == "difference":
+            delta = member.total - other.total
+            po_id = member.po_id or other.po_id
+            if po_id is None:
+                raise Refused("There is no PO to bill the difference to.")
+            ledger.bill(session, member, po_id, delta, user.name)
+            member.approved_at, member.approved_by = utcnow(), user.name
+            member.view = {
+                **(member.view or {}),
+                "headline": f"Approved for the difference: {money(delta)}",
+                "why": f"{other_name} is paid; only the extra amount is approved. {reason}.",
+                "reason": "Difference only",
+                "suggested": None,
+                "rules": [],
+            }
+            ledger.refresh_status(session, session.get(PurchaseOrder, po_id))
+            continue
+        ledger.release_all(session, member, user.name)
+        status, headline = {
+            "superseded": (InvoiceStatus.SUPERSEDED, f"Superseded by {other_name}"),
+            "duplicate": (InvoiceStatus.DUPLICATE, f"Closed: duplicate of {other_name}"),
+            "rejected": (InvoiceStatus.REJECTED, "Rejected: one clean invoice requested"),
+        }[fate]
+        member.status, member.decision = status, status.value
+        member.approved_at = member.approved_by = None
+        if fate == "rejected":
+            member.vendor_draft = {
+                "text": f"We received two versions of invoice {older.invoice_no} that disagree. "
+                "Please send one corrected invoice."
+            }
+        member.view = {
+            **(member.view or {}),
+            "headline": headline,
+            "why": f"{user.name}: {reason.lower()}.",
+            "reason": headline,
+            "suggested": None,
+            "rules": [],
+        }
+
+    for match in session.scalars(select(DuplicateMatch).where(DuplicateMatch.group_id == group.id)):
+        match.resolution, match.resolved_by = option.action, user.id
+    group.status, group.resolution = GroupStatus.RESOLVED, option.action
+    group.resolved_by, group.resolved_at, group.reason_code = user.id, utcnow(), reason[:60]
+    group.second_approver = second.id if second else None
+    group.kept_invoice_ids = [int(k) for k, v in option.fate.items() if v in ("rerun", "paid")]
+    group.suggestion = {**(group.suggestion or {}), "pending": None, "note": note}
+    audit(session, second or user, "resolve", "group", group.id, reason, action=option.action)
+    session.flush()
+
+    # Copies that arrived while this group was open are checked now.
+    for waiting in session.scalars(
+        select(Invoice).where(Invoice.status == InvoiceStatus.DUPLICATE_REVIEW)
+    ):
+        if (waiting.view or {}).get("waitingFor") == group.id:
+            waiting.status = InvoiceStatus.QUEUED
+            again.append(waiting.id)
+    return again
+
+
+# --- vendors and purchase orders ----------------------------------------------------------------
+
+
+def find_vendor(session, name: str) -> Vendor | None:
+    wanted = normalise_name(name)
+    return next(
+        (v for v in session.scalars(select(Vendor)) if normalise_name(v.name) == wanted), None
+    )
+
+
+def add_vendor(session, name: str, user: User) -> Vendor:
+    name = " ".join((name or "").split())
+    if not normalise_name(name):
+        raise Refused("A vendor name is required.")
+    vendor = find_vendor(session, name)
+    if vendor is None:
+        vendor = Vendor(name=name[:200])
+        session.add(vendor)
+        session.flush()
+        audit(session, user, "add_vendor", "vendor", vendor.id, "added", name=vendor.name)
+    return vendor
+
+
+TERM_KEYS = (
+    "issued_on",
+    "buyer_name",
+    "buyer_email",
+    "payment_terms",
+    "freight_terms",
+    "ship_via",
+    "vendor_contact",
+    "ship_from",
+    "ship_to",
+    "description",
+    "notes",
+)
+
+
+def _amount(value, label: str, required=False) -> Decimal | None:
+    if value in (None, ""):
+        if required:
+            raise Refused(f"{label} is required.")
+        return None
+    parsed = n.money(str(value))
+    if parsed is None or parsed < 0:
+        raise Refused(f"{label} must be a positive number.")
+    return parsed
+
+
+def _number(value, label: str) -> Decimal | None:
+    if value in (None, ""):
+        return None
+    parsed = n.decimal(str(value))
+    if parsed is None or parsed < 0:
+        raise Refused(f"{label} must be a positive number.")
+    return parsed
+
+
+def _date(value, label: str):
+    if not value:
+        return None
+    parsed = n.parse_date(value)
+    if parsed is None:
+        raise Refused(f"{label} is not a date.")
+    return parsed
+
+
+def save_po(session, form: dict, user: User, existing: str | None = None) -> str:
+    """Create a PO, or change the one called `existing`. Past decisions are not rewritten."""
+    reason = form.get("reason") or ("PO created" if existing is None else "")
+    _need_reason(reason)
+    number = (form.get("po") or existing or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9\-/]{1,49}", number):
+        raise Refused("PO number: use letters, digits, - or /.")
+    approved = _amount(form.get("approved"), "Approved amount", required=True)
+    if approved <= 0:
+        raise Refused("Approved amount must be more than zero.")
+    valid_from = _date(form.get("validFrom"), "Valid from")
+    valid_till = _date(form.get("validTill"), "Valid till")
+    if valid_from and valid_till and valid_till < valid_from:
+        raise Refused("Valid till is before valid from.")
+
+    clash = session.scalars(select(PurchaseOrder).where(PurchaseOrder.po_no == number)).first()
+    if existing is None:
+        if clash:
+            raise Refused(f"{number} already exists.")
+        vendor = add_vendor(session, form.get("vendor", ""), user)
+        po = PurchaseOrder(
+            po_no=number,
+            po_no_norm=normalise_po_no(number),
+            vendor_id=vendor.id,
+            approved_amount=approved,
+        )
+        session.add(po)
+    else:
+        po = session.scalars(select(PurchaseOrder).where(PurchaseOrder.po_no == existing)).first()
+        if po is None:
+            raise Refused(f"There is no purchase order {existing}.")
+        used = ledger.balances(session, po)
+        floor = used["billed"] + used["reserved"]
+        if approved < floor:
+            raise Refused(f"{money(floor)} is already billed or reserved; it cannot go below that.")
+        vendor = add_vendor(session, form.get("vendor", ""), user)
+        if vendor.id != po.vendor_id and floor > 0:
+            raise Refused("Invoices are already on this PO, so the vendor cannot change.")
+        po.vendor_id = vendor.id
+
+    before = None if existing is None else {"approved": str(po.approved_amount)}
+    po.approved_amount = approved
+    po.currency = n.currency(form.get("currency"))
+    po.amount_basis = "gross" if form.get("basis") == "gross" else "net"
+    po.valid_from, po.valid_till = valid_from, valid_till
+    pct = _number(form.get("tolerancePct"), "Tolerance %")
+    po.tolerance_pct = None if pct is None else pct / 100
+    po.tolerance_cap = _amount(form.get("toleranceCap"), "Tolerance cap")
+    rate = _number(form.get("rateThreshold"), "Rate threshold %")
+    po.rate_tolerance_pct = None if rate is None else rate / 100
+    po.rate_ceiling_only = bool(form.get("rateCeilingOnly"))
+    po.requires_itemisation = bool(form.get("requiresItemisation"))
+    po.single_shipment = bool(form.get("singleShipment"))
+    po.allowed_charge_types = [str(x) for x in form.get("extras") or []]
+    po.freight_refs = [str(x).strip() for x in form.get("refs") or [] if str(x).strip()]
+    po.terms = {k: str(form[k]).strip()[:2000] for k in TERM_KEYS if str(form.get(k) or "").strip()}
+    if form.get("status") in ("closed", "cancelled"):
+        po.status = POStatus(form["status"])
+    elif po.status in (POStatus.CLOSED, POStatus.CANCELLED):
+        po.status = POStatus.OPEN
+    session.flush()
+    _save_lines(session, po, form.get("lines") or [])
+    ledger.refresh_status(session, po)
+    audit(
+        session,
+        user,
+        "create_po" if existing is None else "change_po",
+        "purchase_order",
+        po.po_no,
+        reason,
+        approved=str(approved),
+        before=before,
+    )
+    return po.po_no
+
+
+def _save_lines(session, po: PurchaseOrder, rows: list[dict]) -> None:
+    current = {x.line_no: x for x in data.po_lines_of(session, po.id)}
+    keep = set()
+    number = max(current, default=0)
+    for row in rows:
+        description = " ".join(str(row.get("description") or "").split())
+        if not description:
+            continue
+        line_no = row.get("no")
+        line = current.get(line_no)
+        if line is None:
+            number += 1
+            line_no = number
+            line = PurchaseOrderLine(po_id=po.id, line_no=line_no)
+            session.add(line)
+        keep.add(line_no)
+        line.description = description[:500]
+        line.charge_type = row.get("type") or classify(description)
+        line.unit = (row.get("unit") or "").strip()[:20] or None
+        line.unit_rate = _number(row.get("rate"), f"Rate for {description}")
+        line.max_qty = _number(row.get("maxQty"), f"Maximum quantity for {description}")
+        line.max_amount = _amount(row.get("maxAmount"), f"Maximum amount for {description}")
+    for line_no, line in current.items():
+        if line_no not in keep:
+            for item in session.scalars(select(LineItem).where(LineItem.po_line_id == line.id)):
+                item.po_line_id = None
+            session.flush()
+            session.delete(line)
+    session.flush()
+
+
+def next_po_number(session) -> str:
+    highest = 5000
+    for number in session.scalars(select(PurchaseOrder.po_no)):
+        if found := re.search(r"(\d+)$", number):
+            highest = max(highest, int(found[1]))
+    return f"PO-{highest + 1}"

@@ -38,7 +38,8 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
   const [picked, setPicked] = useState<File[]>([]);
   const [rows, setRows] = useState<Checked[] | null>([]);
   const [over, setOver] = useState(false);
-  const { addFiles } = useStore();
+  const { upload } = useStore();
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     if (files && !dialog.current?.open) {
@@ -57,6 +58,15 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
   }, [picked]);
 
   const good = rows?.filter((r) => !r.problem) ?? [];
+  const submit = async (process: boolean) => {
+    setSending(true);
+    const ok = await upload(good.map((r) => r.file), process);
+    setSending(false);
+    if (ok) {
+      setPicked([]);
+      onClose();
+    }
+  };
   // Copy at once: the input's FileList empties when the input is reset.
   const add = (list: FileList | null) => {
     const added = [...(list ?? [])];
@@ -143,22 +153,16 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
       </div>
 
       <div className="border-t border-rule px-5 py-4">
-        <p className="mb-3 text-[12px] text-slate">
-          Reading and checking uploaded files is not connected yet. Files stay in your browser.
-        </p>
-        <div className="flex justify-end gap-2">
+        <p className="mb-3 text-[12px] text-slate">The same file sent twice is held for you to compare, never paid twice.</p>
+        <div className="flex flex-wrap justify-end gap-2">
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button
-            className="btn btn-primary"
-            disabled={!good.length}
-            onClick={() => {
-              addFiles(good.map((r) => r.file));
-              onClose();
-            }}
-          >
-            Add {good.length || ""} to Inbox
+          <button className="btn" disabled={!good.length || sending} onClick={() => submit(false)}>
+            Add only
+          </button>
+          <button className="btn btn-primary" disabled={!good.length || sending} onClick={() => submit(true)}>
+            {sending ? "Uploading" : `Upload and check ${good.length || ""}`}
           </button>
         </div>
       </div>

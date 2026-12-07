@@ -4,6 +4,9 @@ import {
   Check,
   CircleAlert,
   CircleCheck,
+  CircleX,
+  TriangleAlert,
+  WifiOff,
   Copy,
   Files,
   Inbox,
@@ -37,6 +40,7 @@ const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inb
     group: "Records",
     items: [
       { to: "/approved", label: "Approved", Icon: CircleCheck, count: "approved" },
+      { to: "/rejected", label: "Rejected", Icon: CircleX, count: "rejected" },
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
       { to: "/vendors", label: "Vendors", Icon: Building2 },
@@ -106,7 +110,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Shell() {
-  const { invoices, toast, dismissToast } = useStore();
+  const { invoices, toast, dismissToast, offline, me, users, setMe } = useStore();
   const [uploading, setUploading] = useState<File[] | null>(null);
   const [menu, setMenu] = useState(false);
   const [params] = useSearchParams();
@@ -205,11 +209,23 @@ export function Shell() {
               <Upload size={16} aria-hidden />
               <span className="max-sm:sr-only">Upload invoices</span>
             </button>
-            <span className="grid size-8 place-items-center rounded-full bg-idle-tint text-[13px] font-semibold text-idle" title="Signed in as Priya, AP analyst">
-              P<span className="sr-only">riya, AP analyst</span>
-            </span>
+            <label className="flex items-center">
+              <span className="sr-only">Working as</span>
+              <select className="input w-32 max-sm:w-20" value={me} onChange={(e) => setMe(e.target.value)} title="Working as">
+                {users.map((u) => (
+                  <option key={u.name} value={u.name}>
+                    {u.name}, {u.role}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </header>
+        {offline && (
+          <p role="alert" className="flex items-center gap-2 bg-stop-tint px-5 py-2 text-[13px] text-stop">
+            <WifiOff size={15} aria-hidden /> The server cannot be reached. What you see may be out of date.
+          </p>
+        )}
         <main id="main" className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>
@@ -227,13 +243,8 @@ export function Shell() {
               exit={{ opacity: 0, y: 6 }}
               className="pointer-events-auto flex items-center gap-3 rounded-panel bg-ink py-2 pl-4 pr-2 text-[13px] text-white shadow-float"
             >
-              <Check size={16} aria-hidden />
+              {toast.bad ? <TriangleAlert size={16} className="shrink-0 text-[#ffb4ad]" aria-hidden /> : <Check size={16} className="shrink-0" aria-hidden />}
               <span>{toast.text}</span>
-              {toast.undo && (
-                <button className="rounded-control px-2 py-1 font-semibold underline underline-offset-2 hover:bg-white/10" onClick={toast.undo}>
-                  Undo
-                </button>
-              )}
               <button className="rounded-control p-1.5 hover:bg-white/10" aria-label="Dismiss" onClick={dismissToast}>
                 <X size={14} aria-hidden />
               </button>

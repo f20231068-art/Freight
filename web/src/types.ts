@@ -4,6 +4,7 @@ export type Status =
   | "approved"
   | "review"
   | "exception"
+  | "failed"
   | "rejected"
   | "held"
   | "duplicate"
@@ -20,8 +21,12 @@ export interface Stage {
 
 export interface Field {
   key: string;
+  /** The name the server edits it by. */
+  name: string;
   label: string;
   value: string | null;
+  /** As read, for editing. */
+  raw: string | null;
   confidence: number | null;
   check: boolean;
 }
@@ -67,8 +72,16 @@ export interface Balance {
   after: string;
 }
 
-/** What an invoice looks like after a run. */
-export interface Outcome {
+export interface Invoice {
+  id: string;
+  file: string;
+  vendor: string;
+  vendorKnown: boolean;
+  number: string | null;
+  issued: string | null;
+  received: string;
+  uploadedBy: string;
+  amount: string | null;
   status: Status;
   po: string | null;
   poMethod: string | null;
@@ -80,34 +93,18 @@ export interface Outcome {
   balance: Balance | null;
   lines: Line[];
   stages: Stage[];
-  /** The person whose choice led to this run, if any. */
-  by?: string;
-}
-
-export interface Invoice extends Outcome {
-  id: string;
-  file: string;
-  vendor: string;
-  number: string | null;
-  issued: string | null;
-  received: string;
-  uploadedBy: string;
-  amount: string | null;
   fields: Field[];
   allocation: Allocation[];
+  candidates: string[];
   vendorNote: string | null;
   group: string | null;
   approvedAt: string | null;
   /** "Automatic", or the person who approved it. */
   approvedBy: string | null;
+  approvedAmount: string | null;
   paidAt: string | null;
-  candidates?: string[];
-  /** Result of processing a ready invoice. */
-  outcome?: Outcome;
-  /** Result per PO when a person has to pick one. */
-  outcomes?: Record<string, Outcome>;
-  /** True for files added in this browser session. */
-  local?: boolean;
+  rejectedBecause: string | null;
+  pages: number | null;
 }
 
 export type Action = "keep_newer" | "keep_older" | "pay_difference" | "keep_both" | "discard_all";
@@ -119,7 +116,6 @@ export interface GroupOption {
   secondApprover: string[];
   effects: string[];
   fate: Record<string, Fate>;
-  outcomes: Record<string, Outcome>;
 }
 
 /** Look-alike invoices held together until someone chooses. */
@@ -139,7 +135,17 @@ export interface Group {
   differentFields: string[];
   suggestion: { action: Action | null; why: string };
   options: GroupOption[];
-  decision?: { action: Action; reason: string; note: string; waiting: boolean };
+  decision?: { action: Action; reason: string; note: string; waiting: boolean; by: string };
+}
+
+export interface PoLine {
+  no: number | null;
+  type: string;
+  description: string;
+  unit: string | null;
+  rate: string | null;
+  maxQty: string | null;
+  maxAmount: string | null;
 }
 
 export interface PurchaseOrder {
@@ -148,16 +154,54 @@ export interface PurchaseOrder {
   currency: string;
   approved: string;
   billed: string;
+  /** Cleared: approved and paid. */
+  paid: string;
+  /** Approved, not yet paid. */
+  unpaid: string;
   reserved: string;
   available: string;
   validFrom: string | null;
   validTill: string | null;
+  daysLeft: number | null;
   ended: boolean;
-  basis: string;
+  status: "open" | "partially_billed" | "fully_billed" | "closed" | "cancelled" | "expired";
+  basis: "net" | "gross";
   tolerance: string;
+  tolerancePct: string | null;
+  toleranceCap: string | null;
   rateThreshold: string;
   rateCeilingOnly: boolean;
+  requiresItemisation: boolean;
+  singleShipment: boolean;
   refs: string[];
-  lines: { no: number; description: string; unit: string | null; rate: string | null }[];
   extras: string[];
+  terms: Partial<Record<TermKey, string>>;
+  lines: PoLine[];
+  invoices: { id: string; number: string; status: Status; amount: string | null; counted: "paid" | "unpaid" | "held" | "unreserved" | null; date: string | null }[];
+  revision: number;
+  history: { at: string; actor: string; action: string; reason: string }[];
+}
+
+export type TermKey =
+  | "issued_on"
+  | "buyer_name"
+  | "buyer_email"
+  | "payment_terms"
+  | "freight_terms"
+  | "ship_via"
+  | "vendor_contact"
+  | "ship_from"
+  | "ship_to"
+  | "description"
+  | "notes";
+
+export interface State {
+  invoices: Invoice[];
+  groups: Group[];
+  pos: PurchaseOrder[];
+  vendors: string[];
+  users: { name: string; role: "analyst" | "lead" | "admin" }[];
+  me: string;
+  nextPo: string;
+  busy: boolean;
 }

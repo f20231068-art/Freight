@@ -14,9 +14,11 @@ const VIEWS = [
   { key: "paid", label: "Paid", match: (i: Invoice) => Boolean(i.paidAt) },
 ];
 
-const GRID = "lg:grid lg:grid-cols-[112px_minmax(130px,1.4fr)_minmax(90px,1fr)_88px_100px_96px_150px] lg:items-center lg:gap-x-3";
+const GRID = "lg:grid lg:grid-cols-[112px_minmax(130px,1.4fr)_minmax(90px,1fr)_88px_100px_96px_220px] lg:items-center lg:gap-x-3";
 
 const approver = (i: Invoice) => i.approvedBy ?? "";
+/** Less than the invoice total when only a difference was approved. */
+const payable = (i: Invoice) => i.approvedAmount ?? i.amount;
 
 /** Vendor text is untrusted: stop a spreadsheet from running it as a formula. */
 const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
@@ -24,18 +26,18 @@ const cell = (value: string) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : 
 function download(rows: Invoice[]) {
   const header = ["Vendor", "Invoice", "PO", "Amount", "Approved at (UTC)", "Approved by", "Paid at (UTC)"];
   const body = rows.map((i) =>
-    [i.vendor, i.number ?? "", i.po ?? "", i.amount ?? "", i.approvedAt ?? "", approver(i), i.paidAt ?? ""]
+    [i.vendor, i.number ?? "", i.po ?? "", payable(i) ?? "", i.approvedAt ?? "", approver(i), i.paidAt ?? ""]
       .map(cell)
       .join(","),
   );
   const url = URL.createObjectURL(new Blob([[header.map(cell).join(","), ...body].join("\r\n")], { type: "text/csv" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: "approved-invoices-sample.csv" });
+  const link = Object.assign(document.createElement("a"), { href: url, download: "approved-invoices.csv" });
   link.click();
   URL.revokeObjectURL(url);
 }
 
 export function Approved() {
-  const { invoices, groups } = useStore();
+  const { invoices, groups, send } = useStore();
   const [view, setView] = useState("all");
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -75,7 +77,7 @@ export function Approved() {
               <Icon size={15} strokeWidth={1.75} aria-hidden /> {label}
             </dt>
             <dd className="money mt-0.5 font-display text-[20px] font-bold">
-              {money(sumMoney(list.map((i) => i.amount)))}
+              {money(sumMoney(list.map(payable)))}
               <span className="ml-2 font-sans text-[13px] font-normal text-slate">
                 {list.length} {list.length === 1 ? "invoice" : "invoices"}
               </span>
@@ -133,7 +135,7 @@ export function Approved() {
             {rows.map((i) => (
               <li key={i.id} className="border-b border-rule last:border-b-0">
                 <div
-                  onClick={(e) => !(e.target as HTMLElement).closest("a") && navigate(`/invoices/${i.id}`)}
+                  onClick={(e) => !(e.target as HTMLElement).closest("a,button") && navigate(`/invoices/${i.id}`)}
                   className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-4 py-3 text-[13px] transition-colors hover:bg-dock ${GRID}`}
                 >
                   <span className="money text-slate max-lg:order-3">{i.approvedAt ? when(i.approvedAt) : ""}</span>
@@ -142,9 +144,14 @@ export function Approved() {
                     {i.number}
                   </Link>
                   <span className="max-lg:hidden">{i.po ? <PoLink po={i.po} from={i.id} /> : "—"}</span>
-                  <span className="money text-right text-[14px] font-medium max-lg:order-2">{money(i.amount)}</span>
+                  <span className="money text-right text-[14px] font-medium max-lg:order-2">{money(payable(i))}</span>
                   <span className="max-lg:order-4 max-lg:text-right">{approver(i)}</span>
-                  <span className="max-lg:order-6 max-lg:text-right">
+                  <span className="flex flex-wrap items-center gap-2 max-lg:order-6 max-lg:justify-end">
+                    {!i.paidAt && (
+                      <button className="btn btn-sm" onClick={() => send(`/api/invoices/${i.id}/paid`, {}, "Marked as paid")}>
+                        Mark paid
+                      </button>
+                    )}
                     <span
                       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
                         i.paidAt ? "bg-ok-tint text-ok" : "bg-idle-tint text-idle"
