@@ -67,7 +67,7 @@ Copy `.env.example` to `.env`. Nothing is required for tests: external calls def
 | `app/models.py` | The 16 documented tables plus `jobs`, `users` and `po_lines` |
 | `app/rules/` | PO matching and allotment, line checks, tolerance rules, vendor matching |
 | `web/` | React front end on sample data |
-| `app/llm/jev.py` | Jev client (not yet verified against a live response) |
+| `app/llm/jev.py` | Jev client, checked against a live response in `docs/api-probes/` |
 | `app/db.py` | Engine; `write_session` takes the write lock before the first read |
 | `app/types.py` | Money as integer cents, UTC-only datetimes |
 | `app/external/` | Cache by request hash, retries, bank-detail redaction |

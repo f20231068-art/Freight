@@ -1,8 +1,8 @@
 """Jev, TypeSafe's decision model, through OpenRouter's Decisions API.
 
 Request and response shapes follow https://openrouter.ai/docs/guides/features/decisions-schema.md
-(read 2026-12-07; the API is marked alpha). Not yet verified against a live response: run
-scripts/probe_jev.py once a key is set.
+(read 2026-12-07; the API is marked alpha). Checked against one live response the same day:
+docs/api-probes/openrouter-jev.json.
 
 Jev only ever answers a closed question. Rules decide what the answer means, and only line
 descriptions are sent: no amounts, names or bank details.

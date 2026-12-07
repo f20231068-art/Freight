@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "typesafe/jev-1.14",
+    "state": {
+      "invoice_line": "Line haul CHI-DAL, load 4471"
+    },
+    "questions": {
+      "match": {
+        "type": "choice",
+        "instructions": "A freight invoice line is shown in invoice_line. Which purchase order line is the same service or charge? Different origin or destination cities mean a different charge.",
+        "criteria": {
+          "line_1": "Linehaul Chicago to Dallas",
+          "line_2": "Linehaul Chicago to Atlanta",
+          "none": "None of the purchase order lines is the same charge"
+        }
+      }
+    }
+  },
+  "response": {
+    "model": "typesafe/jev-1.14-20261014",
+    "answers": {
+      "match": {
+        "type": "choice",
+        "choice": "line_1",
+        "probabilities": {
+          "line_1": 0.99,
+          "line_2": 0,
+          "none": 0.01
+        },
+        "confidence": 0.98
+      }
+    },
+    "usage": {
+      "input_tokens": 386,
+      "output_tokens": 44,
+      "cost": 1.6212e-05,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 1.6212e-05,
+        "upstream_inference_prompt_cost": 1.6212e-05,
+        "upstream_inference_completions_cost": 0
+      }
+    },
+    "id": "gen-dec-1796655102-46ElOJscB5pZsufAkwiC",
+    "provider": "TypeSafe"
+  }
+}
