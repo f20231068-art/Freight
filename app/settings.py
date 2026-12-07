@@ -11,7 +11,8 @@ ExternalMode = Literal["live", "replay", "record"]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+    # Empty values in .env mean "not set".
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_ignore_empty=True)
 
     database_url: str = f"sqlite:///{(ROOT / 'var' / 'app.db').as_posix()}"
     storage_dir: Path = ROOT / "var" / "storage"
@@ -23,7 +24,8 @@ class Settings(BaseSettings):
 
     sarvam_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None
-    openrouter_model: str | None = None
+    jev_model: str = "typesafe/jev-1.14"  # closed decisions; pinned for repeatable runs
+    openrouter_model: str = "openai/gpt-6-luna"  # any free-text task
     openrouter_fallback_model: str | None = None
     gmail_client_secret_path: Path | None = None
     gmail_mailbox: str | None = None

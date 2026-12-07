@@ -3,6 +3,24 @@
 Written 2026-12-07. Sources, in order of precedence: LOGIC doc, UX doc, build brief.
 Every conflict or assumption is logged in [DECISIONS.md](DECISIONS.md) and referenced here as D-nn.
 
+## 0. Update 2026-12-07: due 2026-12-10, upload only
+
+Decided by the owner: ready by **10 December** (with time for a video), PDF upload only, Gmail in v2,
+Jev for closed decisions, GPT-6 Luna for other LLM use.
+
+| Day | Work |
+| --- | --- |
+| 7 Dec | M0 (done), PO matching and PO checks with their eval set (part of M5), corpus generator |
+| 8 Dec | Tier 1 and Sarvam extraction, arithmetic and tax, duplicate scoring and groups |
+| 9 Dec | Pipeline, PO ledger, API with live updates, Inbox and invoice workspace |
+| 10 Dec | Duplicates, PO and exception screens, demo data, video |
+
+The full brief does not fit in this time. **Proposed for v2, unless you object:** Gmail (decided),
+Docling fallback, public datasets, growing the corpus past what the demo and gates need,
+gold-labelling mode, rule preview-impact, saved filters, shortcuts and bulk actions, same-day
+reversal, and the edge cases among E01–E64 that need any of the above. Sections 2 and 5 below describe
+the original full plan.
+
 ## 1. What is being built
 
 A pipeline (S0–S13) that takes a freight invoice from Gmail or upload to one of four outcomes
@@ -105,16 +123,14 @@ Work continues with the stated default; change any of them and I will update DEC
 
 | # | Question | Default until answered |
 | --- | --- | --- |
-| Q1 | When is the interview? It decides whether the cut line is needed. | Build in full order |
-| Q2 | Sarvam API key and a spend limit? (needed at M3) | Replay stubs, gates not claimed |
-| Q3 | OpenRouter key, model and fallback model? | Deterministic fallbacks only |
-| Q4 | Google Cloud OAuth client and a test Gmail mailbox? (needed at M11) | Recorded fixtures |
-| Q5 | Gmail cannot grant drafts without send. Is "no send path in code, enforced by a test" acceptable? | Yes (D-18) |
+| Q2 | Sarvam API key (owner will provide) and a spend limit? | Replay stubs, gates not claimed |
+| Q3 | OpenRouter API key, for Jev and GPT-6 Luna? | Wording match only; unclear lines go to the analyst |
 | Q6 | LOGIC doc conflict: DUP-03 would score the worked example 100, not 93. Which is intended? | Show 93, apply hard-rule controls (D-01) |
 | Q7 | Is a user switcher enough, or is real login needed? | Switcher |
-| Q8 | What is JEV in your stack? | Plain Python validation and rules |
 | Q9 | Approval limit, bulk-approve limit, pass-through tolerance, FX rates, client legal entity names? | Values in D-33 |
 | Q10 | Is min(2%, $500) the real tolerance policy? | Yes |
-| Q11 | Are POs maintained here or imported from an ERP? | Maintained here, with CSV import |
+| Q11 | Are POs maintained here or imported from an ERP? | Maintained here |
 | Q12 | Will you add 10–30 real or anonymised invoices to `evals/real/`? | Slice shows "no data" |
-| Q13 | File retention period? | Keep everything |
+| Q14 | Should a PO rate be a ceiling only, so that under-billing passes? (D-38) | Flag both directions |
+
+Answered on 2026-12-07: deadline (Q1), Gmail deferred (Q4, Q5), JEV is the Jev model (Q8).
