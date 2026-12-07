@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# local data: database, stored originals, call cache
+var/
+
+# secrets
+.env
+client_secret*.json
+token*.json
+
+# real invoices and downloaded datasets are never committed
+evals/real/
+evals/datasets/raw/
+
+web/node_modules/
+web/dist/
