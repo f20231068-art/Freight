@@ -281,6 +281,8 @@ class PurchaseOrder(Base):
     bill_to_entity: Mapped[str | None] = mapped_column(String(200))  # C9
     freight_refs: Mapped[list | None] = mapped_column(JSON)  # loads the PO was raised for
     single_shipment: Mapped[bool] = mapped_column(default=False, server_default=false())  # E52
+    rate_tolerance_pct: Mapped[Decimal | None] = mapped_column(DecimalText)  # D-48
+    rate_ceiling_only: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class PurchaseOrderLine(Base):

@@ -19,22 +19,62 @@ CASES_DIR = HERE / "cases"
 CONTRACT = HERE.parents[1] / "docs" / "PO_MATCHING.md"
 
 RULES = {
-    "PO_AMBIGUOUS", "PO_NOT_FOUND", "PO_CONFIRM_INFERRED", "BREAKDOWN_REQUIRED",
-    "PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_LINE_UNVERIFIED", "ACCESSORIAL_NOT_ON_PO",
-    "ACCESSORIAL_UNSPECIFIED", "RATE_MISMATCH", "PO_QTY_EXCEEDED", "PO_LINE_CAP_EXCEEDED",
-    "PO_VENDOR_MISMATCH", "PO_CLOSED", "PO_EXPIRED", "CURRENCY_MISMATCH", "TOL_EXCEEDED",
-    "PO_INSUFFICIENT_FUNDS", "PO_CUMULATIVE_OVERRUN",
+    "PO_AMBIGUOUS",
+    "PO_NOT_FOUND",
+    "PO_CONFIRM_INFERRED",
+    "BREAKDOWN_REQUIRED",
+    "PO_ITEMS_MISMATCH",
+    "PO_LINE_NOT_ON_PO",
+    "PO_LINE_UNVERIFIED",
+    "ACCESSORIAL_NOT_ON_PO",
+    "ACCESSORIAL_UNSPECIFIED",
+    "RATE_MISMATCH",
+    "PO_QTY_EXCEEDED",
+    "PO_LINE_CAP_EXCEEDED",
+    "PO_VENDOR_MISMATCH",
+    "PO_CLOSED",
+    "PO_EXPIRED",
+    "CURRENCY_MISMATCH",
+    "TOL_EXCEEDED",
+    "PO_INSUFFICIENT_FUNDS",
+    "PO_CUMULATIVE_OVERRUN",
 }
 NOTES = {
-    "BUNDLED_INVOICE", "LINE_CHECKS_NOT_APPLICABLE", "ACCESSORIAL_WITHIN_CAP",
-    "RATE_NOT_VERIFIABLE", "QTY_NOT_VERIFIABLE", "WITHIN_TOLERANCE", "UNDER_BILLED",
+    "BUNDLED_INVOICE",
+    "LINE_CHECKS_NOT_APPLICABLE",
+    "ACCESSORIAL_WITHIN_CAP",
+    "RATE_NOT_VERIFIABLE",
+    "QTY_NOT_VERIFIABLE",
+    "WITHIN_TOLERANCE",
+    "UNDER_BILLED",
     "CREDIT_APPLIED",
 }
 CHARGE_TYPES = {
-    "tax", "discount", "fuel_surcharge", "detention", "layover", "lumper", "tonu", "liftgate",
-    "inside_delivery", "hazmat", "tolls", "chassis", "demurrage", "drayage", "customs_duty",
-    "documentation_fee", "terminal_fee", "storage", "handling", "labour", "parts", "fuel",
-    "base_rate", "unspecified_accessorial", "other",
+    "tax",
+    "discount",
+    "fuel_surcharge",
+    "detention",
+    "layover",
+    "lumper",
+    "tonu",
+    "liftgate",
+    "inside_delivery",
+    "hazmat",
+    "tolls",
+    "chassis",
+    "demurrage",
+    "drayage",
+    "customs_duty",
+    "documentation_fee",
+    "terminal_fee",
+    "storage",
+    "handling",
+    "labour",
+    "parts",
+    "fuel",
+    "base_rate",
+    "unspecified_accessorial",
+    "other",
 }
 STATUSES = {"open", "partially_billed", "fully_billed", "closed", "cancelled", "expired"}
 BASES = {"net", "gross"}
@@ -44,27 +84,80 @@ SUGGESTING = {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_VENDOR_MISMATCH"}
 NO_MATCH = {"PO_AMBIGUOUS", "PO_NOT_FOUND"}
 # Section 5: rules and notes that cannot appear when currencies differ.
 SKIPPED_ON_CURRENCY = {
-    "RATE_MISMATCH", "PO_QTY_EXCEEDED", "PO_LINE_CAP_EXCEEDED", "ACCESSORIAL_NOT_ON_PO",
-    "ACCESSORIAL_UNSPECIFIED", "ACCESSORIAL_WITHIN_CAP", "TOL_EXCEEDED", "PO_INSUFFICIENT_FUNDS",
-    "PO_CUMULATIVE_OVERRUN", "WITHIN_TOLERANCE", "RATE_NOT_VERIFIABLE", "QTY_NOT_VERIFIABLE",
+    "RATE_MISMATCH",
+    "PO_QTY_EXCEEDED",
+    "PO_LINE_CAP_EXCEEDED",
+    "ACCESSORIAL_NOT_ON_PO",
+    "ACCESSORIAL_UNSPECIFIED",
+    "ACCESSORIAL_WITHIN_CAP",
+    "TOL_EXCEEDED",
+    "PO_INSUFFICIENT_FUNDS",
+    "PO_CUMULATIVE_OVERRUN",
+    "WITHIN_TOLERANCE",
+    "RATE_NOT_VERIFIABLE",
+    "QTY_NOT_VERIFIABLE",
     "UNDER_BILLED",
 }
 
-CASE_KEYS = {"id", "title", "category", "today", "vendor", "purchase_orders", "invoice", "judge",
-             "expected", "rationale"}
+CASE_KEYS = {
+    "id",
+    "title",
+    "category",
+    "today",
+    "vendor",
+    "purchase_orders",
+    "invoice",
+    "judge",
+    "expected",
+    "rationale",
+}
 VENDOR_KEYS = {"id", "allow_po_inference"}
-PO_KEYS = {"po_no", "vendor_id", "status", "currency", "approved_amount", "billed", "reserved",
-           "amount_basis", "valid_from", "valid_till", "tolerance_pct", "tolerance_cap",
-           "allowed_charge_types", "lines", "base_rate", "requires_itemisation", "freight_refs",
-           "single_shipment"}
-PO_LINE_KEYS = {"line_no", "charge_type", "description", "unit", "unit_rate", "max_qty",
-                "max_amount", "consumed_qty", "consumed_amount"}
-INVOICE_KEYS = {"po_number", "reference_fields", "currency", "net_amount", "total",
-                "invoice_date", "service_date", "freight_refs", "lines"}
+PO_KEYS = {
+    "po_no",
+    "vendor_id",
+    "status",
+    "currency",
+    "approved_amount",
+    "billed",
+    "reserved",
+    "amount_basis",
+    "valid_from",
+    "valid_till",
+    "tolerance_pct",
+    "tolerance_cap",
+    "allowed_charge_types",
+    "lines",
+    "base_rate",
+    "requires_itemisation",
+    "freight_refs",
+    "single_shipment",
+}
+PO_OPTIONAL_KEYS = {"rate_tolerance_pct", "rate_ceiling_only"}  # omitted means 1%, both directions
+PO_LINE_KEYS = {
+    "line_no",
+    "charge_type",
+    "description",
+    "unit",
+    "unit_rate",
+    "max_qty",
+    "max_amount",
+    "consumed_qty",
+    "consumed_amount",
+}
+INVOICE_KEYS = {
+    "po_number",
+    "reference_fields",
+    "currency",
+    "net_amount",
+    "total",
+    "invoice_date",
+    "service_date",
+    "freight_refs",
+    "lines",
+}
 INVOICE_LINE_KEYS = {"description", "charge_type", "qty", "unit", "unit_price", "amount"}
 JUDGE_KEYS = {"line", "po_no", "answer", "confidence"}
-EXPECTED_KEYS = {"po_no", "match_method", "outcome", "rules", "notes", "candidates",
-                 "suggested_po"}
+EXPECTED_KEYS = {"po_no", "match_method", "outcome", "rules", "notes", "candidates", "suggested_po"}
 
 MONEY = re.compile(r"^-?\d+(\.\d{1,2})?$")
 NUMBER = re.compile(r"^\d+(\.\d+)?$")
@@ -78,13 +171,15 @@ class Checker:
     def err(self, message):
         self.errors.append(f"{self.where}: {message}")
 
-    def keys(self, obj, expected, label):
+    def keys(self, obj, expected, label, optional=frozenset()):
         if not isinstance(obj, dict):
             self.err(f"{label} is not an object")
             return False
-        if set(obj) != expected:
-            self.err(f"{label} keys: missing {sorted(expected - set(obj))}, "
-                     f"extra {sorted(set(obj) - expected)}")
+        if set(obj) - optional != expected:
+            self.err(
+                f"{label} keys: missing {sorted(expected - set(obj))}, "
+                f"extra {sorted(set(obj) - expected)}"
+            )
             return False
         return True
 
@@ -135,6 +230,11 @@ def is_bundled(invoice):
     return Decimal(rest[0]["amount"]) in (Decimal(invoice["net_amount"]), Decimal(invoice["total"]))
 
 
+def in_the_running(po, invoice):
+    """Section 3, 'Company first': what M4 sets aside before scoring."""
+    return po["status"] in ("open", "partially_billed") and po["currency"] == invoice["currency"]
+
+
 def check_input(c, case):
     ok = c.keys(case["vendor"], VENDOR_KEYS, "vendor")
     if ok and not isinstance(case["vendor"]["allow_po_inference"], bool):
@@ -143,7 +243,7 @@ def check_input(c, case):
 
     numbers = []
     for po in case["purchase_orders"]:
-        if not c.keys(po, PO_KEYS, "purchase order"):
+        if not c.keys(po, PO_KEYS, "purchase order", optional=PO_OPTIONAL_KEYS):
             continue
         label = po["po_no"]
         numbers.append(label)
@@ -159,6 +259,12 @@ def check_input(c, case):
         if po["tolerance_pct"] is not None and NUMBER.match(po["tolerance_pct"]):
             if Decimal(po["tolerance_pct"]) >= 1:
                 c.err(f"{label}.tolerance_pct must be a fraction such as '0.02'")
+        rate_pct = po.get("rate_tolerance_pct")
+        c.number(rate_pct, f"{label}.rate_tolerance_pct")
+        if isinstance(rate_pct, str) and NUMBER.match(rate_pct) and Decimal(rate_pct) >= 1:
+            c.err(f"{label}.rate_tolerance_pct must be a fraction such as '0.02'")
+        if not isinstance(po.get("rate_ceiling_only", False), bool):
+            c.err(f"{label}.rate_ceiling_only must be a boolean")
         c.day(po["valid_from"], f"{label}.valid_from", nullable=True)
         c.day(po["valid_till"], f"{label}.valid_till", nullable=True)
         for key in ("requires_itemisation", "single_shipment"):
@@ -289,7 +395,9 @@ def check_expected(c, case):
             c.err("with no PO there must be no notes and no suggested_po")
         if "PO_AMBIGUOUS" in rules and len(cands) < 2:
             c.err("PO_AMBIGUOUS needs at least two candidates")
-        if "PO_AMBIGUOUS" in rules and any(pos[x]["vendor_id"] != vendor["id"] for x in cands & set(pos)):
+        if "PO_AMBIGUOUS" in rules and any(
+            pos[x]["vendor_id"] != vendor["id"] for x in cands & set(pos)
+        ):
             c.err("only the vendor's own POs can be ambiguous (section 3)")
         if "PO_NOT_FOUND" in rules and invoice["po_number"] is None and cands:
             c.err("PO_NOT_FOUND without a stated number offers no candidates")
@@ -322,12 +430,21 @@ def check_expected(c, case):
             c.err("suggested_po is set without a rule that allows it")
         if method == "inferred":
             c.err("suggested_po applies only to a PO matched by M1 to M3")
+        if suggested in pos and not in_the_running(pos[suggested], invoice):
+            c.err("M4 sets this suggested_po aside (status or currency)")
 
     foreign = po["vendor_id"] != vendor["id"]
+    if method == "inferred":
+        if foreign or not in_the_running(po, invoice):
+            c.err("M4 cannot allot another vendor's, a set-aside status or another currency's PO")
+        if "PO_ITEMS_MISMATCH" in rules:
+            c.err(
+                "M4 blocks a PO that earns nothing for items, so it cannot carry PO_ITEMS_MISMATCH"
+            )
     if ("PO_VENDOR_MISMATCH" in rules) != foreign:
         c.err("PO_VENDOR_MISMATCH must appear exactly when the PO is another vendor's")
     if foreign:
-        if rules != {"PO_VENDOR_MISMATCH"} or notes - {"CREDIT_APPLIED"}:
+        if rules != {"PO_VENDOR_MISMATCH"} or notes:
             c.err("PO_VENDOR_MISMATCH stops all other checks")
         return
 
@@ -335,8 +452,10 @@ def check_expected(c, case):
     if ("PO_CLOSED" in rules) != closed:
         c.err("PO_CLOSED does not agree with the PO status")
     when = invoice["service_date"] or invoice["invoice_date"]
-    outside = bool((po["valid_from"] and when < po["valid_from"])
-                   or (po["valid_till"] and when > po["valid_till"]))
+    outside = bool(
+        (po["valid_from"] and when < po["valid_from"])
+        or (po["valid_till"] and when > po["valid_till"])
+    )
     if ("PO_EXPIRED" in rules) != (po["status"] == "expired" or outside):
         c.err("PO_EXPIRED does not agree with the status and validity window")
     mismatch = po["currency"] != invoice["currency"]
@@ -348,16 +467,28 @@ def check_expected(c, case):
     bundled = is_bundled(invoice)
     header_only = not po["lines"] and not po["allowed_charge_types"]
     if ("BUNDLED_INVOICE" in notes) != bundled:
-        c.err(f"BUNDLED_INVOICE expected={'BUNDLED_INVOICE' in notes} but invoice bundled={bundled}")
+        c.err(
+            f"BUNDLED_INVOICE expected={'BUNDLED_INVOICE' in notes} but invoice bundled={bundled}"
+        )
     if ("LINE_CHECKS_NOT_APPLICABLE" in notes) != (header_only and not bundled):
         c.err("LINE_CHECKS_NOT_APPLICABLE does not agree with the PO having no lines or types")
     if "BREAKDOWN_REQUIRED" in rules and not (
-            bundled and (po["requires_itemisation"] or po["base_rate"])):
+        bundled and (po["requires_itemisation"] or po["base_rate"])
+    ):
         c.err("BREAKDOWN_REQUIRED needs a bundled invoice and itemisation or base_rate")
-    line_level = {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_LINE_UNVERIFIED", "RATE_MISMATCH",
-                  "PO_QTY_EXCEEDED", "PO_LINE_CAP_EXCEEDED", "ACCESSORIAL_NOT_ON_PO",
-                  "ACCESSORIAL_UNSPECIFIED", "ACCESSORIAL_WITHIN_CAP", "RATE_NOT_VERIFIABLE",
-                  "QTY_NOT_VERIFIABLE"}
+    line_level = {
+        "PO_ITEMS_MISMATCH",
+        "PO_LINE_NOT_ON_PO",
+        "PO_LINE_UNVERIFIED",
+        "RATE_MISMATCH",
+        "PO_QTY_EXCEEDED",
+        "PO_LINE_CAP_EXCEEDED",
+        "ACCESSORIAL_NOT_ON_PO",
+        "ACCESSORIAL_UNSPECIFIED",
+        "ACCESSORIAL_WITHIN_CAP",
+        "RATE_NOT_VERIFIABLE",
+        "QTY_NOT_VERIFIABLE",
+    }
     if (bundled or header_only) and (rules | notes) & line_level:
         c.err("line-level results on an invoice or PO that gets no line checks")
     if {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO"} <= rules:
@@ -375,9 +506,11 @@ def check_expected(c, case):
     credit = any(Decimal(line["amount"]) < 0 for line in invoice["lines"])
     if ("CREDIT_APPLIED" in notes) != credit:
         c.err("CREDIT_APPLIED must appear exactly when the invoice has a negative line")
-    for results, field in ((("PO_QTY_EXCEEDED", "QTY_NOT_VERIFIABLE"), "max_qty"),
-                           (("RATE_NOT_VERIFIABLE",), "unit_rate"),
-                           (("PO_LINE_CAP_EXCEEDED",), "max_amount")):
+    for results, field in (
+        (("PO_QTY_EXCEEDED", "QTY_NOT_VERIFIABLE"), "max_qty"),
+        (("RATE_NOT_VERIFIABLE", "RATE_MISMATCH"), "unit_rate"),
+        (("PO_LINE_CAP_EXCEEDED",), "max_amount"),
+    ):
         if (rules | notes) & set(results) and not any(x[field] is not None for x in po["lines"]):
             c.err(f"{'/'.join(results)} needs a PO line with {field}")
 

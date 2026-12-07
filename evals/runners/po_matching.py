@@ -70,6 +70,8 @@ def _po(data: dict) -> PO:
         requires_itemisation=data["requires_itemisation"],
         freight_refs=tuple(data["freight_refs"]),
         single_shipment=data["single_shipment"],
+        rate_tolerance_pct=_dec(data.get("rate_tolerance_pct")),
+        rate_ceiling_only=data.get("rate_ceiling_only", False),
     )
 
 

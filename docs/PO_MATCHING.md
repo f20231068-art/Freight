@@ -20,6 +20,7 @@ Base: LOGIC doc sections 4 and 6. Items marked **new** are additions the LOGIC d
 | `allowed_charge_types` | Charge types the PO permits |
 | `lines` **new** | Approved items: `line_no`, `charge_type`, `description`, `unit`, `unit_rate`, `max_qty`, `max_amount`, `consumed_qty`, `consumed_amount` (all but the first three optional) |
 | `base_rate`, `requires_itemisation` | For bundled invoices |
+| `rate_tolerance_pct`, `rate_ceiling_only` **new** | How far a billed rate may vary (default 0.01), and whether billing below the rate is fine |
 | `freight_refs` | PRO / BOL / load numbers the PO was raised for (optional) |
 | `single_shipment` | Enables the under-billing note |
 
@@ -82,27 +83,40 @@ OCR form `P0`); remove leading zeros. The confusables key additionally maps `O�
   (and raises `PO_VENDOR_MISMATCH`).
 - **A PO number is printed but M1–M2 fail → `PO_NOT_FOUND`.** Nothing is auto-matched, even if a
   reference field or one PO looks right; POs named in reference fields and the M4 candidates are
-  listed as suggestions (**new**). Only the invoice vendor's POs are ever suggested from reference fields.
+  listed as suggestions (**new**; "candidates" here means the POs left after M4 steps 1 and 2, the same list `PO_AMBIGUOUS` would show). Only the invoice vendor's POs are ever suggested from reference fields.
 
-### M4 inference
+### M4: allotting by criteria
 
 M3 and M4 apply only when no PO number is printed.
 
-A PO is a candidate only if **all** hold:
+**Company first.** Only POs of the invoice's vendor are in the running (which vendor that is comes
+from section 7). Of those, a PO is set aside if its status is not `open` or `partially_billed`, or
+its currency differs.
 
-1. Same vendor as the invoice.
-2. Status `open` or `partially_billed`.
-3. Same currency.
-4. Service date (or invoice date if none) inside the validity window.
-5. Invoice amount (on the PO's basis) ≤ available + tolerance.
-6. If both the PO and the invoice list freight references, at least one is shared.
-7. **new** Items fit. Applies when the PO has lines or allowed types and the invoice is not bundled:
-   no *primary* invoice line is uncovered, and at least one invoice line is covered or unverified
-   (see section 4). A PO with neither lines nor allowed types cannot be filtered by items.
+**Then each remaining PO is scored** on whatever can be measured:
 
-Exactly one candidate → matched, `inferred`. Several → `PO_AMBIGUOUS` with candidates ranked
-(most covered lines, then most rates agreeing). None → `PO_NOT_FOUND`, with the reason each of the
-vendor's POs was excluded.
+| Criterion | Points | Measured when | Earned |
+| --- | --- | --- | --- |
+| `items` | 40 | PO has lines or allowed types, invoice not bundled, and has checkable lines | 40 × share of the line money that is covered; unverified lines count half. By line count if all amounts are zero |
+| `reference` | 30 | Both list freight references | 30 if any is shared, else 0 |
+| `rates` | 15 | At least one matched line can be compared with a PO `unit_rate` | 15 × share, by line count, of those within the PO's rate threshold (unit differences count as outside) |
+| `dates` | 15 | PO has a validity date and the invoice a service or invoice date | 15 if inside the window, else 0 |
+| `balance` | 15 | Always | 15 if amount ≤ available + tolerance, else 0 |
+
+`score` = 100 × earned ÷ points measurable, rounded half up.
+
+A PO **cannot be allotted automatically** if `items` was measured and earned 0, or `reference` was
+measured and earned 0, or its score is below 60. The rest are **contenders**.
+
+1. Among contenders whose `items` could be measured, keep only those missing the fewest *primary*
+   invoice lines (an unverified line is not missing). A contender whose `items` could not be
+   measured is neither kept nor dropped by this step.
+2. Order by points earned. Keep those within less than 15 points of the best.
+3. One left → allotted (`inferred`). Several → `PO_AMBIGUOUS`, those are the candidates.
+   No contenders → `PO_NOT_FOUND`, with every PO's score and why it was set aside.
+
+**Allotment is not approval.** All checks below run on the chosen PO, so a PO that clearly fits but
+is outside its validity dates (status still open) or short of money is allotted and then flagged (`PO_EXPIRED`, `TOL_EXCEEDED`).
 
 An inferred match for a vendor with `allow_po_inference = false` also raises the exception
 `PO_CONFIRM_INFERRED`.
@@ -164,7 +178,7 @@ allowed list. It is **uncovered** if neither, and not unverified.
 | `PO_LINE_UNVERIFIED` | Any line is unverified | Exception |
 | `ACCESSORIAL_NOT_ON_PO` (TOL-05) | Uncovered ancillary lines, excluding unspecified, total more than the cap | Exception; within the cap → note `ACCESSORIAL_WITHIN_CAP` |
 | `ACCESSORIAL_UNSPECIFIED` | Unspecified lines total more than the cap | Exception; within → same note |
-| `RATE_MISMATCH` (TOL-06) | A matched line's unit price differs from the PO `unit_rate` by more than 1% **in either direction**, or both state units and they differ | Exception |
+| `RATE_MISMATCH` (TOL-06) | A matched line's unit price differs from the PO `unit_rate` by more than the PO's rate threshold (in either direction, or only upwards if `rate_ceiling_only`), or both state units and they differ | Exception |
 | `PO_QTY_EXCEEDED` | `consumed_qty` + quantity billed against a PO line > `max_qty` | Exception |
 | `PO_LINE_CAP_EXCEEDED` | `consumed_amount` + amount billed against a PO line > `max_amount` | Exception |
 
@@ -218,7 +232,13 @@ TOL-02/03 and **approved** for TOL-07. If available is zero or negative, the TOL
 | `rules` | The set of exception rule IDs |
 | `notes` | The set of note IDs |
 | `candidates` | PO numbers offered when ambiguous, or suggested when nothing was auto-matched |
-| `suggested_po` | When a PO matched by M1–M3 raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH` and exactly one other PO passes M4 |
+| `suggested_po` | When a PO matched by M1–M3 raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH`, the PO that M4 would allot from the others, if any |
 
 Nothing here rejects an invoice. A failed PO check is an **Exception** for a person to decide
 (LOGIC severity order). Nothing ever switches a stated PO to another one.
+
+## 7. Which company is it? (LOGIC S8)
+
+In order: MC number, USDOT number, exact name (ignoring punctuation and suffixes such as LLC),
+alias, then a name at least 90% similar, which passes and suggests the alias. Two companies matching
+at the same step is no match. Code: `app/rules/vendor.py`.

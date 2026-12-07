@@ -41,6 +41,8 @@ class PO:
     requires_itemisation: bool = False
     freight_refs: tuple[str, ...] = ()
     single_shipment: bool = False
+    rate_tolerance_pct: Decimal | None = None  # set on the PO; default 1%
+    rate_ceiling_only: bool = False  # true: billing below the PO rate is fine
 
     @property
     def available(self) -> Decimal:
@@ -119,6 +121,26 @@ class LineCheck:
 
 
 @dataclass(frozen=True)
+class Criterion:
+    """One reason for or against allotting an invoice to a PO."""
+
+    key: str  # items, rates, reference, dates, balance
+    earned: Decimal
+    possible: int
+    detail: str
+
+
+@dataclass(frozen=True)
+class Allocation:
+    po_no: str
+    score: int  # 0-100, of what could be measured
+    earned: Decimal
+    criteria: tuple[Criterion, ...]
+    blocker: str | None = None  # why it cannot be allotted automatically
+    main_missing: int | None = None  # main charges this PO does not carry; None if not comparable
+
+
+@dataclass(frozen=True)
 class POResult:
     po_no: str | None
     match_method: str | None
@@ -127,6 +149,7 @@ class POResult:
     suggested_po: str | None = None
     line_checks: tuple[LineCheck, ...] = ()
     excluded: dict = field(default_factory=dict)  # po_no -> why it was not a candidate
+    allocation: tuple[Allocation, ...] = ()  # every PO scored, best first
 
     @property
     def rules(self) -> set[str]:

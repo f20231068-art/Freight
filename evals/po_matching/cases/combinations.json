@@ -382,7 +382,7 @@
       "candidates": [],
       "suggested_po": "PO-DR02"
     },
-    "rationale": "Sections 4 to 6: nothing on the stated PO covers drayage, its balance is zero, and PO-DR02 is the one other M4 candidate."
+    "rationale": "Sections 4 to 6: nothing on the stated PO covers drayage, its balance is zero, and M4 allots PO-DR02 from the others."
   },
   {
     "id": "PO-COM-005",
@@ -738,7 +738,7 @@
       "candidates": [],
       "suggested_po": "PO-BOTH"
     },
-    "rationale": "Section 4 and section 6: PO-BOTH covers every primary line (lumper is ancillary)."
+    "rationale": "Sections 4 and 6: M4 allots PO-BOTH from the others; the lumper is ancillary."
   },
   {
     "id": "PO-COM-009",

@@ -1,0 +1,3185 @@
+[
+  {
+    "id": "PO-ALO-001",
+    "title": "Item points follow the money covered, not the number of lines",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-DET1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-SML2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "lumper",
+          "tolls",
+          "chassis"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1200.00",
+      "total": "1200.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        },
+        {
+          "description": "Tolls",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        },
+        {
+          "description": "Chassis",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-DET1",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-DET1 covers 900 of 1200 (score 86); PO-SML2 covers three lines but only 300 and scores 57, below 60."
+  },
+  {
+    "id": "PO-ALO-002",
+    "title": "A lead of exactly 15 item points decides",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-ALL1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-BAS2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.00",
+      "total": "1000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "625.00",
+          "amount": "625.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "375.00",
+          "amount": "375.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-ALL1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: items earn 40 against 25; the PO 15 points behind is not within less than 15."
+  },
+  {
+    "id": "PO-ALO-003",
+    "title": "A lead of just under 15 points is ambiguous",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-ALL1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-BAS2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.00",
+      "total": "1000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "626.00",
+          "amount": "626.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "374.00",
+          "amount": "374.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_AMBIGUOUS"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-ALL1",
+        "PO-BAS2"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: items earn 40 against 25.04, a gap of 14.96, so both are candidates."
+  },
+  {
+    "id": "PO-ALO-004",
+    "title": "A shared freight reference outweighs a missed date window by exactly 15",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-REF1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-10-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [
+          "PRO778812"
+        ],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-CUR2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [
+        "PRO778812"
+      ],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-REF1",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "PO_EXPIRED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-REF1 earns 40 + 30 + 15 = 85 against 70; it is allotted and then flagged expired."
+  },
+  {
+    "id": "PO-ALO-005",
+    "title": "Rate points are shared: one of two rates wrong costs only 7.5",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-GOOD1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          },
+          {
+            "line_no": 2,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Atlanta",
+            "unit": "load",
+            "unit_rate": "8000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-HALF2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          },
+          {
+            "line_no": 2,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Atlanta",
+            "unit": "load",
+            "unit_rate": "7000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "17000.00",
+      "total": "17000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Linehaul CHI-ATL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "8000.00",
+          "amount": "8000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_AMBIGUOUS"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-GOOD1",
+        "PO-HALF2"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 85 against 77.5 is a gap under 15."
+  },
+  {
+    "id": "PO-ALO-006",
+    "title": "A unit difference counts as outside the rate threshold",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-LOAD1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-MILE2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "mile",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-LOAD1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-MILE2 earns no rate points although the price agrees, leaving it 15 behind."
+  },
+  {
+    "id": "PO-ALO-007",
+    "title": "Rate points use the PO's own percentage threshold",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-EXACT1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-WIDE2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "8700.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.05"
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_AMBIGUOUS"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-EXACT1",
+        "PO-WIDE2"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Sections 1 and 3: 9000 is 3.4% above 8700, inside PO-WIDE2's 5%, so both earn 85."
+  },
+  {
+    "id": "PO-ALO-008",
+    "title": "Rate points respect a ceiling-only PO",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-EXACT1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-CEIL2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9500.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_AMBIGUOUS"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-EXACT1",
+        "PO-CEIL2"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Sections 1 and 3: billing below a ceiling rate is within the threshold, so both earn 85."
+  },
+  {
+    "id": "PO-ALO-009",
+    "title": "Without ceiling-only the cheaper billing loses the rate points",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-EXACT1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-HIGH2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9500.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-EXACT1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 9000 is 5.3% below 9500, so PO-HIGH2 earns 70 against 85."
+  },
+  {
+    "id": "PO-ALO-010",
+    "title": "Order is by points earned, not by score",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-LIN1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "8500.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-HDR2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-LIN1",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-LIN1 scores 82 with 70 points; PO-HDR2 scores 100 with only 30."
+  },
+  {
+    "id": "PO-ALO-011",
+    "title": "A validity window is worth 15 points over an identical open-ended PO",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-DATED1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-OPEN2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": null,
+        "valid_till": null,
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-DATED1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: both score 100 but earn 85 and 70 points, a gap of exactly 15."
+  },
+  {
+    "id": "PO-ALO-012",
+    "title": "Candidates are only those within 15 of the best",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-A001",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-B002",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-C003",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_AMBIGUOUS"
+      ],
+      "notes": [],
+      "candidates": [
+        "PO-A001",
+        "PO-B002"
+      ],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-C003 contends with 70 points but is 15 behind, so it is not a candidate."
+  },
+  {
+    "id": "PO-ALO-013",
+    "title": "Score of 59.5 rounds half up to 60 and is allotted",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.00",
+      "total": "1000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "291.25",
+          "amount": "291.25"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "708.75",
+          "amount": "708.75"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: (11.65 + 30) / 70 = 59.5, rounded half up to 60, which is not below 60."
+  },
+  {
+    "id": "PO-ALO-014",
+    "title": "Score just under 59.5 rounds to 59 and is blocked",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1000.00",
+      "total": "1000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "291.24",
+          "amount": "291.24"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "708.76",
+          "amount": "708.76"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: the score is 59.499, rounded to 59, below 60."
+  },
+  {
+    "id": "PO-ALO-015",
+    "title": "Blocker: score below 60 for a header-only PO without the balance",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "8000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: dates 15 of 30 measurable is 50."
+  },
+  {
+    "id": "PO-ALO-016",
+    "title": "Blocker: expired and short of balance together",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "8000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-10-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: items alone earn 40 of 70, a score of 57."
+  },
+  {
+    "id": "PO-ALO-017",
+    "title": "Short of balance on an open-ended PO is still allotted",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "8000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": null,
+        "valid_till": null,
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 40 of 55 measurable is 73; section 5 then flags the balance."
+  },
+  {
+    "id": "PO-ALO-018",
+    "title": "Unverified lines count only half towards the score",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "8000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Toledo to Boise",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul Toledo-Fresno",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 20 + 15 of 70 is 50; counting the line in full would have given 79."
+  },
+  {
+    "id": "PO-ALO-019",
+    "title": "Blocker: no item covered, even with a shared reference and a score of 60",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "drayage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [
+          "PRO778812"
+        ],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [
+        "PRO778812"
+      ],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 30 + 15 + 15 of 100 is 60, but items measured and earned 0 blocks."
+  },
+  {
+    "id": "PO-ALO-020",
+    "title": "Blocker: wrong freight reference although items, rate, dates and balance all fit",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [
+          "PRO555000"
+        ],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-5522",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [
+          "BOL9"
+        ],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [
+        "PRO778812"
+      ],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: reference measured and earned 0 blocks every PO."
+  },
+  {
+    "id": "PO-ALO-021",
+    "title": "Fewest missing primary charges comes before points",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-DET1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-STG2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "storage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "10000.00",
+      "total": "10000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        },
+        {
+          "description": "Warehousing",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-STG2",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "ACCESSORIAL_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-DET1 earns more item points but misses the primary storage charge."
+  },
+  {
+    "id": "PO-ALO-022",
+    "title": "An expired PO missing nothing beats a current PO missing a charge by far more than 15",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-CUR1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-OLD2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-10-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "storage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9100.00",
+      "total": "9100.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Warehousing",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-OLD2",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "PO_EXPIRED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-CUR1 earns about 84.6 points against 55 but is dropped first for missing storage."
+  },
+  {
+    "id": "PO-ALO-023",
+    "title": "The only contender may miss a primary charge: allotted, then flagged",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9600.00",
+      "total": "9600.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Warehousing",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "600.00",
+          "amount": "600.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "PO_LINE_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: score 96; section 4 raises PO_LINE_NOT_ON_PO on the allotted PO, with no suggestion for an inferred match."
+  },
+  {
+    "id": "PO-ALO-024",
+    "title": "A blocked PO does not set the fewest-missing bar",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-FULL1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "storage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [
+          "PRO555000"
+        ],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-PART2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9600.00",
+      "total": "9600.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [
+        "PRO778812"
+      ],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Warehousing",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "600.00",
+          "amount": "600.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-PART2",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "PO_LINE_NOT_ON_PO"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: only contenders are compared; PO-FULL1 is blocked on reference."
+  },
+  {
+    "id": "PO-ALO-025",
+    "title": "All amounts zero: item share is by line count",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-ONE1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "detention"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-TWO2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "detention",
+          "lumper"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "0.00",
+      "total": "0.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Detention",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "0.00",
+          "amount": "0.00"
+        },
+        {
+          "description": "Lumper",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "0.00",
+          "amount": "0.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-TWO2",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: items earn 20 against 40 by line count."
+  },
+  {
+    "id": "PO-ALO-026",
+    "title": "Exhausted PO that clearly fits is allotted, then flagged",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "partially_billed",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "10000.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 70 of 85; section 5 raises the balance rules."
+  },
+  {
+    "id": "PO-ALO-027",
+    "title": "Expired window and an uncleared vendor: both are flagged",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": false
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-10-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "exception",
+      "rules": [
+        "PO_EXPIRED",
+        "PO_CONFIRM_INFERRED"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: allotted on 82, flagged expired, and the vendor is not cleared for inference."
+  },
+  {
+    "id": "PO-ALO-028",
+    "title": "Suggestion goes to the clearly better of two other POs",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-DRL2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "drayage",
+            "description": "Drayage port to yard",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-DRT3",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "drayage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.00",
+      "total": "900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Drayage port to yard",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_ITEMS_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": "PO-DRL2"
+    },
+    "rationale": "Section 6: M4 over the others allots PO-DRL2, 15 points ahead."
+  },
+  {
+    "id": "PO-ALO-029",
+    "title": "An expired PO can be the suggestion",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-DR02",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-10-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "drayage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.00",
+      "total": "900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Drayage port to yard",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_ITEMS_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": "PO-DR02"
+    },
+    "rationale": "Section 6: M4 would allot PO-DR02 (79) despite its dates."
+  },
+  {
+    "id": "PO-ALO-030",
+    "title": "Unknown number: every contender is listed, however far behind",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-HDR2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": ["PO-5521"],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: 'candidates' means contenders, so the lead-of-15 cut does not apply to suggestions."
+  },
+  {
+    "id": "PO-ALO-031",
+    "title": "Unknown number: a contender missing a primary charge is still listed",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-FULL1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "storage"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-PART2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate"
+        ],
+        "lines": [],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-9999",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9600.00",
+      "total": "9600.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Warehousing",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "600.00",
+          "amount": "600.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": null,
+      "match_method": null,
+      "outcome": "exception",
+      "rules": [
+        "PO_NOT_FOUND"
+      ],
+      "notes": [],
+      "candidates": ["PO-FULL1"],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: both are contenders; the fewest-missing cut does not apply to suggestions."
+  },
+  {
+    "id": "PO-ALO-032",
+    "title": "A matched lane beats an unverified one without a judge",
+    "category": "allotment",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-FRE1",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Toledo to Fresno",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-BOI2",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Toledo to Boise",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": null,
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul Toledo-Fresno",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-FRE1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: PO-FRE1 earns 85; PO-BOI2 contends on half item points with 50."
+  }
+]

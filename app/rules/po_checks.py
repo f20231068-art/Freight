@@ -275,8 +275,9 @@ def _units_differ(invoice_unit: str | None, po_unit: str | None) -> bool:
 
 
 def rate_checks(invoice: Invoice, po: PO, checks) -> list[RuleResult]:
-    """TOL-06: matched lines must be billed at the PO rate, within 1% either way."""
+    """TOL-06: matched lines must be billed at the PO rate, within the PO's rate threshold."""
     po_lines = {p.line_no: p for p in po.lines}
+    threshold = RATE_TOLERANCE if po.rate_tolerance_pct is None else po.rate_tolerance_pct
     results = []
     for check in checks:
         if check.status != "matched":
@@ -299,12 +300,20 @@ def rate_checks(invoice: Invoice, po: PO, checks) -> list[RuleResult]:
                 price = line.amount
         if price is None:
             results.append(_note("RATE_NOT_VERIFIABLE", **params))
-        elif abs(price - agreed.unit_rate) > agreed.unit_rate * RATE_TOLERANCE:
-            results.append(
-                _exception(
-                    "RATE_MISMATCH", **params, price=str(price), po_rate=str(agreed.unit_rate)
+        else:
+            difference = price - agreed.unit_rate
+            if not po.rate_ceiling_only:
+                difference = abs(difference)
+            if difference > agreed.unit_rate * threshold:
+                results.append(
+                    _exception(
+                        "RATE_MISMATCH",
+                        **params,
+                        price=str(price),
+                        po_rate=str(agreed.unit_rate),
+                        threshold_pct=str(threshold),
+                    )
                 )
-            )
     return results
 
 

@@ -54,6 +54,8 @@ and pays less automatically.
 | D-45 | 2026-12-07 | LOGIC chains M2 failure to M3, so an invoice printing an unknown PO number with a valid reference would auto-match. | With a printed number that matches nothing, a reference is only a suggestion. | Two numbers disagreeing is a case for a person. |
 | D-46 | 2026-12-07 | Found by the eval author: dropping "to" made a reversed route identical, and an unrelated route blocked inference until a model ruled it out. | Routes between known cities are compared in order, in code. A differing route is a different charge. | Deterministic, and stricter. |
 | D-47 | 2026-12-07 | TOL-07 can never fire without TOL-03 under the balance formula. | Keep it as an extra, clearer reason. | Harmless; E51 is still caught. |
+| D-48 | 2026-12-07 | Owner: the rate threshold is decided in the PO. TOL-06 fixes 1%. | `rate_tolerance_pct` on the PO (default 1%) and `rate_ceiling_only` for POs where billing below is fine. | Owner's decision; supersedes D-38. |
+| D-49 | 2026-12-07 | Owner: items are one criterion among company, dates and so on for allotting an invoice to a PO. This replaces D-35 and LOGIC's all-or-nothing M4. | Company is the gate; items, shipment reference, rates, dates and balance are scored (weights 40/30/15/15/15, minimum 60, lead 15). | Owner's decision. Weights are my proposal; **please sanity-check them.** |
 
 ## Assumed values (not given by any source)
 

@@ -1,0 +1,1632 @@
+[
+  {
+    "id": "PO-RTH-001",
+    "title": "2% threshold: exactly 2% above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "918.00",
+      "total": "918.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "918.00",
+          "amount": "918.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Sections 1 and 4: not more than the threshold."
+  },
+  {
+    "id": "PO-RTH-002",
+    "title": "2% threshold: one cent beyond above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "918.01",
+      "total": "918.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "918.01",
+          "amount": "918.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: more than 2% above."
+  },
+  {
+    "id": "PO-RTH-003",
+    "title": "2% threshold: exactly 2% below",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "882.00",
+      "total": "882.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "882.00",
+          "amount": "882.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: both directions by default."
+  },
+  {
+    "id": "PO-RTH-004",
+    "title": "2% threshold: one cent beyond below",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "881.99",
+      "total": "881.99",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "881.99",
+          "amount": "881.99"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: more than 2% below."
+  },
+  {
+    "id": "PO-RTH-005",
+    "title": "Threshold tighter than the default: exactly 0.5% above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.005"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "904.50",
+      "total": "904.50",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "904.50",
+          "amount": "904.50"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-006",
+    "title": "Threshold tighter than the default: one cent beyond",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.005"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "904.51",
+      "total": "904.51",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "904.51",
+          "amount": "904.51"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 904.51 would pass at the default 1% but not at 0.5%."
+  },
+  {
+    "id": "PO-RTH-007",
+    "title": "Zero threshold: the exact rate passes",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.00",
+      "total": "900.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.00",
+          "amount": "900.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: no difference."
+  },
+  {
+    "id": "PO-RTH-008",
+    "title": "Zero threshold: one cent below fails",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "899.99",
+      "total": "899.99",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "899.99",
+          "amount": "899.99"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: any difference exceeds 0."
+  },
+  {
+    "id": "PO-RTH-009",
+    "title": "Wide 10% threshold: exactly at it",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.10"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "990.00",
+      "total": "990.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "990.00",
+          "amount": "990.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-010",
+    "title": "Wide 10% threshold: one cent beyond",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.10"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "990.01",
+      "total": "990.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "990.01",
+          "amount": "990.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-011",
+    "title": "Null percentage and false ceiling flag mean 1% both ways: below",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": null,
+        "rate_ceiling_only": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "890.99",
+      "total": "890.99",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "890.99",
+          "amount": "890.99"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 1: null means the default 1%."
+  },
+  {
+    "id": "PO-RTH-012",
+    "title": "Ceiling only: far below the rate is fine",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "500.00",
+      "total": "500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "500.00",
+          "amount": "500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Sections 1 and 4: only upward differences count."
+  },
+  {
+    "id": "PO-RTH-013",
+    "title": "Ceiling only: exactly 1% above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "909.00",
+      "total": "909.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "909.00",
+          "amount": "909.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: the default threshold still applies upwards."
+  },
+  {
+    "id": "PO-RTH-014",
+    "title": "Ceiling only: one cent beyond 1% above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "909.01",
+      "total": "909.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "909.01",
+          "amount": "909.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-015",
+    "title": "Ceiling only with 2%: exactly 2% above",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02",
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "918.00",
+      "total": "918.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "918.00",
+          "amount": "918.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-016",
+    "title": "Ceiling only with 2%: one cent beyond",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02",
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "918.01",
+      "total": "918.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "918.01",
+          "amount": "918.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4."
+  },
+  {
+    "id": "PO-RTH-017",
+    "title": "Ceiling only with zero threshold: one cent above fails",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0",
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "900.01",
+      "total": "900.01",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "900.01",
+          "amount": "900.01"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: the rate is a hard maximum."
+  },
+  {
+    "id": "PO-RTH-018",
+    "title": "Ceiling only does not forgive a unit difference",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_ceiling_only": true
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "500.00",
+      "total": "500.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "mile",
+          "unit_price": "500.00",
+          "amount": "500.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: differing units raise RATE_MISMATCH regardless."
+  },
+  {
+    "id": "PO-RTH-019",
+    "title": "The PO threshold applies to every one of its lines",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "20000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          },
+          {
+            "line_no": 2,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Atlanta",
+            "unit": "load",
+            "unit_rate": "8000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.05"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "17850.00",
+      "total": "17850.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9450.00",
+          "amount": "9450.00"
+        },
+        {
+          "description": "Linehaul CHI-ATL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "8400.00",
+          "amount": "8400.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: each line is exactly 5% above its own rate."
+  },
+  {
+    "id": "PO-RTH-020",
+    "title": "Derived unit price against a 2% threshold",
+    "category": "rate_thresholds",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "900.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false,
+        "rate_tolerance_pct": "0.02"
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "1936.02",
+      "total": "1936.02",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "2",
+          "unit": "load",
+          "unit_price": null,
+          "amount": "1836.02"
+        },
+        {
+          "description": "Fuel surcharge",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "100.00",
+          "amount": "100.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "RATE_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 4: 1836.02 / 2 = 918.01, more than 2% above 900."
+  }
+]

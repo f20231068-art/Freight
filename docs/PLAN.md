@@ -131,6 +131,6 @@ Work continues with the stated default; change any of them and I will update DEC
 | Q10 | Is min(2%, $500) the real tolerance policy? | Yes |
 | Q11 | Are POs maintained here or imported from an ERP? | Maintained here |
 | Q12 | Will you add 10–30 real or anonymised invoices to `evals/real/`? | Slice shows "no data" |
-| Q14 | Should a PO rate be a ceiling only, so that under-billing passes? (D-38) | Flag both directions |
+| Q14 | Should a PO rate be a ceiling only, so that under-billing passes? (D-38) | Answered 2026-12-07: the threshold, and ceiling-only, are set on each PO (D-48) |
 
 Answered on 2026-12-07: deadline (Q1), Gmail deferred (Q4, Q5), JEV is the Jev model (Q8).

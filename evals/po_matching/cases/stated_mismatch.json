@@ -77,11 +77,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4: nothing covered or unverified and an uncovered primary line: PO_ITEMS_MISMATCH. No other PO to suggest."
+    "rationale": "Section 4: nothing is covered and a primary line is uncovered; there is no other PO to suggest."
   },
   {
     "id": "PO-MIS-002",
-    "title": "Items mismatch and exactly one other PO fits: suggest it, keep the stated PO",
+    "title": "Items mismatch: the PO that M4 would allot is suggested, the stated PO kept",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -179,11 +179,11 @@
       "candidates": [],
       "suggested_po": "PO-DR02"
     },
-    "rationale": "Section 6: suggested_po is the single other PO passing M4; nothing switches the stated PO."
+    "rationale": "Section 6: M4 over the other POs allots PO-DR02; nothing switches the stated PO."
   },
   {
     "id": "PO-MIS-003",
-    "title": "Items mismatch with two other fitting POs: no suggestion",
+    "title": "Items mismatch with two equally good other POs: no suggestion",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -303,7 +303,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 6: suggested_po only when exactly one other PO passes M4."
+    "rationale": "Section 6: M4 over the others would be ambiguous, so it allots nothing."
   },
   {
     "id": "PO-MIS-004",
@@ -405,7 +405,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Sections 3 and 6: a closed PO does not pass M4."
+    "rationale": "Sections 3 and 6: a closed PO is set aside, so M4 allots nothing."
   },
   {
     "id": "PO-MIS-005",
@@ -507,11 +507,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 1."
+    "rationale": "Sections 3 and 6: M4 only runs over the invoice vendor's POs."
   },
   {
     "id": "PO-MIS-006",
-    "title": "The PO that would fit lacks balance: no suggestion",
+    "title": "The other PO lacks balance but is still the one M4 would allot",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -607,9 +607,9 @@
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-DR02"
     },
-    "rationale": "Section 3 M4 condition 5."
+    "rationale": "Sections 3 and 6: PO-DR02 scores 55/70 = 79 despite the balance, so it is suggested."
   },
   {
     "id": "PO-MIS-007",
@@ -731,7 +731,7 @@
       "candidates": [],
       "suggested_po": "PO-BOI2"
     },
-    "rationale": "Section 4: confident 'none' leaves the primary line uncovered; PO-BOI2 has the identical lane and is the only other candidate (section 6)."
+    "rationale": "Sections 4 and 6: confident 'none' leaves the line uncovered; M4 allots PO-BOI2 from the others."
   },
   {
     "id": "PO-MIS-008",
@@ -938,7 +938,7 @@
   },
   {
     "id": "PO-MIS-010",
-    "title": "Line not on PO, and one other PO covers every primary line",
+    "title": "Line not on PO, and M4 allots the PO covering every primary line",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -1045,7 +1045,7 @@
       "candidates": [],
       "suggested_po": "PO-BOTH"
     },
-    "rationale": "Section 6: PO_LINE_NOT_ON_PO from a stated PO with exactly one other M4 candidate."
+    "rationale": "Section 6: PO-BOTH is the PO M4 would allot from the others."
   },
   {
     "id": "PO-MIS-011",
@@ -1155,7 +1155,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: PO-STG1 leaves the primary linehaul line uncovered."
+    "rationale": "Sections 3 and 6: PO-STG1 scores 46, below 60, so M4 allots nothing."
   },
   {
     "id": "PO-MIS-012",
@@ -2501,11 +2501,11 @@
       "candidates": [],
       "suggested_po": "PO-5521"
     },
-    "rationale": "Section 6: exactly one other PO passes M4."
+    "rationale": "Section 6: M4 over the other POs allots PO-5521."
   },
   {
     "id": "PO-MIS-026",
-    "title": "Another vendor's PO stated while two own POs fit",
+    "title": "Another vendor's PO stated while two equal own POs exist",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -2651,7 +2651,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 6: more than one other candidate, so no suggestion."
+    "rationale": "Section 6: M4 would be ambiguous between them, so nothing is suggested."
   },
   {
     "id": "PO-MIS-027",
@@ -2913,7 +2913,7 @@
       "candidates": [],
       "suggested_po": "PO-05521"
     },
-    "rationale": "Section 3: M1 runs before M2 across all vendors; section 6 suggests the one own PO passing M4."
+    "rationale": "Section 3: M1 runs before M2 across all vendors; section 6 suggests what M4 allots from the others."
   },
   {
     "id": "PO-MIS-030",
@@ -3123,7 +3123,7 @@
       "candidates": [],
       "suggested_po": "PO-ATL2"
     },
-    "rationale": "Sections 4 and 6: the route rule leaves the line unmatched without a judge."
+    "rationale": "Sections 4 and 6: the route rule leaves the line unmatched; M4 allots PO-ATL2 from the others."
   },
   {
     "id": "PO-MIS-032",
@@ -3327,5 +3327,93 @@
       "suggested_po": null
     },
     "rationale": "Section 4: the first lane is covered; the second conflicts on route and is an uncovered primary line."
+  },
+  {
+    "id": "PO-MIS-034",
+    "title": "Vendor mismatch produces no notes, not even for a credit",
+    "category": "stated_mismatch",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-7000",
+        "vendor_id": "V2",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-7000",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "8800.00",
+      "total": "8800.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        },
+        {
+          "description": "Goodwill credit",
+          "charge_type": null,
+          "qty": null,
+          "unit": null,
+          "unit_price": null,
+          "amount": "-200.00"
+        }
+      ]
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-7000",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_VENDOR_MISMATCH"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 5: stop, no other checks or notes."
   }
 ]

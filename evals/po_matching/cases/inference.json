@@ -75,7 +75,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4: exactly one candidate, matched as inferred."
+    "rationale": "Section 3: the only PO earns all 85 measurable points and is allotted."
   },
   {
     "id": "PO-INF-002",
@@ -199,7 +199,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4: no candidates gives PO_NOT_FOUND."
+    "rationale": "Section 3: the vendor has no PO, so there are no contenders."
   },
   {
     "id": "PO-INF-004",
@@ -279,7 +279,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 1: same vendor only."
+    "rationale": "Section 3, company first: only the invoice vendor's POs are in the running."
   },
   {
     "id": "PO-INF-005",
@@ -392,11 +392,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 1 excludes the other vendor's PO, leaving one candidate."
+    "rationale": "Section 3, company first: the other vendor's identical PO is not in the running."
   },
   {
     "id": "PO-INF-006",
-    "title": "Excluded: PO closed",
+    "title": "Set aside: PO closed",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -472,11 +472,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 2."
+    "rationale": "Section 3: a PO closed is neither open nor partially_billed, so it is set aside before scoring."
   },
   {
     "id": "PO-INF-007",
-    "title": "Excluded: PO cancelled",
+    "title": "Set aside: PO cancelled",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -552,11 +552,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 2."
+    "rationale": "Section 3: a PO cancelled is neither open nor partially_billed, so it is set aside before scoring."
   },
   {
     "id": "PO-INF-008",
-    "title": "Excluded: PO status expired although dates fit",
+    "title": "Set aside: PO status expired although dates fit",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -632,11 +632,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 2."
+    "rationale": "Section 3: a PO with status expired is neither open nor partially_billed, so it is set aside before scoring."
   },
   {
     "id": "PO-INF-009",
-    "title": "Excluded: PO fully billed even with a positive balance",
+    "title": "Set aside: PO fully billed even with a positive balance",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -712,11 +712,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 2: only open or partially_billed POs are candidates."
+    "rationale": "Section 3: only open or partially_billed POs are scored."
   },
   {
     "id": "PO-INF-010",
-    "title": "Partially billed PO is eligible",
+    "title": "Partially billed PO is in the running",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -790,11 +790,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 2 allows partially_billed."
+    "rationale": "Section 3: partially_billed POs are scored."
   },
   {
     "id": "PO-INF-011",
-    "title": "Excluded: currency differs",
+    "title": "Set aside: currency differs",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -870,11 +870,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 3: same currency."
+    "rationale": "Section 3: a PO in another currency is set aside before scoring."
   },
   {
     "id": "PO-INF-012",
-    "title": "Excluded: service date after valid_till",
+    "title": "Service date after valid_till: still allotted, then flagged expired",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -940,21 +940,21 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_EXPIRED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4."
+    "rationale": "Section 3: dates earn 0 but the score is 70/85 = 82; allotment is not approval, so section 5 raises PO_EXPIRED."
   },
   {
     "id": "PO-INF-013",
-    "title": "Excluded: service date before valid_from",
+    "title": "Service date before valid_from: still allotted, then flagged expired",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1020,21 +1020,21 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_EXPIRED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4."
+    "rationale": "Section 3: score 70/85 = 82, then section 5 raises PO_EXPIRED."
   },
   {
     "id": "PO-INF-014",
-    "title": "Service date equal to valid_till is inside",
+    "title": "Service date equal to valid_till is inside the window",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1108,11 +1108,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Sections 1 and 3: the window is inclusive."
+    "rationale": "Sections 1 and 3: the window is inclusive, so the date points are earned and nothing is flagged."
   },
   {
     "id": "PO-INF-015",
-    "title": "Service date equal to valid_from is inside",
+    "title": "Service date equal to valid_from is inside the window",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1186,11 +1186,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Sections 1 and 3: the window is inclusive."
+    "rationale": "Sections 1 and 3: the window is inclusive, so the date points are earned and nothing is flagged."
   },
   {
     "id": "PO-INF-016",
-    "title": "No service date: invoice date outside the window excludes",
+    "title": "No service date: invoice date outside the window, allotted and flagged",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1256,17 +1256,17 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_EXPIRED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4 uses the invoice date when there is no service date."
+    "rationale": "Sections 3 and 5: the invoice date is used; dates earn 0, the score is 82 and PO_EXPIRED follows."
   },
   {
     "id": "PO-INF-017",
@@ -1344,7 +1344,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4 uses the invoice date when there is no service date."
+    "rationale": "Sections 3 and 5: with no service date the invoice date is used."
   },
   {
     "id": "PO-INF-018",
@@ -1422,11 +1422,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4: the service date is what counts when present."
+    "rationale": "Sections 3 and 5: the service date counts when present."
   },
   {
     "id": "PO-INF-019",
-    "title": "PO with no validity dates",
+    "title": "PO with no validity dates: the date criterion is not measured",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1500,11 +1500,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 1: either end of the window may be null."
+    "rationale": "Section 3: dates are measured only when the PO has a validity date, so the PO earns 70 of 70."
   },
   {
     "id": "PO-INF-020",
-    "title": "Date window picks between two monthly blanket POs",
+    "title": "Dates separate two monthly blanket POs by exactly 15 points",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1613,11 +1613,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 4 leaves only the November PO."
+    "rationale": "Section 3: November earns 85 and October 70; only POs less than 15 points behind the best are kept."
   },
   {
     "id": "PO-INF-021",
-    "title": "Amount exactly at available plus tolerance is still a candidate",
+    "title": "Amount exactly at available plus tolerance earns the balance points",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1680,11 +1680,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5 is 'not more than'; section 5 then notes WITHIN_TOLERANCE."
+    "rationale": "Section 3: balance is earned when the amount is not above available plus tolerance; section 5 notes WITHIN_TOLERANCE."
   },
   {
     "id": "PO-INF-022",
-    "title": "One cent over available plus tolerance excludes the PO",
+    "title": "One cent over available plus tolerance: still allotted, then flagged",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1737,21 +1737,21 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "TOL_EXCEEDED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5."
+    "rationale": "Section 3: balance earns 0 but the score is 55/70 = 79; section 5 raises TOL_EXCEEDED."
   },
   {
     "id": "PO-INF-023",
-    "title": "Reserved money makes the PO too small",
+    "title": "Reserved money leaves too little: allotted, then flagged",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1817,21 +1817,22 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Sections 1 and 3: available = approved - billed - reserved = 8000, and 9000 exceeds 8000 plus 160."
+    "rationale": "Section 3 allots on 70/85 = 82; section 5: available is 8000 and money is reserved."
   },
   {
     "id": "PO-INF-024",
-    "title": "Balance picks between two otherwise identical POs",
+    "title": "Balance separates two otherwise identical POs by exactly 15 points",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -1940,11 +1941,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5 excludes PO-5521 (available 5000)."
+    "rationale": "Section 3: PO-5521 earns 70 and PO-5522 earns 85; a gap of 15 is not less than 15."
   },
   {
     "id": "PO-INF-025",
-    "title": "Negative availability excludes the PO",
+    "title": "Over-committed PO that clearly fits is allotted, then flagged",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2010,21 +2011,23 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "TOL_EXCEEDED",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_CUMULATIVE_OVERRUN"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5 with section 5: available is negative and tolerance is 0."
+    "rationale": "Section 3 allots on 82; section 5: available is negative and billed plus amount far exceeds approved."
   },
   {
     "id": "PO-INF-026",
-    "title": "PO tolerance override widens candidacy",
+    "title": "PO tolerance override earns the balance points",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2087,11 +2090,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 5: tolerance = min(5% of 10000, 500) = 500, so 10500 is within it."
+    "rationale": "Section 5: tolerance = min(5% of 10000, 500) = 500, so 10500 earns the balance points and is within tolerance."
   },
   {
     "id": "PO-INF-027",
-    "title": "Zero tolerance override removes candidacy",
+    "title": "Zero tolerance override: allotted, then flagged over tolerance",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2144,21 +2147,21 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "TOL_EXCEEDED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 5: tolerance is capped at 0, so one cent over available excludes."
+    "rationale": "Section 3 allots on 55/70 = 79; section 5: tolerance is 0, so one cent over raises TOL_EXCEEDED."
   },
   {
     "id": "PO-INF-028",
-    "title": "Gross-basis PO is tested on the invoice total",
+    "title": "Gross-basis PO is scored and checked on the invoice total",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2232,21 +2235,21 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "TOL_EXCEEDED"
       ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5 uses the PO basis: total 9720 exceeds 9500 plus 190 although net 9000 fits."
+    "rationale": "Sections 3 and 5: total 9720 exceeds 9500 plus 190, so balance earns 0 and TOL_EXCEEDED follows the allotment."
   },
   {
     "id": "PO-INF-029",
-    "title": "Net-basis PO ignores tax when testing the balance",
+    "title": "Net-basis PO ignores tax in the balance criterion",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2328,11 +2331,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 5 on net basis: 9000 is within 9500."
+    "rationale": "Sections 3 and 5: net 9000 is within available 9500."
   },
   {
     "id": "PO-INF-030",
-    "title": "Excluded: both list freight references and none is shared",
+    "title": "Blocker: both list freight references and none is shared",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2412,11 +2415,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 6."
+    "rationale": "Section 3: reference measured and earned 0 blocks the PO even though it scores 74."
   },
   {
     "id": "PO-INF-031",
-    "title": "One shared freight reference among several picks the PO",
+    "title": "A shared freight reference picks the PO; the other is blocked",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2533,11 +2536,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 6: only PO-5521 shares a reference."
+    "rationale": "Section 3: PO-5522 earns 0 on reference and cannot be allotted."
   },
   {
     "id": "PO-INF-032",
-    "title": "PO has freight references but the invoice lists none",
+    "title": "PO has freight references but the invoice lists none: not measured",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2613,11 +2616,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 6 applies only when both list references."
+    "rationale": "Section 3: reference is measured only when both list freight references."
   },
   {
     "id": "PO-INF-033",
-    "title": "Invoice lists freight references but the PO has none",
+    "title": "Invoice lists freight references but the PO has none: not measured",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2693,11 +2696,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 condition 6 applies only when both list references."
+    "rationale": "Section 3: reference is measured only when both list freight references."
   },
   {
     "id": "PO-INF-034",
-    "title": "A shared freight reference does not outrank a PO that has no references",
+    "title": "A shared freight reference outranks a PO without references",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -2802,20 +2805,15 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
-      "outcome": "exception",
-      "rules": [
-        "PO_AMBIGUOUS"
-      ],
+      "po_no": "PO-5521",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
       "notes": [],
-      "candidates": [
-        "PO-5521",
-        "PO-5522"
-      ],
+      "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3: both pass all M4 conditions, so PO_AMBIGUOUS."
+    "rationale": "Section 3: PO-5521 earns 115 points against 85 for PO-5522."
   },
   {
     "id": "PO-INF-035",
@@ -2933,11 +2931,11 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 3: several candidates give PO_AMBIGUOUS."
+    "rationale": "Section 3: two contenders with equal points give PO_AMBIGUOUS."
   },
   {
     "id": "PO-INF-036",
-    "title": "Three candidates among five POs",
+    "title": "Three equal contenders among five POs",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -3157,7 +3155,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 3: candidates are exactly the POs passing every condition."
+    "rationale": "Section 3: two POs are set aside; the other three earn the same points."
   },
   {
     "id": "PO-INF-037",
@@ -3275,11 +3273,11 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 3: there is no inferred match, so PO_CONFIRM_INFERRED is not raised."
+    "rationale": "Section 3: nothing is allotted, so PO_CONFIRM_INFERRED is not raised."
   },
   {
     "id": "PO-INF-038",
-    "title": "Status and currency filters leave one of three",
+    "title": "Status and currency set two of three aside",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -3423,11 +3421,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4: only PO-1003 satisfies every condition."
+    "rationale": "Section 3: only PO-1003 is open and in the invoice currency."
   },
   {
     "id": "PO-INF-039",
-    "title": "Every PO excluded for a different reason",
+    "title": "Expired and over-balance POs still contend; closed, CAD and wrong-items POs do not",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -3624,17 +3622,20 @@
       "match_method": null,
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_AMBIGUOUS"
       ],
       "notes": [],
-      "candidates": [],
+      "candidates": [
+        "PO-1003",
+        "PO-1004"
+      ],
       "suggested_po": null
     },
-    "rationale": "Section 3: no candidate survives, so PO_NOT_FOUND with an empty candidate list."
+    "rationale": "Section 3: PO-1003 and PO-1004 each score 70/85 = 82 with equal points; PO-1005 earns 0 for items."
   },
   {
     "id": "PO-INF-040",
-    "title": "Rate disagreement does not exclude the only candidate",
+    "title": "Rate disagreement costs points but does not block",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -3710,11 +3711,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M4 does not filter on rate; section 4 then raises RATE_MISMATCH on the inferred PO."
+    "rationale": "Section 3: score 70/85 = 82; section 4 raises RATE_MISMATCH on the allotted PO."
   },
   {
     "id": "PO-INF-041",
-    "title": "Unverified line still counts as fitting (judge unsure)",
+    "title": "An unverified line earns half the item points and can still be allotted",
     "category": "inference",
     "today": "2026-12-07",
     "vendor": {
@@ -3797,7 +3798,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 accepts covered or unverified; section 4 raises PO_LINE_UNVERIFIED."
+    "rationale": "Section 3: 20 + 15 + 15 of 70 is 71; section 4 raises PO_LINE_UNVERIFIED."
   },
   {
     "id": "PO-INF-042",

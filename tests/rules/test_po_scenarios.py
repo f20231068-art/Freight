@@ -119,15 +119,57 @@ def test_route_alone_picks_the_po_without_a_model():
     assert (result.po_no, result.match_method) == ("PO-5521", "inferred")
 
 
-def test_ambiguous_candidates_are_ranked_by_agreeing_rates():
-    cheaper = replace(
-        LANE_PO,
-        po_no="PO-1000",
-        lines=(POLine(1, "base_rate", "Linehaul Chicago to Dallas", unit_rate=D("8000.00")),),
-    )
-    result = check_po(invoice(linehaul()), VENDOR, (cheaper, LANE_PO))
+def priced(po_no, rate, **changes):
+    line = POLine(1, "base_rate", "Linehaul Chicago to Dallas", unit_rate=D(rate))
+    return replace(LANE_PO, po_no=po_no, lines=(line,), **changes)
+
+
+def test_the_po_whose_rate_agrees_wins_and_the_reasons_are_recorded():
+    result = check_po(invoice(linehaul()), VENDOR, (priced("PO-1000", "8000.00"), LANE_PO))
+    assert (result.po_no, result.outcome) == ("PO-5521", "pass")
+    winner, loser = result.allocation
+    assert (winner.po_no, winner.score) == ("PO-5521", 100)
+    assert loser.score < winner.score
+    assert {c.key for c in winner.criteria} == {"items", "rates", "balance"}
+
+
+def test_two_equally_good_pos_are_left_to_a_person():
+    result = check_po(invoice(linehaul()), VENDOR, (priced("PO-1000", "9000.00"), LANE_PO))
     assert result.rules == {"PO_AMBIGUOUS"}
-    assert result.candidates == ("PO-5521", "PO-1000")
+    assert result.candidates == ("PO-1000", "PO-5521")
+
+
+def test_an_expired_po_that_fits_is_allotted_and_flagged_rather_than_lost():
+    expired = replace(LANE_PO, valid_till=date(2026, 11, 1))
+    result = check_po(invoice(linehaul()), VENDOR, (expired,))
+    assert (result.po_no, result.rules) == ("PO-5521", {"PO_EXPIRED"})
+
+
+def test_a_current_po_beats_an_expired_one_with_the_same_items():
+    expired = priced("PO-1000", "9000.00", valid_till=date(2026, 11, 1))
+    current = priced("PO-2000", "9000.00", valid_till=date(2026, 12, 31))
+    assert check_po(invoice(linehaul()), VENDOR, (expired, current)).po_no == "PO-2000"
+
+
+@pytest.mark.parametrize(
+    "price,ceiling_only,threshold,flagged",
+    [
+        ("9090.00", False, None, False),  # exactly 1% over
+        ("9100.00", False, None, True),
+        ("9100.00", False, "0.02", False),  # the PO allows 2%
+        ("8000.00", False, None, True),
+        ("8000.00", True, None, False),  # the PO only caps the rate
+        ("9100.00", True, None, True),
+    ],
+)
+def test_rate_threshold_comes_from_the_po(price, ceiling_only, threshold, flagged):
+    po = replace(
+        LANE_PO,
+        rate_ceiling_only=ceiling_only,
+        rate_tolerance_pct=None if threshold is None else D(threshold),
+    )
+    result = check_po(invoice(linehaul(price=price), po_number="PO-5521"), VENDOR, (po,))
+    assert ("RATE_MISMATCH" in result.rules) is flagged
 
 
 def test_judge_is_not_called_when_the_wording_already_matches():
@@ -135,3 +177,11 @@ def test_judge_is_not_called_when_the_wording_already_matches():
     result = check_po(invoice(linehaul(), po_number="PO-5521"), VENDOR, (LANE_PO,), judge)
     assert result.outcome == "pass"
     assert judge.asked == 0
+
+
+def test_a_po_with_no_item_details_does_not_beat_one_that_covers_most_of_the_invoice():
+    typed = replace(LANE_PO, po_no="PO-TYPED", lines=(), allowed_charge_types=("base_rate",))
+    bare = replace(LANE_PO, po_no="PO-BARE", lines=(), allowed_charge_types=())
+    storage = InvoiceLine("Warehousing", D("100.00"))
+    result = check_po(invoice(linehaul(), storage), VENDOR, (bare, typed))
+    assert (result.po_no, result.rules) == ("PO-TYPED", {"PO_LINE_NOT_ON_PO"})

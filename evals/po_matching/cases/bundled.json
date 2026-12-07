@@ -1390,7 +1390,7 @@
   },
   {
     "id": "PO-BUN-018",
-    "title": "Bundled invoice is not filtered by items during inference",
+    "title": "Bundled invoice is not scored on items",
     "category": "bundled",
     "today": "2026-12-07",
     "vendor": {
@@ -1453,7 +1453,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 does not apply to bundled invoices, so the only PO is a candidate."
+    "rationale": "Section 3: items are not measured for a bundled invoice, so the only PO earns 30 of 30 despite its types."
   },
   {
     "id": "PO-BUN-019",
@@ -1539,7 +1539,7 @@
   },
   {
     "id": "PO-BUN-020",
-    "title": "Vendor mismatch suggestion for a bundled-style lump ignores items",
+    "title": "Vendor mismatch suggestion for a bundled lump is not scored on items",
     "category": "bundled",
     "today": "2026-12-07",
     "vendor": {
@@ -1637,7 +1637,7 @@
       "candidates": [],
       "suggested_po": "PO-DR02"
     },
-    "rationale": "Section 5 stops at the vendor mismatch (no notes); section 3 condition 7 does not apply to bundled invoices, so PO-DR02 passes M4 (section 6)."
+    "rationale": "Section 5 stops at the vendor mismatch (no notes); M4 does not measure items on a bundled invoice, so it allots PO-DR02."
   },
   {
     "id": "PO-BUN-021",

@@ -1896,7 +1896,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 M3 only looks at the same vendor's POs; with no number stated the invoice falls to M4, which finds PO-5521."
+    "rationale": "Section 3: M3 ignores other vendors' POs; with no number printed M4 allots PO-5521."
   },
   {
     "id": "PO-MAT-022",
@@ -1976,7 +1976,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3: no token normalises to a PO, no number is stated, so M4 infers the only fitting PO."
+    "rationale": "Section 3: no token names a PO and no number is printed, so M4 allots the only PO."
   },
   {
     "id": "PO-MAT-023",

@@ -4,9 +4,17 @@ import re
 from dataclasses import dataclass
 
 from app.rules import po_checks as checks_
-from app.rules.charge_types import PRIMARY
 from app.rules.line_match import is_bundled, line_checks_apply, match_lines
-from app.rules.types import PO, Invoice, LineCheck, LineJudge, POResult, RuleResult, Vendor
+from app.rules.po_allocate import allot
+from app.rules.types import (
+    PO,
+    Invoice,
+    LineCheck,
+    LineJudge,
+    POResult,
+    RuleResult,
+    Vendor,
+)
 
 _CONFUSABLES = str.maketrans({"O": "0", "I": "1", "L": "1", "S": "5", "B": "8", "Z": "2"})
 
@@ -60,76 +68,6 @@ def _referenced(invoice: Invoice, pos: tuple[PO, ...]) -> tuple[PO, ...]:
     )
 
 
-def _normalise_ref(value: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", value.upper())
-
-
-@dataclass(frozen=True)
-class _Candidate:
-    po: PO
-    covered: int
-    rates_agreeing: int
-
-
-def _consider(
-    invoice: Invoice, po: PO, judge: LineJudge | None
-) -> tuple[_Candidate | None, str | None]:
-    """M4 filters for one PO of this vendor: a candidate, or the reason it is not one."""
-    if po.status not in ("open", "partially_billed"):
-        return None, f"status is {po.status}"
-    if po.currency != invoice.currency:
-        return None, f"currency is {po.currency}, invoice is {invoice.currency}"
-    if checks_.outside_window(invoice, po):
-        return None, "service date is outside the PO's validity window"
-    amount = checks_.amount_on_basis(invoice, po)
-    if amount > po.available + checks_.tolerance(po, po.available):
-        return None, f"only {po.available} available for an amount of {amount}"
-    if po.freight_refs and invoice.freight_refs:
-        if not {_normalise_ref(r) for r in po.freight_refs} & {
-            _normalise_ref(r) for r in invoice.freight_refs
-        }:
-            return None, "freight references do not match"
-
-    if not line_checks_apply(po) or is_bundled(invoice):
-        return _Candidate(po, 0, 0), None
-
-    line_results = match_lines(invoice, po, judge)
-    if any(c.status == "uncovered" and c.charge_type in PRIMARY for c in line_results):
-        return None, "a main charge on the invoice is not on this PO"
-    if line_results and not any(c.covered or c.status == "unverified" for c in line_results):
-        return None, "none of the invoice items are on this PO"
-
-    mismatched = {
-        r.reason_params["line"]
-        for r in checks_.rate_checks(invoice, po, line_results)
-        if r.outcome == "exception"
-    }
-    agreeing = sum(
-        1
-        for c in line_results
-        if c.status == "matched" and invoice.lines[c.line_index].description not in mismatched
-    )
-    return _Candidate(po, sum(c.covered for c in line_results), agreeing), None
-
-
-def infer(
-    invoice: Invoice, pos: tuple[PO, ...], judge: LineJudge | None
-) -> tuple[list[PO], dict[str, str]]:
-    """M4: candidates (best first) and why each other PO of the vendor was excluded."""
-    found: list[_Candidate] = []
-    excluded: dict[str, str] = {}
-    for po in pos:
-        if po.vendor_id != invoice.vendor_id:
-            continue
-        candidate, reason = _consider(invoice, po, judge)
-        if candidate:
-            found.append(candidate)
-        else:
-            excluded[po.po_no] = reason
-    found.sort(key=lambda c: (-c.covered, -c.rates_agreeing, c.po.po_no))
-    return [c.po for c in found], excluded
-
-
 def _line_rules(
     invoice: Invoice, po: PO, judge: LineJudge | None, same_currency: bool
 ) -> tuple[list[RuleResult], tuple[LineCheck, ...]]:
@@ -178,7 +116,7 @@ def check_against(
     return results, lines
 
 
-def _unmatched(rule_id: str, invoice: Invoice, candidates, excluded) -> POResult:
+def _unmatched(rule_id: str, invoice: Invoice, candidates, excluded, allocation=()) -> POResult:
     numbers = tuple(p.po_no for p in candidates)
     result = RuleResult(
         rule_id,
@@ -186,7 +124,7 @@ def _unmatched(rule_id: str, invoice: Invoice, candidates, excluded) -> POResult
         {"stated_po": invoice.po_number, "candidates": list(numbers)},
         {"excluded": excluded},
     )
-    return POResult(None, None, (result,), numbers, excluded=excluded)
+    return POResult(None, None, (result,), numbers, excluded=excluded, allocation=allocation)
 
 
 def check_po(
@@ -197,6 +135,7 @@ def check_po(
 ) -> POResult:
     found = find_stated(invoice, pos)
     excluded: dict[str, str] = {}
+    allocation = ()
 
     # Several hits that are all other vendors' POs are not offered as choices.
     if found and len(found.pos) > 1 and found.pos[0].vendor_id != invoice.vendor_id:
@@ -207,17 +146,18 @@ def check_po(
             return _unmatched("PO_AMBIGUOUS", invoice, found.pos, {})
         po, method = found.pos[0], found.method
     else:
-        candidates, excluded = infer(invoice, pos, judge)
+        winner, contenders, allocation, excluded = allot(invoice, pos, judge)
         if (invoice.po_number or "").strip():
             # A number was printed and means nothing to us: suggest, never auto-match.
             referenced = _referenced(invoice, pos)
-            others = [p for p in candidates if p not in referenced]
-            return _unmatched("PO_NOT_FOUND", invoice, [*referenced, *others], excluded)
-        if not candidates:
-            return _unmatched("PO_NOT_FOUND", invoice, (), excluded)
-        if len(candidates) > 1:
-            return _unmatched("PO_AMBIGUOUS", invoice, candidates, excluded)
-        po, method = candidates[0], "inferred"
+            others = [p for p in contenders if p not in referenced]
+            return _unmatched(
+                "PO_NOT_FOUND", invoice, [*referenced, *others], excluded, allocation
+            )
+        if winner is None:
+            rule_id = "PO_AMBIGUOUS" if contenders else "PO_NOT_FOUND"
+            return _unmatched(rule_id, invoice, contenders, excluded, allocation)
+        po, method = winner, "inferred"
 
     results, lines = check_against(invoice, po, judge)
     if method == "inferred" and not vendor.allow_po_inference:
@@ -226,10 +166,9 @@ def check_po(
     suggested = None
     wrong_po = {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_VENDOR_MISMATCH"}
     if method != "inferred" and wrong_po & {r.rule_id for r in results}:
-        others, _ = infer(invoice, tuple(p for p in pos if p.po_no != po.po_no), judge)
-        if len(others) == 1:
-            suggested = others[0].po_no
+        better, _, _, _ = allot(invoice, tuple(p for p in pos if p.po_no != po.po_no), judge)
+        suggested = better.po_no if better else None
 
     return POResult(
-        po.po_no, method, tuple(results), (), suggested, lines, excluded=excluded
+        po.po_no, method, tuple(results), (), suggested, lines, excluded, allocation
     )

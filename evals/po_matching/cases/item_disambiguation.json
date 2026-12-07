@@ -1,7 +1,7 @@
 [
   {
     "id": "PO-DIS-001",
-    "title": "Judge rules out the other lane",
+    "title": "Judge rules out one of two equally uncertain lanes",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -91,7 +91,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -111,17 +111,19 @@
     "expected": {
       "po_no": "PO-FRE1",
       "match_method": "inferred",
-      "outcome": "pass",
-      "rules": [],
+      "outcome": "exception",
+      "rules": [
+        "PO_LINE_UNVERIFIED"
+      ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4 step 5: confident 'none' leaves the Boise PO's primary line uncovered (section 3 condition 7)."
+    "rationale": "Section 3: confident 'none' leaves PO-BOI2 with 0 item points; PO-FRE1 stays unverified, so it is allotted and flagged."
   },
   {
     "id": "PO-DIS-002",
-    "title": "Two lanes outside the known cities and no judge: cannot separate them",
+    "title": "Line unverified on both lanes and no judge: cannot separate them",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -211,7 +213,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -235,7 +237,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 4: against PO-BOI2 the line is unverified, which still fits (section 3 condition 7), so PO_AMBIGUOUS."
+    "rationale": "Section 3: both POs earn 20 + 15 + 15, so PO_AMBIGUOUS."
   },
   {
     "id": "PO-DIS-003",
@@ -329,7 +331,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -360,7 +362,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 4 step 5: unsure gives unverified, so both POs stay candidates."
+    "rationale": "Section 4 step 5: unsure gives unverified, so both POs earn the same points."
   },
   {
     "id": "PO-DIS-004",
@@ -454,7 +456,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -485,7 +487,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 4 step 5: below 0.80 the line is unverified."
+    "rationale": "Section 4 step 5: below 0.80 the line stays unverified on both POs."
   },
   {
     "id": "PO-DIS-005",
@@ -579,7 +581,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -599,13 +601,15 @@
     "expected": {
       "po_no": "PO-FRE1",
       "match_method": "inferred",
-      "outcome": "pass",
-      "rules": [],
+      "outcome": "exception",
+      "rules": [
+        "PO_LINE_UNVERIFIED"
+      ],
       "notes": [],
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4 step 5: 0.80 or more counts."
+    "rationale": "Section 4 step 5: 0.80 counts, so PO-BOI2 earns 0 for items and is blocked."
   },
   {
     "id": "PO-DIS-006",
@@ -699,7 +703,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -730,7 +734,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 4 step 5: a failure gives unverified."
+    "rationale": "Section 4 step 5: a failure gives unverified on both POs."
   },
   {
     "id": "PO-DIS-007",
@@ -830,11 +834,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: the linehaul PO has no drayage, so its primary line is uncovered; no judge needed."
+    "rationale": "Section 3: items earn 0 on the linehaul PO, which blocks it; no judge needed."
   },
   {
     "id": "PO-DIS-008",
-    "title": "A PO missing one of two primary items is excluded",
+    "title": "A PO missing a primary charge loses to one that misses none",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -926,11 +930,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: PO-LAB2 leaves the primary parts line uncovered."
+    "rationale": "Section 3: both contend (PO-LAB2 scores 67) but only the POs missing the fewest primary charges are kept."
   },
   {
     "id": "PO-DIS-009",
-    "title": "An uncovered ancillary line does not exclude a candidate",
+    "title": "A small uncovered ancillary charge costs little: still ambiguous",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1027,11 +1031,11 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 only bars uncovered primary lines, so the PO without detention stays a candidate despite covering fewer lines."
+    "rationale": "Section 3: neither misses a primary charge and the point gap (under 1) is less than 15."
   },
   {
     "id": "PO-DIS-010",
-    "title": "Same items at different rates stay ambiguous",
+    "title": "The billed rate separates two POs by exactly 15 points",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1132,24 +1136,19 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
-      "outcome": "exception",
-      "rules": [
-        "PO_AMBIGUOUS"
-      ],
+      "po_no": "PO-R900",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
       "notes": [],
-      "candidates": [
-        "PO-R900",
-        "PO-R850"
-      ],
+      "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3: rates only rank candidates; they never remove one, so two candidates give PO_AMBIGUOUS."
+    "rationale": "Section 3: PO-R900 earns 85 and PO-R850 70; a gap of 15 is not less than 15."
   },
   {
     "id": "PO-DIS-011",
-    "title": "A PO with allowed types only competes with a PO with a matching line",
+    "title": "A PO with a matching line and rate outranks a types-only PO",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1237,24 +1236,19 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
-      "outcome": "exception",
-      "rules": [
-        "PO_AMBIGUOUS"
-      ],
+      "po_no": "PO-LIN1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
       "notes": [],
-      "candidates": [
-        "PO-LIN1",
-        "PO-TYP2"
-      ],
+      "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4: the type is allowed and PO-TYP2 has no line of it, so the line is covered there too."
+    "rationale": "Section 3: rates are measurable only on PO-LIN1, which earns 85 against 70."
   },
   {
     "id": "PO-DIS-012",
-    "title": "A header-only PO cannot be filtered by items",
+    "title": "A PO that matches the items outranks a header-only PO",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1340,24 +1334,19 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
-      "outcome": "exception",
-      "rules": [
-        "PO_AMBIGUOUS"
-      ],
+      "po_no": "PO-LIN1",
+      "match_method": "inferred",
+      "outcome": "pass",
+      "rules": [],
       "notes": [],
-      "candidates": [
-        "PO-LIN1",
-        "PO-HDR2"
-      ],
+      "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: a PO with neither lines nor allowed types is not item-filtered, so it competes."
+    "rationale": "Section 3: PO-LIN1 earns 85 points against 30; both score 100."
   },
   {
     "id": "PO-DIS-013",
-    "title": "Header-only PO is the only candidate",
+    "title": "Header-only PO is the only contender",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1418,11 +1407,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 and section 4: matched by inference, line checks not applicable."
+    "rationale": "Sections 3 and 4: items are not measured; allotted on 30 of 30, line checks not applicable."
   },
   {
     "id": "PO-DIS-014",
-    "title": "Header-only PO survives when the itemised PO does not fit",
+    "title": "Header-only PO wins when the itemised PO is blocked on items",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1505,11 +1494,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: PO-DR02 leaves linehaul uncovered; the header-only PO is not filtered."
+    "rationale": "Section 3: PO-DR02 earns 0 for items."
   },
   {
     "id": "PO-DIS-015",
-    "title": "No open PO covers the items",
+    "title": "Every open PO is blocked on items",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1594,11 +1583,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 excludes every PO, so PO_NOT_FOUND."
+    "rationale": "Section 3: no contenders gives PO_NOT_FOUND."
   },
   {
     "id": "PO-DIS-016",
-    "title": "Ancillary-only invoice: a PO covering nothing is excluded",
+    "title": "Ancillary-only invoice: a PO covering nothing is blocked",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1661,7 +1650,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 also requires at least one covered or unverified line."
+    "rationale": "Section 3: items measured and earned 0."
   },
   {
     "id": "PO-DIS-017",
@@ -1769,11 +1758,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: PO-B002 covers nothing; PO-A001 has the matching detention line."
+    "rationale": "Section 3: PO-B002 earns 0 for items and is blocked."
   },
   {
     "id": "PO-DIS-018",
-    "title": "An unspecified lump does not stop inference",
+    "title": "An unspecified lump costs little and does not block",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1857,11 +1846,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7 bars only uncovered primary lines; the 100.00 lump is within the cap (section 4)."
+    "rationale": "Section 3 allots on 99; the 100.00 lump is within the cap (section 4)."
   },
   {
     "id": "PO-DIS-019",
-    "title": "Two primary items: only the PO covering both is a candidate",
+    "title": "Two primary items: the PO covering both beats one missing a charge",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -1953,7 +1942,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3 condition 7: PO-BASE leaves the primary storage line uncovered."
+    "rationale": "Section 3: PO-BASE still contends (score 94) but misses the primary storage charge."
   },
   {
     "id": "PO-DIS-020",
@@ -2079,7 +2068,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4: an 'other' line is judged against all PO lines; PO-BOI2 gets 'none', so it covers nothing (section 3 condition 7)."
+    "rationale": "Section 4: the judge places the 'other' line on PO-FRE1; PO-BOI2 earns 0 for items."
   },
   {
     "id": "PO-DIS-021",
@@ -2197,7 +2186,7 @@
       ],
       "suggested_po": null
     },
-    "rationale": "Section 4: the 'other' line is unverified on both POs, so both remain candidates."
+    "rationale": "Section 3: the 'other' line is unverified on both POs, so they earn the same points."
   },
   {
     "id": "PO-DIS-022",
@@ -2317,11 +2306,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4: identical word set on PO-BOI2; the judge says none for PO-FRE1."
+    "rationale": "Section 3: the matched lane earns 85; PO-FRE1 earns 0 for items after the judge's 'none'."
   },
   {
     "id": "PO-DIS-023",
-    "title": "Judge rules out the other lane but the vendor is not cleared for inference",
+    "title": "Judge settles the lane but the vendor is not cleared for inference",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -2411,7 +2400,7 @@
       "freight_refs": [],
       "lines": [
         {
-          "description": "Linehaul Toledo-Fresno",
+          "description": "Freight services Toledo",
           "charge_type": null,
           "qty": "1",
           "unit": "load",
@@ -2421,6 +2410,12 @@
       ]
     },
     "judge": [
+      {
+        "line": 0,
+        "po_no": "PO-FRE1",
+        "answer": 1,
+        "confidence": 0.95
+      },
       {
         "line": 0,
         "po_no": "PO-BOI2",
@@ -2439,11 +2434,11 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 3: inferred match plus PO_CONFIRM_INFERRED."
+    "rationale": "Section 3: the judge confirms PO-FRE1 and rejects PO-BOI2; the inferred match raises PO_CONFIRM_INFERRED."
   },
   {
     "id": "PO-DIS-024",
-    "title": "Known cities: the route rule separates two lanes with no judge",
+    "title": "Known cities: the route rule blocks the other lane with no judge",
     "category": "item_disambiguation",
     "today": "2026-12-07",
     "vendor": {
@@ -2552,7 +2547,7 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Section 4 routes: the Atlanta line is not a candidate, so PO-ATL2 leaves the linehaul uncovered."
+    "rationale": "Sections 3 and 4: the Atlanta line is not a candidate, so PO-ATL2 earns 0 for items."
   },
   {
     "id": "PO-DIS-025",
@@ -2900,6 +2895,6 @@
       "candidates": [],
       "suggested_po": null
     },
-    "rationale": "Sections 3 and 4: both PO lines conflict on route, so neither PO fits."
+    "rationale": "Sections 3 and 4: both PO lines conflict on route, so both POs earn 0 for items."
   }
 ]
