@@ -1,4 +1,5 @@
-"""The 16 tables of LOGIC doc section 9, plus `jobs` and `users` (DECISIONS.md D-24).
+"""The 16 tables of LOGIC doc section 9, plus `jobs`, `users` and `po_lines`
+(DECISIONS.md D-24, D-34).
 
 Columns the doc does not list are marked with the decision, rule or edge case needing them.
 """
@@ -7,7 +8,17 @@ from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import JSON, Enum, ForeignKey, Index, MetaData, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Enum,
+    ForeignKey,
+    Index,
+    MetaData,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.enums import (
@@ -154,6 +165,7 @@ class LineItem(Base):
     amount: Mapped[Decimal | None] = mapped_column(Money)
     freight_ref: Mapped[str | None] = mapped_column(String(100))
     po_id: Mapped[int | None] = mapped_column(ForeignKey("purchase_orders.id"))  # E48
+    po_line_id: Mapped[int | None] = mapped_column(ForeignKey("po_lines.id"))  # D-34
 
 
 class FreightRef(Base):
@@ -267,6 +279,25 @@ class PurchaseOrder(Base):
     base_rate: Mapped[Decimal | None] = mapped_column(Money)
     terms: Mapped[dict | None] = mapped_column(JSON)  # rates, FSC %, detention, lanes (C4, C5)
     bill_to_entity: Mapped[str | None] = mapped_column(String(200))  # C9
+    freight_refs: Mapped[list | None] = mapped_column(JSON)  # loads the PO was raised for
+    single_shipment: Mapped[bool] = mapped_column(default=False, server_default=false())  # E52
+
+
+class PurchaseOrderLine(Base):
+    """An approved item and its limits (D-34). Consumption comes from approved invoice lines."""
+
+    __tablename__ = "po_lines"
+    __table_args__ = (UniqueConstraint("po_id", "line_no"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    po_id: Mapped[int] = mapped_column(ForeignKey("purchase_orders.id"))
+    line_no: Mapped[int]
+    charge_type: Mapped[str] = mapped_column(String(40))
+    description: Mapped[str] = mapped_column(Text)
+    unit: Mapped[str | None] = mapped_column(String(20))
+    unit_rate: Mapped[Decimal | None] = mapped_column(DecimalText)
+    max_qty: Mapped[Decimal | None] = mapped_column(DecimalText)
+    max_amount: Mapped[Decimal | None] = mapped_column(Money)
 
 
 class POLedgerEntry(Base):

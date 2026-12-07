@@ -14,10 +14,10 @@ DOC_TABLES = {
 }  # fmt: skip
 
 
-def test_fresh_database_has_the_16_documented_tables_plus_jobs_and_users(engine):
+def test_fresh_database_has_the_16_documented_tables_plus_our_additions(engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert len(DOC_TABLES) == 16
-    assert tables == DOC_TABLES | {"jobs", "users"}
+    assert tables == DOC_TABLES | {"jobs", "users", "po_lines"}
 
 
 def test_migration_matches_models(engine):
