@@ -1,7 +1,10 @@
 """The two situations the product owner described, plus the judge's safety behaviour."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal as D
+
+import pytest
 
 from app.rules.po_match import check_po
 from app.rules.types import PO, Invoice, InvoiceLine, JudgeAnswer, POLine, Vendor
@@ -79,18 +82,52 @@ class Judge:
         return JudgeAnswer(self.answer, self.confidence)
 
 
-def wrong_lane():
-    return invoice(linehaul("Linehaul Chicago to Atlanta"), po_number="PO-5521")
+@pytest.mark.parametrize(
+    "description", ["Linehaul Chicago to Atlanta", "Linehaul Dallas to Chicago", "LH DAL-CHI"]
+)
+def test_a_different_or_reversed_route_is_flagged_without_asking_a_model(description):
+    judge = Judge(1)  # would say "same" if asked
+    bill = invoice(linehaul(description), po_number="PO-5521")
+    assert check_po(bill, VENDOR, (LANE_PO,), judge).rules == {"PO_ITEMS_MISMATCH"}
+    assert judge.asked == 0
 
 
-def test_a_different_lane_never_passes_without_a_confident_answer():
+def unclear():
+    return invoice(
+        InvoiceLine("Dedicated freight Joliet run", D("9000.00"), unit_price=D("9000.00")),
+        po_number="PO-5521",
+    )
+
+
+def test_unclear_wording_never_passes_without_a_confident_answer():
     for judge in (None, Judge("unsure"), Judge(1, confidence=0.5), Judge(error=TimeoutError())):
-        assert check_po(wrong_lane(), VENDOR, (LANE_PO,), judge).rules == {"PO_LINE_UNVERIFIED"}
+        assert check_po(unclear(), VENDOR, (LANE_PO,), judge).rules == {"PO_LINE_UNVERIFIED"}
 
 
-def test_judge_saying_none_flags_the_item():
-    result = check_po(wrong_lane(), VENDOR, (LANE_PO,), Judge("none"))
-    assert result.rules == {"PO_ITEMS_MISMATCH"}
+def test_judge_decides_whether_unclear_wording_is_the_po_item():
+    assert check_po(unclear(), VENDOR, (LANE_PO,), Judge(1)).outcome == "pass"
+    assert check_po(unclear(), VENDOR, (LANE_PO,), Judge("none")).rules == {"PO_ITEMS_MISMATCH"}
+
+
+def test_route_alone_picks_the_po_without_a_model():
+    atlanta = replace(
+        LANE_PO,
+        po_no="PO-5600",
+        lines=(POLine(1, "base_rate", "Linehaul Chicago to Atlanta", unit_rate=D("9000.00")),),
+    )
+    result = check_po(invoice(linehaul()), VENDOR, (atlanta, LANE_PO))
+    assert (result.po_no, result.match_method) == ("PO-5521", "inferred")
+
+
+def test_ambiguous_candidates_are_ranked_by_agreeing_rates():
+    cheaper = replace(
+        LANE_PO,
+        po_no="PO-1000",
+        lines=(POLine(1, "base_rate", "Linehaul Chicago to Dallas", unit_rate=D("8000.00")),),
+    )
+    result = check_po(invoice(linehaul()), VENDOR, (cheaper, LANE_PO))
+    assert result.rules == {"PO_AMBIGUOUS"}
+    assert result.candidates == ("PO-5521", "PO-1000")
 
 
 def test_judge_is_not_called_when_the_wording_already_matches():

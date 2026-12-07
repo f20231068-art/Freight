@@ -16,9 +16,9 @@ UNDER_BILLED_BELOW = Decimal("0.50")
 
 _UNITS = {
     "mi": "mile", "mile": "mile", "miles": "mile",
-    "hr": "hour", "hour": "hour", "hours": "hour",
-    "gal": "gallon", "gallon": "gallon", "gallons": "gallon",
-    "load": "load", "flat": "load", "trip": "load",
+    "hr": "hour", "hrs": "hour", "hour": "hour", "hours": "hour",
+    "gal": "gallon", "gals": "gallon", "gallon": "gallon", "gallons": "gallon",
+    "load": "load", "loads": "load", "flat": "load", "trip": "load", "trips": "load",
     "day": "day", "days": "day",
     "pallet": "pallet", "pallets": "pallet",
     "ea": "each", "each": "each",
@@ -159,6 +159,14 @@ def under_billed(invoice: Invoice, po: PO) -> RuleResult | None:
     if po.single_shipment and amount < po.available * UNDER_BILLED_BELOW:
         return _note("UNDER_BILLED", po=po.po_no, amount=str(amount), available=str(po.available))
     return None
+
+
+def credit_applied(invoice: Invoice, po: PO) -> RuleResult | None:
+    """E37: a credit inside a positive invoice is shown, not checked against the PO."""
+    credits = [
+        line.description for line in invoice.lines if line.amount is not None and line.amount < 0
+    ]
+    return _note("CREDIT_APPLIED", po=po.po_no, lines=credits) if credits else None
 
 
 BALANCE_RULES = (

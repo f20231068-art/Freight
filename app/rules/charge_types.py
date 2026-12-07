@@ -35,7 +35,13 @@ KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 _PATTERNS = tuple(
-    (charge_type, re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b", re.IGNORECASE))
+    (
+        charge_type,
+        re.compile(
+            r"(?:" + "|".join(map(re.escape, words)) + r")(?:es|s)?",  # plurals included
+            re.IGNORECASE,
+        ),
+    )
     for charge_type, words in KEYWORDS
 )
 
@@ -76,16 +82,55 @@ _STOP = frozenset(
 SAME_WORD = 0.85
 
 
-def words(description: str) -> frozenset[str]:
-    text = (description or "").lower()
+def _expanded(description: str) -> list[str]:
+    """Words in order, with abbreviations expanded and numbers dropped."""
+    text = (description or "").lower().replace("\u2192", " to ").replace("->", " to ")
     for pattern, replacement in _PHRASES:
         text = re.sub(pattern, replacement, text)
-    found: set[str] = set()
+    found: list[str] = []
     for token in re.findall(r"[a-z0-9]+", text):
-        if any(c.isdigit() for c in token):
-            continue
-        found.update(_ALIASES.get(token, token).split())
-    return frozenset(found - _STOP)
+        if not any(c.isdigit() for c in token):
+            found.extend(_ALIASES.get(token, token).split())
+    return found
+
+
+def words(description: str) -> frozenset[str]:
+    return frozenset(_expanded(description)) - _STOP
+
+
+_CITIES = (
+    "chicago", "dallas", "atlanta", "houston", "los angeles", "memphis", "denver", "seattle",
+    "phoenix", "newark", "savannah", "long beach",
+)  # fmt: skip
+_CITY = re.compile(r"\b(?:" + "|".join(_CITIES) + r")\b")
+
+
+def _route(description: str) -> tuple[str, str] | None:
+    """(first, last) of the known cities named, in the order written."""
+    cities = _CITY.findall(" ".join(_expanded(description)))
+    return (cities[0], cities[-1]) if len(cities) >= 2 else None
+
+
+def different_route(a: str, b: str) -> bool:
+    """Both name two known cities and the routes differ, including the same pair reversed."""
+    first, second = _route(a), _route(b)
+    return bool(first and second) and first != second
+
+
+def reversed_direction(a: str, b: str) -> bool:
+    """For places not in the city list: "X to Y" against "Y to X"."""
+
+    def ends(description):
+        tokens = _expanded(description)
+        if tokens.count("to") != 1:
+            return None
+        at = tokens.index("to")
+        before = [t for t in tokens[:at] if t not in _STOP]
+        after = [t for t in tokens[at + 1 :] if t not in _STOP]
+        return (before[-1], after[0]) if before and after else None
+
+    first, second = ends(a), ends(b)
+    return bool(first and second) and first == second[::-1] and first != second
 
 
 def _has(word: str, others: frozenset[str]) -> bool:

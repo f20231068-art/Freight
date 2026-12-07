@@ -28,7 +28,8 @@ All money is decimal. `available = approved_amount − billed − reserved`.
 ## 2. Charge types
 
 A line's type is taken from the invoice if given, otherwise from the first matching keyword group,
-tested **in this order**, on whole words, case-insensitive:
+tested **in this order**, on whole words, case-insensitive, a trailing `s` or `es` allowed
+("Fuel surcharges" is `fuel_surcharge`):
 
 | Order | Type | Keywords |
 | --- | --- | --- |
@@ -66,20 +67,26 @@ tested **in this order**, on whole words, case-insensitive:
 
 PO number normalisation: uppercase; remove spaces and punctuation; remove a leading `PO` (or the
 OCR form `P0`); remove leading zeros. The confusables key additionally maps `O→0`, `I→1`, `L→1`,
-`S→5`, `B→8`, `Z→2`.
+`S→5`, `B→8`, `Z→2`, then removes leading zeros again. Confusables apply to M2 only, not M3.
 
 | Step | `match_method` | Rule |
 | --- | --- | --- |
 | M1 | `exact` | The stated number equals a `po_no`, ignoring case and outer spaces. Searched across all vendors. |
 | M2 | `normalised` | Normalised numbers are equal; failing that, confusables keys are equal. All vendors. |
-| M3 | `reference` | A token in `reference_fields` normalises to a PO number **of the same vendor**. |
+| M3 | `reference` | **Only when no PO number is printed:** a token in `reference_fields` normalises to a PO number **of the same vendor**. |
 | M4 | `inferred` | No PO number stated: inferred as below. |
 
-- Two or more POs matching at the same step → `PO_AMBIGUOUS`.
-- **A PO number is stated but M1–M3 all fail → `PO_NOT_FOUND`.** Nothing is auto-matched, even if
-  one PO looks right; the M4 candidates are listed as suggestions (**new**).
+- Within one step, if any hit belongs to the invoice's vendor, other vendors' hits are ignored.
+- Two or more of the vendor's POs matching at the same step → `PO_AMBIGUOUS`.
+- Two or more hits, all other vendors' → treated as no match. A single other-vendor hit stands
+  (and raises `PO_VENDOR_MISMATCH`).
+- **A PO number is printed but M1–M2 fail → `PO_NOT_FOUND`.** Nothing is auto-matched, even if a
+  reference field or one PO looks right; POs named in reference fields and the M4 candidates are
+  listed as suggestions (**new**).
 
 ### M4 inference
+
+M3 and M4 apply only when no PO number is printed.
 
 A PO is a candidate only if **all** hold:
 
@@ -120,7 +127,14 @@ Descriptions become word sets: lowercase; `line haul`→`linehaul`, `lh`→`line
 expanded (`chi` chicago, `dal` dallas, `atl` atlanta, `hou` houston, `lax` los angeles, `mem` memphis,
 `den` denver, `sea` seattle, `phx` phoenix, `ewr` newark, `sav` savannah, `lgb` long beach);
 words containing digits are dropped, as are `to from the a of for per and charge charges fee
-service services load flat`. Two words are the same if equal or at least 85% similar (typos).
+service services load flat`. Two words are the same if equal or at least 85% similar
+(Python `difflib` ratio). `->` and `→` read as `to`.
+
+**Routes.** The known cities are the twelve above. If both descriptions name two or more of them and
+the (first, last) pair differs, **including the same pair reversed**, that PO line is not a candidate:
+no judge is asked. For other places, "X to Y" against "Y to X" is never matched by wording (step 3
+or 4); it goes to the judge. A description with no words left after filtering matches nothing by
+wording and goes to the judge.
 
 1. Candidates = PO lines with the same charge type (an `other` invoice line: all PO lines).
 2. No candidates → the line is **unmatched**.
@@ -131,8 +145,8 @@ service services load flat`. Two words are the same if equal or at least 85% sim
    gives **matched** or **unmatched**. No judge, an unsure or low-confidence answer, or a failure
    → **unverified**.
 
-So "Linehaul" matches a single PO line "Linehaul Chicago to Dallas", but "Linehaul Chicago to
-Atlanta" does not match it without the judge.
+So "Linehaul" matches a single PO line "Linehaul Chicago to Dallas"; "Linehaul Chicago to Atlanta"
+and "Linehaul Dallas to Chicago" do not match it, judge or no judge.
 
 A line is **covered** if it is matched, or if the PO has no line of that type and the type is in the
 allowed list. It is **uncovered** if neither, and not unverified.
@@ -155,20 +169,28 @@ allowed list. It is **uncovered** if neither, and not unverified.
 - Unit price: as stated; else amount ÷ quantity; else the amount itself if the PO unit is `load` or
   unset. If none applies → note `RATE_NOT_VERIFIABLE`.
 - Units: `mi/mile/miles`→mile, `hr/hour/hours`→hour, `gal/gallon/gallons`→gallon,
-  `load/flat/trip`→load, `day/days`→day, `pallet/pallets`→pallet, `ea/each`→each.
-- Quantity missing: counts as 1 when the PO unit is `load`; otherwise note `QTY_NOT_VERIFIABLE`.
+  `load/loads/flat/trip/trips`→load, `day/days`→day, `pallet/pallets`→pallet, `ea/each`→each,
+  also `hrs`→hour and `gals`→gallon; case and a trailing full stop are ignored.
+- Quantity checks run only where the PO line has `max_qty`; rate checks only where it has `unit_rate`.
+- Quantity missing: counts as 1 when the PO unit is `load`; otherwise (including no PO unit) note
+  `QTY_NOT_VERIFIABLE`.
+- A negative line is never netted against a line cap or an accessorial total.
+- The 5% cap is compared exactly, without rounding.
 - Several invoice lines matched to one PO line are added together for quantity and amount.
 
 ## 5. Header checks and money
 
-Run in this order once a PO is matched. Exceptions accumulate.
+Run in this order once a PO is matched. Exceptions accumulate. Wherever a service date is needed
+and missing, the invoice date is used. No notes are produced when no PO is matched.
+A bundled invoice gets `BUNDLED_INVOICE` and never `LINE_CHECKS_NOT_APPLICABLE`.
+Any negative line → note `CREDIT_APPLIED` (E37).
 
 | Rule | Fires when | Effect on later checks |
 | --- | --- | --- |
 | `PO_VENDOR_MISMATCH` | The PO belongs to another vendor | **Stop.** No other checks |
 | `PO_CLOSED` | Status `closed` or `cancelled` | Continue |
 | `PO_EXPIRED` | Status `expired`, or service date outside the window | Continue |
-| `CURRENCY_MISMATCH` | Currencies differ | Coverage rules still run; skip rate, quantity, line cap, accessorial cap, breakdown amount test and all balance rules |
+| `CURRENCY_MISMATCH` | Currencies differ | Coverage rules still run; skip rate, quantity, line cap, accessorial cap, breakdown amount test and all balance rules and notes (`UNDER_BILLED` too) |
 | `TOL_EXCEEDED` (TOL-03) | amount > available + tolerance | |
 | `PO_INSUFFICIENT_FUNDS` (TOL-04) | available ≤ 0, or status `fully_billed`, or `TOL_EXCEEDED` fired while `billed + reserved > 0` | |
 | note `WITHIN_TOLERANCE` (TOL-02) | available < amount ≤ available + tolerance | |
@@ -176,7 +198,9 @@ Run in this order once a PO is matched. Exceptions accumulate.
 | note `UNDER_BILLED` | `single_shipment` and amount < 50% of available | |
 
 Tolerance = the lower of `pct × base` (rounded down to the cent) and `cap`; base is **available** for
-TOL-02/03 and **approved** for TOL-07. If available is negative, tolerance is 0.
+TOL-02/03 and **approved** for TOL-07. If available is zero or negative, the TOL-02/03 tolerance is 0
+(TOL-07's is unaffected). Because available can never exceed approved − billed,
+`PO_CUMULATIVE_OVERRUN` always arrives together with `TOL_EXCEEDED`; it adds the whole-PO reason.
 
 ## 6. Result
 
@@ -188,7 +212,7 @@ TOL-02/03 and **approved** for TOL-07. If available is negative, tolerance is 0.
 | `rules` | The set of exception rule IDs |
 | `notes` | The set of note IDs |
 | `candidates` | PO numbers offered when ambiguous, or suggested when nothing was auto-matched |
-| `suggested_po` | When a stated PO raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH` and exactly one other PO passes M4 |
+| `suggested_po` | When a PO matched by M1–M3 raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH` and exactly one other PO passes M4 |
 
 Nothing here rejects an invoice. A failed PO check is an **Exception** for a person to decide
 (LOGIC severity order). Nothing ever switches a stated PO to another one.

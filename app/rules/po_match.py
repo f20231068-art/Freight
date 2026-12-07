@@ -26,28 +26,38 @@ class _Found:
     method: str
 
 
+def _own_first(hits: tuple[PO, ...], vendor_id: str) -> tuple[PO, ...]:
+    """Another vendor's look-alike number never competes with this vendor's own PO."""
+    return tuple(p for p in hits if p.vendor_id == vendor_id) or hits
+
+
 def find_stated(invoice: Invoice, pos: tuple[PO, ...]) -> _Found | None:
-    """M1-M3: use a PO number printed on the invoice."""
+    """M1-M2 on the printed PO number; M3 on reference fields only when none is printed."""
     stated = (invoice.po_number or "").strip()
     if stated:
         exact = tuple(p for p in pos if p.po_no.upper() == stated.upper())
         if exact:
-            return _Found(exact, "exact")
+            return _Found(_own_first(exact, invoice.vendor_id), "exact")
         for key in (normalise_po_no, confusables_key):
             wanted = key(stated)
             hits = tuple(p for p in pos if wanted and key(p.po_no) == wanted)
             if hits:
-                return _Found(hits, "normalised")
+                return _Found(_own_first(hits, invoice.vendor_id), "normalised")
+        return None
 
+    hits = _referenced(invoice, pos)
+    return _Found(hits, "reference") if hits else None
+
+
+def _referenced(invoice: Invoice, pos: tuple[PO, ...]) -> tuple[PO, ...]:
     tokens = {
         normalise_po_no(token)
         for value in invoice.reference_fields
         for token in re.split(r"[\s,;:#()]+", value)
     } - {""}
-    hits = tuple(
+    return tuple(
         p for p in pos if p.vendor_id == invoice.vendor_id and normalise_po_no(p.po_no) in tokens
     )
-    return _Found(hits, "reference") if hits else None
 
 
 def _normalise_ref(value: str) -> str:
@@ -161,6 +171,8 @@ def check_against(
     ]
     line_results, lines = _line_rules(invoice, po, judge, same_currency=currency is None)
     results += line_results
+    if credit := checks_.credit_applied(invoice, po):
+        results.append(credit)
     if currency is None:
         results += [r for rule in checks_.BALANCE_RULES if (r := rule(invoice, po))]
     return results, lines
@@ -186,6 +198,10 @@ def check_po(
     found = find_stated(invoice, pos)
     excluded: dict[str, str] = {}
 
+    # Several hits that are all other vendors' POs are not offered as choices.
+    if found and len(found.pos) > 1 and found.pos[0].vendor_id != invoice.vendor_id:
+        found = None
+
     if found:
         if len(found.pos) > 1:
             return _unmatched("PO_AMBIGUOUS", invoice, found.pos, {})
@@ -194,7 +210,9 @@ def check_po(
         candidates, excluded = infer(invoice, pos, judge)
         if (invoice.po_number or "").strip():
             # A number was printed and means nothing to us: suggest, never auto-match.
-            return _unmatched("PO_NOT_FOUND", invoice, candidates, excluded)
+            referenced = _referenced(invoice, pos)
+            others = [p for p in candidates if p not in referenced]
+            return _unmatched("PO_NOT_FOUND", invoice, [*referenced, *others], excluded)
         if not candidates:
             return _unmatched("PO_NOT_FOUND", invoice, (), excluded)
         if len(candidates) > 1:

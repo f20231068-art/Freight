@@ -51,6 +51,9 @@ and pays less automatically.
 | D-42 | 2026-12-07 | LOGIC calls "JEV" a validation engine, "to confirm". It is TypeSafe's Jev, a decision model on OpenRouter. | Rules and arithmetic stay in Python. Jev answers the closed questions the LOGIC doc gave to "a low-end LLM"; `openai/gpt-6-luna` does any free-text task. | Owner's choice of models; keeps "code decides, models read". |
 | D-43 | 2026-12-07 | C11 asks for providers without data retention. OpenRouter's docs give no TypeSafe retention policy and do not say the Decisions endpoint honours `data_collection` or `zdr`. | Send only line descriptions. Treat production use as needing approval. | Cannot be verified, so it is not claimed. |
 | D-44 | 2026-12-07 | Brief: Gmail intake and upload. | v1 is upload only; Gmail moves to v2. | Owner's decision for the deadline. |
+| D-45 | 2026-12-07 | LOGIC chains M2 failure to M3, so an invoice printing an unknown PO number with a valid reference would auto-match. | With a printed number that matches nothing, a reference is only a suggestion. | Two numbers disagreeing is a case for a person. |
+| D-46 | 2026-12-07 | Found by the eval author: dropping "to" made a reversed route identical, and an unrelated route blocked inference until a model ruled it out. | Routes between known cities are compared in order, in code. A differing route is a different charge. | Deterministic, and stricter. |
+| D-47 | 2026-12-07 | TOL-07 can never fire without TOL-03 under the balance formula. | Keep it as an extra, clearer reason. | Harmless; E51 is still caught. |
 
 ## Assumed values (not given by any source)
 

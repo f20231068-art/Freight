@@ -39,6 +39,11 @@ def line_checks_apply(po: PO) -> bool:
 
 def _text_match(line: InvoiceLine, charge_type: str, candidates) -> POLine | None:
     mine = ct.words(line.description)
+    if not mine:  # nothing but filler words: it says nothing about which item this is
+        return None
+    candidates = [
+        c for c in candidates if not ct.reversed_direction(line.description, c.description)
+    ]
     same = [c for c in candidates if ct.identical(mine, ct.words(c.description))]
     if len(same) == 1:
         return same[0]
@@ -73,7 +78,11 @@ def match_line(
         return LineCheck(index, charge_type, "uncovered")
 
     candidates = tuple(
-        p for p in po.lines if charge_type == "other" or p.charge_type == charge_type
+        p
+        for p in po.lines
+        if (charge_type == "other" or p.charge_type == charge_type)
+        # A different route is a different charge; no model is needed to say so.
+        and not ct.different_route(line.description, p.description)
     )
     if not candidates:
         return unmatched()
