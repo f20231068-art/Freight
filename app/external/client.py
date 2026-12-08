@@ -17,6 +17,7 @@ import httpx
 
 from app.external.cache import CallCache, request_key
 from app.external.redact import Redactor
+from app.scrub import scrub
 from app.settings import ExternalMode, Settings
 
 RETRY_DELAYS = (2.0, 8.0, 30.0)
@@ -42,7 +43,7 @@ class ExternalCallFailed(Exception):
         self.cause = cause
         tries = "1 attempt" if attempts == 1 else f"{attempts} attempts"
         super().__init__(
-            f"{service} {operation} failed after {tries}: {type(cause).__name__}: {cause}"
+            scrub(f"{service} {operation} failed after {tries}: {type(cause).__name__}: {cause}")
         )
 
 
@@ -140,5 +141,5 @@ class ExternalClient:
                 return send(self.timeout), attempts
             except Exception as error:
                 if not is_retryable(error) or attempts > len(RETRY_DELAYS):
-                    raise ExternalCallFailed(self.service, operation, attempts, error) from error
+                    raise ExternalCallFailed(self.service, operation, attempts, error) from None
                 self._sleep(RETRY_DELAYS[attempts - 1])

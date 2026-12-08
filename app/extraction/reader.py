@@ -6,6 +6,7 @@ from pathlib import Path
 import pdfplumber
 
 from app.extraction.schema import Extraction
+from app.scrub import scrub
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 20
@@ -63,7 +64,7 @@ def read(path: Path, info: FileInfo, document_ai) -> tuple[Extraction, str]:
     try:
         found = document_ai.extract(path)
     except Exception as error:
-        raise ReadingFailed(f"Sarvam could not read it: {error}") from error
+        raise ReadingFailed(scrub(f"Sarvam could not read it: {error}")) from None
     # An empty answer is a failed reading, not a document with everything missing.
     if not any(found.get(k).text for k in ("vendor_name", "invoice_number", "total_amount")):
         raise ReadingFailed("Sarvam found no invoice values on this document")

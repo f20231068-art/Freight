@@ -2,6 +2,7 @@
 
 import logging
 import threading
+from traceback import format_exc
 
 from sqlalchemy import select, update
 
@@ -9,6 +10,7 @@ from app.db import write_session
 from app.enums import InvoiceStatus, JobStatus
 from app.models import Invoice, Job
 from app.pipeline.engine import CHECKS_FROM, Pipeline
+from app.scrub import scrub
 from app.types import utcnow
 
 log = logging.getLogger("worker")
@@ -55,7 +57,7 @@ class Worker:
         try:
             self.pipeline.process(invoice_id, from_stage, kind)
         except Exception as failure:  # the pipeline records its own failures; this is a bug
-            log.exception("job %s failed", job_id)
+            log.error("job %s failed: %s", job_id, scrub(format_exc()))
             error = type(failure).__name__
         with write_session(self.pipeline.engine) as session:
             job = session.get(Job, job_id)
@@ -74,7 +76,7 @@ class Worker:
                     if self.run_one():
                         continue
                 except Exception:
-                    log.exception("worker loop")
+                    log.error("worker loop: %s", scrub(format_exc()))
                 self._wake.wait(1.0)
                 self._wake.clear()
 

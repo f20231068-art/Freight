@@ -4,6 +4,8 @@ import hashlib
 import hmac
 import re
 
+from app.scrub import scrub
+
 SENSITIVE_KEYS = frozenset(
     {
         "aba_number",
@@ -61,5 +63,6 @@ class Redactor:
                 "fingerprint": self.fingerprint(number),
             }
         if isinstance(value, str):
-            return _IN_TEXT.sub(lambda m: f"{m['label']}****{_canonical(m['number'])[-4:]}", value)
+            value = _IN_TEXT.sub(lambda m: f"{m['label']}****{_canonical(m['number'])[-4:]}", value)
+            return scrub(value)
         return value

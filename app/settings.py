@@ -2,8 +2,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.scrub import remember
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -13,6 +15,21 @@ ExternalMode = Literal["live", "replay", "record"]
 class Settings(BaseSettings):
     # Empty values in .env mean "not set".
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_ignore_empty=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _trim(cls, values: dict) -> dict:
+        """A pasted key often ends in a line break; blank means not set."""
+        trimmed = {k: v.strip() if isinstance(v, str) else v for k, v in values.items()}
+        return {k: v for k, v in trimmed.items() if v != ""}
+
+    @model_validator(mode="after")
+    def _hide_secrets(self):
+        for name in type(self).model_fields:
+            value = getattr(self, name)
+            if isinstance(value, SecretStr):
+                remember(value.get_secret_value().strip())
+        return self
 
     database_url: str = f"sqlite:///{(ROOT / 'var' / 'app.db').as_posix()}"
     storage_dir: Path = ROOT / "var" / "storage"
