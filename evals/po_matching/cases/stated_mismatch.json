@@ -735,7 +735,7 @@
   },
   {
     "id": "PO-MIS-008",
-    "title": "Other lane without a judge is unverified, not a mismatch, and suggests nothing",
+    "title": "Other lane without a judge is unverified; the PO the charges fit is suggested",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -840,11 +840,12 @@
       "match_method": "exact",
       "outcome": "exception",
       "rules": [
-        "PO_LINE_UNVERIFIED"
+        "PO_LINE_UNVERIFIED",
+        "PO_NUMBER_CONFLICT"
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-BOI2"
     },
     "rationale": "Section 4: unverified; section 6 defines suggested_po only for items-mismatch, line-not-on-PO and vendor-mismatch."
   },
@@ -1416,7 +1417,7 @@
   },
   {
     "id": "PO-MIS-015",
-    "title": "Ancillary-only invoice: a PO that carries it is not suggested for an accessorial rule",
+    "title": "Ancillary-only invoice: the PO that carries it is suggested (D-79)",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -1508,11 +1509,12 @@
       "match_method": "exact",
       "outcome": "exception",
       "rules": [
-        "ACCESSORIAL_NOT_ON_PO"
+        "ACCESSORIAL_NOT_ON_PO",
+        "PO_NUMBER_CONFLICT"
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-DET2"
     },
     "rationale": "Section 6: ACCESSORIAL_NOT_ON_PO is not one of the three rules that set suggested_po."
   },
@@ -1965,7 +1967,7 @@
   },
   {
     "id": "PO-MIS-021",
-    "title": "Stated PO is over balance while another would fit: no switch, no suggestion",
+    "title": "Stated PO is over balance while another would fit: no switch, suggested",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -2070,19 +2072,20 @@
       "match_method": "exact",
       "outcome": "exception",
       "rules": [
-        "TOL_EXCEEDED",
+        "PO_CUMULATIVE_OVERRUN",
         "PO_INSUFFICIENT_FUNDS",
-        "PO_CUMULATIVE_OVERRUN"
+        "PO_NUMBER_CONFLICT",
+        "TOL_EXCEEDED"
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-5522"
     },
     "rationale": "Sections 5 and 6: 9000 against available 2000; balance rules never set suggested_po. billed+amount 17000 also exceeds 10200."
   },
   {
     "id": "PO-MIS-022",
-    "title": "Stated PO rate differs while another PO has the billed rate: no suggestion",
+    "title": "Stated PO rate differs while another PO has the billed rate: suggested",
     "category": "stated_mismatch",
     "today": "2026-12-07",
     "vendor": {
@@ -2187,11 +2190,12 @@
       "match_method": "exact",
       "outcome": "exception",
       "rules": [
+        "PO_NUMBER_CONFLICT",
         "RATE_MISMATCH"
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-5522"
     },
     "rationale": "Section 6: RATE_MISMATCH does not set suggested_po and the stated PO is kept."
   },

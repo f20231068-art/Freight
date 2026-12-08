@@ -308,7 +308,6 @@
       <tr><td>Invoice number below 90%</td><td>Data review</td></tr>
       <tr><td>Invoice date below 85%</td><td>Data review</td></tr>
       <tr><td>Total below 90%</td><td>Data review</td></tr>
-      <tr><td>PO number below 85%</td><td>Data review</td></tr>
       <tr><td>Charge lines below 80%</td><td>Data review</td></tr>
       <tr><td>A date that cannot be understood</td><td>Data review</td></tr>
       <tr><td>Invoice number equal to the PO number</td><td>Data review</td></tr>
@@ -438,10 +437,11 @@
   <h2>PO match</h2>
   <div class="can"><span class="chip hold">Can hold</span></div>
   <p>Skipped when the vendor is not known.</p>
+  <p>There are three ways to find the PO, and <strong>a printed number is always checked against the other two</strong>, however clearly it was read, so that a misread number cannot book the bill to the wrong PO.</p>
   <ol>
-    <li><strong>PO number printed:</strong> exact match; then ignoring spaces, punctuation, "PO" and leading zeros; then allowing look-alike characters (O and 0, I and 1, S and 5, B and 8, Z and 2). A printed number that matches nothing is held: <em>No purchase order matches</em>. A printed PO is never swapped for another.</li>
-    <li><strong>No PO number printed:</strong> a shipment reference that is one of this vendor's PO numbers.</li>
-    <li><strong>Otherwise the PO is inferred.</strong> Only this vendor's open POs in the same currency are scored, on what can be measured:</li>
+    <li><strong>The printed number:</strong> exact match; then ignoring spaces, punctuation, "PO" and leading zeros; then allowing look-alike characters (O and 0, I and 1, S and 5, B and 8, Z and 2).</li>
+    <li><strong>A shipment reference</strong> that is one of this vendor's PO numbers.</li>
+    <li><strong>Scoring.</strong> Only this vendor's open POs in the same currency are scored, on what can be measured:</li>
   </ol>
   <div class="table-wrap"><table>
     <thead><tr><th>Criterion</th><th class="num">Points</th></tr></thead>
@@ -453,7 +453,20 @@
       <tr><td>Enough money left</td><td class="num">15</td></tr>
     </tbody>
   </table></div>
-  <p>A PO scoring under 60, covering none of the lines, or sharing no reference when both have one, is set aside. One clear winner (15 points ahead) is used; otherwise <em>More than one PO fits</em>, with the choices. An inferred PO is held for a person to confirm the first time for each vendor. A person can always choose the PO, with a reason, and the invoice is checked again.</p>
+  <p>A PO scoring under 60, covering none of the lines, or sharing no reference when both have one, is set aside. One clear winner (15 points ahead) is the answer; otherwise there is none. A winner on dates and money alone, with no charge or reference matching, does not count as evidence against a printed number.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Printed number</th><th>What the references and scoring say</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>One of this vendor's POs</td><td>The same PO</td><td><span class="chip pass">Matched</span></td></tr>
+      <tr><td>One of this vendor's POs</td><td>Another PO</td><td><span class="chip hold">Held</span> <em>X is printed, but the charges and references point to Y</em>, Y suggested. The printed PO is never swapped by itself</td></tr>
+      <tr><td>One of this vendor's POs, read below 85%</td><td>Nothing either way</td><td><span class="chip hold">Held</span> <em>read with N% confidence and nothing else confirms it</em></td></tr>
+      <tr><td>None of our POs (a misread, or another company's number)</td><td>One PO</td><td><span class="chip hold">Held</span> that PO is used: <em>the charges fit Y: confirm it</em></td></tr>
+      <tr><td>None of our POs</td><td>Nothing</td><td><span class="chip hold">Held</span> <em>No purchase order matches</em>, with the choices</td></tr>
+      <tr><td>Not printed</td><td>A reference, or a clear scoring winner</td><td>Used; held for a person to confirm the first time for each vendor</td></tr>
+      <tr><td>Not printed</td><td>Nothing, or a tie</td><td><span class="chip hold">Held</span> <em>No purchase order matches</em> or <em>More than one PO fits</em></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">A PO number read with low confidence no longer stops at Data review: this check decides. A person can always choose the PO, with a reason, and the invoice is checked again; their choice is not second-guessed.</p>
 </section>
 
 <section class="step" id="s11">

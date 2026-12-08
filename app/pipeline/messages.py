@@ -61,6 +61,20 @@ _SENTENCES: dict[str, tuple[str, str]] = {
     ),
     "PO_NOT_FOUND": ("No purchase order matches", "po"),
     "PO_AMBIGUOUS": ("More than one PO fits", "po"),
+    "PO_NUMBER_CONFLICT": (
+        "{stated_po} is printed, but the charges and references point to {other}: "
+        "choose the right PO",
+        "po",
+    ),
+    "PO_NUMBER_NOT_OURS": (
+        "{stated_po} is printed but is not one of our POs; the charges fit {po}: confirm it",
+        "po",
+    ),
+    "PO_NUMBER_UNSURE": (
+        "The PO number was read as {po} with {pct}% confidence and nothing else confirms it: "
+        "check the page",
+        "po",
+    ),
     "PO_CONFIRM_INFERRED": ("{po} was inferred and needs a person to confirm it", "po"),
     "PO_VENDOR_MISMATCH": ("{po} belongs to another vendor", "po"),
     "PO_CLOSED": ("{po} is {status}", "po"),

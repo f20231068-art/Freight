@@ -674,7 +674,7 @@ class Pipeline:
             ("invoice_number", "INVOICE_NO", 0.90),
             ("invoice_date", "INVOICE_DATE", 0.85),
             ("total_amount", "TOTAL", 0.90),
-            ("po_number", "PO", 0.85),
+            # A PO number read with low confidence is checked against the charges at S10 (D-79).
         ):
             value = get(name)
             if not value.text:
@@ -950,6 +950,8 @@ class Pipeline:
             total=invoice.total,
             currency=invoice.currency,
             po_number=chosen or (printed.text if printed else None),
+            po_number_confidence=1.0 if chosen or not printed else printed.confidence,
+            po_chosen=bool(chosen),
             reference_fields=tuple(refs),
             invoice_date=invoice.invoice_date,
             freight_refs=tuple(refs),
@@ -981,7 +983,9 @@ class Pipeline:
             return "Skipped: the vendor is not known"
         result = self._check_po(session, invoice, context.get("judge"))
         context["result"] = result
-        context["flag"] = result.po_no is None or "PO_CONFIRM_INFERRED" in result.rules
+        context["flag"] = result.po_no is None or bool(
+            result.rules & {"PO_CONFIRM_INFERRED", "PO_NUMBER_NOT_OURS", "PO_NUMBER_UNSURE"}
+        )
         if result.po_no is None:
             invoice.po_id = invoice.po_match_method = None
             return "No PO fits" if not result.candidates else f"{len(result.candidates)} POs fit"
@@ -1153,7 +1157,7 @@ def _suggestion(findings, result, vendor_guess=None) -> str:
         return _vendor_words(vendor_guess)
     if "VENDOR_UNKNOWN" in ids:
         return "Add the vendor (and a PO for them), then check again."
-    if ids & {"PO_AMBIGUOUS", "PO_NOT_FOUND"}:
+    if ids & {"PO_AMBIGUOUS", "PO_NOT_FOUND", "PO_NUMBER_CONFLICT"}:
         return "Choose the PO this was booked on, or add the PO and check again."
     if ids & {"TOL_EXCEEDED", "PO_INSUFFICIENT_FUNDS"}:
         return "Ask the buyer to raise the PO and check again, or reject the invoice."

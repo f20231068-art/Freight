@@ -66,6 +66,8 @@ class Invoice:
     total: Decimal
     currency: str = "USD"
     po_number: str | None = None
+    po_number_confidence: float = 1.0  # how sure the reading is; 1.0 when a person typed it
+    po_chosen: bool = False  # a person chose this PO: it is not second-guessed
     reference_fields: tuple[str, ...] = ()
     invoice_date: date | None = None
     service_date: date | None = None

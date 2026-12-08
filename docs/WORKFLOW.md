@@ -139,7 +139,6 @@ saved. Then the document type decides:
 | Invoice number below 90% | Data review |
 | Invoice date below 85% | Data review |
 | Total below 90% | Data review |
-| PO number below 85% | Data review |
 | Charge lines below 80% | Data review |
 | Date that cannot be understood | Data review |
 | Invoice number equal to the PO number | Data review |
@@ -283,18 +282,32 @@ never held again.
 
 Skipped when the vendor is not known.
 
-1. **PO number printed:** exact match, then ignoring spaces, punctuation, "PO" and leading zeros, then
-   allowing look-alike characters (O/0, I/1, S/5, B/8, Z/2). A printed number that matches nothing
-   is held: *No purchase order matches*. A printed PO is never swapped for another.
-2. **No PO number printed:** a shipment reference that is one of this vendor's PO numbers.
-3. **Otherwise the PO is inferred.** Only this vendor's open POs in the same currency are scored, on
-   what can be measured: charge lines covered (40), shared shipment reference (30), rates within the
-   PO's threshold (15), dates inside the PO's validity (15), enough money left (15). A PO scoring under
-   60, or covering none of the lines, or sharing no reference when both have one, is set aside. One
-   clear winner (15 points ahead) is used; otherwise *More than one PO fits*, with the choices. An
-   inferred PO is held for a person to confirm the first time for each vendor.
+There are three ways to find the PO, and **a printed number is always checked against the other
+two**, however clearly it was read, so that a misread number cannot book the bill to the wrong PO.
 
-A person can always choose the PO, with a reason, and the invoice is checked again.
+1. **The printed number:** exact match, then ignoring spaces, punctuation, "PO" and leading zeros,
+   then allowing look-alike characters (O/0, I/1, S/5, B/8, Z/2).
+2. **A shipment reference** that is one of this vendor's PO numbers.
+3. **Scoring.** Only this vendor's open POs in the same currency are scored, on what can be measured:
+   charge lines covered (40), shared shipment reference (30), rates within the PO's threshold (15),
+   dates inside the PO's validity (15), enough money left (15). A PO scoring under 60, or covering
+   none of the lines, or sharing no reference when both have one, is set aside. One clear winner (15
+   points ahead) is the answer; otherwise there is none. A winner on dates and money alone, with no
+   charge or reference matching, does not count as evidence against a printed number.
+
+| Printed number | What the references and scoring say | Result |
+| --- | --- | --- |
+| One of this vendor's POs | The same PO | Matched |
+| One of this vendor's POs | Another PO | Held: *X is printed, but the charges and references point to Y*, Y suggested. The printed PO is never swapped by itself |
+| One of this vendor's POs, read below 85% | Nothing either way | Held: *read with N% confidence and nothing else confirms it* |
+| None of our POs (a misread or another company's number) | One PO | That PO is used and held: *X is printed but is not one of our POs; the charges fit Y: confirm it* |
+| None of our POs | Nothing | Held: *No purchase order matches*, with the choices |
+| Not printed | A reference, or a clear scoring winner | Used; held for a person to confirm the first time for each vendor |
+| Not printed | Nothing, or a tie | Held: *No purchase order matches* or *More than one PO fits*, with the choices |
+
+A PO number read with low confidence no longer stops at Data review: this check decides. A person can
+always choose the PO, with a reason, and the invoice is checked again; their choice is not
+second-guessed.
 
 ## Step 11. Lines, tolerance and balance
 

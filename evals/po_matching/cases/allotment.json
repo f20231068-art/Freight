@@ -2873,7 +2873,7 @@
   },
   {
     "id": "PO-ALO-030",
-    "title": "Unknown number: every contender is listed, however far behind",
+    "title": "Unknown number: the clear winner is held, every contender still listed",
     "category": "allotment",
     "today": "2026-12-07",
     "vendor": {
@@ -2959,21 +2959,23 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
-      "candidates": ["PO-5521"],
+      "candidates": [
+        "PO-5521"
+      ],
       "suggested_po": null
     },
     "rationale": "Section 3: 'candidates' means contenders, so the lead-of-15 cut does not apply to suggestions."
   },
   {
     "id": "PO-ALO-031",
-    "title": "Unknown number: a contender missing a primary charge is still listed",
+    "title": "Unknown number: the winner is held, a contender missing a charge still listed",
     "category": "allotment",
     "today": "2026-12-07",
     "vendor": {
@@ -3057,14 +3059,16 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-FULL1",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
-      "candidates": ["PO-FULL1"],
+      "candidates": [
+        "PO-FULL1"
+      ],
       "suggested_po": null
     },
     "rationale": "Section 3: both are contenders; the fewest-missing cut does not apply to suggestions."

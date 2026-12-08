@@ -1,6 +1,6 @@
 """Run the PO matching eval set against the rule engine.
 
-    uv run python -m evals.runners.po_matching
+uv run python -m evals.runners.po_matching
 """
 
 import json
@@ -82,6 +82,7 @@ def _invoice(data: dict, vendor_id: str) -> Invoice:
         total=_dec(data["total"]),
         currency=data["currency"],
         po_number=data.get("po_number"),
+        po_number_confidence=float(data.get("po_number_confidence", 1.0)),
         reference_fields=tuple(data["reference_fields"]),
         invoice_date=_date(data.get("invoice_date")),
         service_date=_date(data.get("service_date")),

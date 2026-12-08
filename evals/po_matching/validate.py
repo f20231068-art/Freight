@@ -21,6 +21,9 @@ CONTRACT = HERE.parents[1] / "docs" / "PO_MATCHING.md"
 RULES = {
     "PO_AMBIGUOUS",
     "PO_NOT_FOUND",
+    "PO_NUMBER_CONFLICT",
+    "PO_NUMBER_NOT_OURS",
+    "PO_NUMBER_UNSURE",
     "PO_CONFIRM_INFERRED",
     "BREAKDOWN_REQUIRED",
     "PO_ITEMS_MISMATCH",
@@ -80,7 +83,7 @@ STATUSES = {"open", "partially_billed", "fully_billed", "closed", "cancelled", "
 BASES = {"net", "gross"}
 METHODS = {"exact", "normalised", "reference", "inferred", None}
 OUTCOMES = {"pass", "pass_with_note", "exception"}
-SUGGESTING = {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_VENDOR_MISMATCH"}
+SUGGESTING = {"PO_ITEMS_MISMATCH", "PO_LINE_NOT_ON_PO", "PO_VENDOR_MISMATCH", "PO_NUMBER_CONFLICT"}
 NO_MATCH = {"PO_AMBIGUOUS", "PO_NOT_FOUND"}
 # Section 5: rules and notes that cannot appear when currencies differ.
 SKIPPED_ON_CURRENCY = {
@@ -292,7 +295,7 @@ def check_input(c, case):
         c.err("duplicate po_no within the case")
 
     invoice = case["invoice"]
-    if not c.keys(invoice, INVOICE_KEYS, "invoice"):
+    if not c.keys(invoice, INVOICE_KEYS, "invoice", optional=frozenset({"po_number_confidence"})):
         return
     if invoice["po_number"] is not None and not isinstance(invoice["po_number"], str):
         c.err("invoice.po_number must be a string or null")
@@ -407,18 +410,23 @@ def check_expected(c, case):
         c.err(f"expected po_no {po_no!r} is not among the case's POs")
         return
     po = pos[po_no]
+    not_ours = "PO_NUMBER_NOT_OURS" in rules  # D-79: a printed number that is none of ours
     if rules & NO_MATCH:
         c.err("a matched PO cannot carry PO_AMBIGUOUS or PO_NOT_FOUND")
-    if cands:
-        c.err("candidates must be empty when a PO is matched")
-    if method in ("inferred", "reference") and invoice["po_number"] is not None:
-        c.err("M3 and M4 apply only when no PO number is printed")
+    if cands and not not_ours:
+        c.err("candidates must be empty when a PO is matched, unless the number is not ours")
+    if not_ours and (method != "inferred" or invoice["po_number"] is None):
+        c.err("PO_NUMBER_NOT_OURS needs a printed number and a PO found from the rest")
+    if method in ("inferred", "reference") and invoice["po_number"] is not None and not not_ours:
+        c.err("M3 and M4 apply only when no PO number is printed, or it is not ours")
+    if rules & {"PO_NUMBER_CONFLICT", "PO_NUMBER_UNSURE"} and method not in ("exact", "normalised"):
+        c.err("PO_NUMBER_CONFLICT and PO_NUMBER_UNSURE are about a printed PO that was found")
     if method in ("exact", "normalised") and invoice["po_number"] is None:
         c.err(f"match_method {method} needs a stated PO number")
     if method == "exact" and invoice["po_number"] is not None:
         if invoice["po_number"].strip().upper() != po_no.strip().upper():
             c.err("match_method exact but the stated number differs from po_no")
-    confirm = method == "inferred" and not vendor["allow_po_inference"]
+    confirm = method == "inferred" and not vendor["allow_po_inference"] and not not_ours
     if ("PO_CONFIRM_INFERRED" in rules) != confirm:
         c.err("PO_CONFIRM_INFERRED must appear exactly for an inferred, uncleared match")
     if suggested is not None:
@@ -435,7 +443,9 @@ def check_expected(c, case):
 
     foreign = po["vendor_id"] != vendor["id"]
     if method == "inferred":
-        if foreign or not in_the_running(po, invoice):
+        digits = re.sub(r"\D", "", po_no)
+        named = bool(digits) and any(digits in ref for ref in invoice["reference_fields"])
+        if foreign or not (in_the_running(po, invoice) or (not_ours and named)):
             c.err("M4 cannot allot another vendor's, a set-aside status or another currency's PO")
         if "PO_ITEMS_MISMATCH" in rules:
             c.err(

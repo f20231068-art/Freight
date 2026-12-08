@@ -1217,7 +1217,7 @@
   },
   {
     "id": "PO-STA-016",
-    "title": "Stated closed PO while an open PO fits: kept, nothing suggested",
+    "title": "Stated closed PO while an open PO fits: kept, the open PO suggested",
     "category": "status_dates",
     "today": "2026-12-07",
     "vendor": {
@@ -1322,11 +1322,12 @@
       "match_method": "exact",
       "outcome": "exception",
       "rules": [
-        "PO_CLOSED"
+        "PO_CLOSED",
+        "PO_NUMBER_CONFLICT"
       ],
       "notes": [],
       "candidates": [],
-      "suggested_po": null
+      "suggested_po": "PO-5522"
     },
     "rationale": "Sections 5 and 6: PO_CLOSED does not set suggested_po and a stated PO is never switched."
   },

@@ -1,7 +1,7 @@
 [
   {
     "id": "PO-NF-001",
-    "title": "Unknown number while one PO fits: suggest, never auto-match",
+    "title": "Unknown number while one PO fits: that PO is held for confirmation (D-79)",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -67,11 +67,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -281,7 +281,7 @@
   },
   {
     "id": "PO-NF-004",
-    "title": "Unknown number from an uncleared vendor: no inference confirmation",
+    "title": "Unknown number from an uncleared vendor: held as not ours, no second rule",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -347,11 +347,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -443,7 +443,7 @@
   },
   {
     "id": "PO-NF-006",
-    "title": "Unknown number: a PO blocked on items is not suggested",
+    "title": "Unknown number: a PO blocked on items is not used",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -531,11 +531,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -547,7 +547,7 @@
   },
   {
     "id": "PO-NF-007",
-    "title": "Transposed digits are not fuzzy-matched",
+    "title": "Transposed digits are not fuzzy-matched; the PO the charges fit is held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -613,11 +613,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -629,7 +629,7 @@
   },
   {
     "id": "PO-NF-008",
-    "title": "A trailing suffix makes a different number",
+    "title": "A trailing suffix makes a different number; the fitting PO is held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -695,11 +695,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -711,7 +711,7 @@
   },
   {
     "id": "PO-NF-009",
-    "title": "No partial or prefix matching of PO numbers",
+    "title": "No partial or prefix matching of PO numbers; the fitting PO is held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -777,11 +777,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -793,7 +793,7 @@
   },
   {
     "id": "PO-NF-010",
-    "title": "A reference naming the vendor's closed PO is listed beside the M4 candidate",
+    "title": "A reference naming the vendor's closed PO points there, held, both listed",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -896,11 +896,12 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-6000",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_CLOSED",
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -957,7 +958,7 @@
   },
   {
     "id": "PO-NF-012",
-    "title": "Unknown number: a PO lacking balance still contends and is suggested",
+    "title": "Unknown number: a PO lacking balance is still used, and held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -1023,11 +1024,14 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_CUMULATIVE_OVERRUN",
+        "PO_INSUFFICIENT_FUNDS",
+        "PO_NUMBER_NOT_OURS",
+        "TOL_EXCEEDED"
       ],
       "notes": [],
       "candidates": [
@@ -1039,7 +1043,7 @@
   },
   {
     "id": "PO-NF-013",
-    "title": "A printed unknown number is not rescued by a reference field",
+    "title": "A printed unknown number: the reference field points to the PO, held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -1107,11 +1111,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -1123,7 +1127,7 @@
   },
   {
     "id": "PO-NF-014",
-    "title": "Several hits that all belong to other vendors count as no match",
+    "title": "Several hits that all belong to other vendors: the vendor's fitting PO is held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -1259,11 +1263,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-6000",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -1348,7 +1352,7 @@
   },
   {
     "id": "PO-NF-016",
-    "title": "Other-vendor hits end the search before the confusables key",
+    "title": "Other-vendor hits end the search before the confusables key; fitting PO held",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -1484,11 +1488,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5551",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -1500,7 +1504,7 @@
   },
   {
     "id": "PO-NF-017",
-    "title": "A reference naming another vendor's PO is never suggested",
+    "title": "A reference naming another vendor's PO is never used",
     "category": "not_found",
     "today": "2026-12-07",
     "vendor": {
@@ -1603,11 +1607,11 @@
     },
     "judge": null,
     "expected": {
-      "po_no": null,
-      "match_method": null,
+      "po_no": "PO-5521",
+      "match_method": "inferred",
       "outcome": "exception",
       "rules": [
-        "PO_NOT_FOUND"
+        "PO_NUMBER_NOT_OURS"
       ],
       "notes": [],
       "candidates": [
@@ -1616,5 +1620,200 @@
       "suggested_po": null
     },
     "rationale": "Section 3: only the invoice vendor's POs are suggested from reference fields."
+  },
+  {
+    "id": "PO-NF-018",
+    "title": "PO number read with low confidence, confirmed by the charges: matched",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ],
+      "po_number_confidence": 0.6
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "pass",
+      "rules": [],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: a printed number that fails M1-M2 raises PO_NOT_FOUND; the contender is only a suggestion."
+  },
+  {
+    "id": "PO-NF-019",
+    "title": "PO number read with low confidence, two POs fit equally: held to check",
+    "category": "not_found",
+    "today": "2026-12-07",
+    "vendor": {
+      "id": "V1",
+      "allow_po_inference": true
+    },
+    "purchase_orders": [
+      {
+        "po_no": "PO-5521",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      },
+      {
+        "po_no": "PO-5522",
+        "vendor_id": "V1",
+        "status": "open",
+        "currency": "USD",
+        "approved_amount": "10000.00",
+        "billed": "0.00",
+        "reserved": "0.00",
+        "amount_basis": "net",
+        "valid_from": "2026-01-01",
+        "valid_till": "2026-12-31",
+        "tolerance_pct": null,
+        "tolerance_cap": null,
+        "allowed_charge_types": [
+          "base_rate",
+          "fuel_surcharge"
+        ],
+        "lines": [
+          {
+            "line_no": 1,
+            "charge_type": "base_rate",
+            "description": "Linehaul Chicago to Dallas",
+            "unit": "load",
+            "unit_rate": "9000.00",
+            "max_qty": null,
+            "max_amount": null,
+            "consumed_qty": null,
+            "consumed_amount": null
+          }
+        ],
+        "base_rate": null,
+        "requires_itemisation": false,
+        "freight_refs": [],
+        "single_shipment": false
+      }
+    ],
+    "invoice": {
+      "po_number": "PO-5521",
+      "reference_fields": [],
+      "currency": "USD",
+      "net_amount": "9000.00",
+      "total": "9000.00",
+      "invoice_date": "2026-12-01",
+      "service_date": "2026-11-20",
+      "freight_refs": [],
+      "lines": [
+        {
+          "description": "Linehaul CHI-DAL",
+          "charge_type": null,
+          "qty": "1",
+          "unit": "load",
+          "unit_price": "9000.00",
+          "amount": "9000.00"
+        }
+      ],
+      "po_number_confidence": 0.6
+    },
+    "judge": null,
+    "expected": {
+      "po_no": "PO-5521",
+      "match_method": "exact",
+      "outcome": "exception",
+      "rules": [
+        "PO_NUMBER_UNSURE"
+      ],
+      "notes": [],
+      "candidates": [],
+      "suggested_po": null
+    },
+    "rationale": "Section 3: a printed number that fails M1-M2 raises PO_NOT_FOUND; the contender is only a suggestion."
   }
 ]

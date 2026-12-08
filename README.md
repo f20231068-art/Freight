@@ -95,7 +95,7 @@ ledger and the audit log are append-only.
 ```
 python tasks.py test       # all tests; no network
 python tasks.py lint
-uv run python -m evals.runners.po_matching   # 504 PO rule cases, also part of the tests
+uv run python -m evals.runners.po_matching   # 506 PO rule cases, also part of the tests
 ```
 
 The PO eval tests the rules on structured data, not on reading PDFs. Rules are written out in

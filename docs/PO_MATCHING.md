@@ -81,13 +81,30 @@ OCR form `P0`); remove leading zeros. The confusables key additionally maps `O�
 - Two or more of the vendor's POs matching at the same step → `PO_AMBIGUOUS`.
 - Two or more hits, all other vendors' → treated as no match, and no later step is tried. A single other-vendor hit stands
   (and raises `PO_VENDOR_MISMATCH`).
-- **A PO number is printed but M1–M2 fail → `PO_NOT_FOUND`.** Nothing is auto-matched, even if a
-  reference field or one PO looks right; POs named in reference fields and the M4 candidates are
-  listed as suggestions (**new**; "candidates" here means the POs left after M4 steps 1 and 2, the same list `PO_AMBIGUOUS` would show). Only the invoice vendor's POs are ever suggested from reference fields.
+### Cross-checking a printed number (D-79, **new**)
+
+A printed number can be misread, so it is always checked against the rest of the invoice. The
+**evidence** is the vendor's one PO named in reference fields, if exactly one is; otherwise the PO that
+M4 would allot (section below), if any, and only if `items` or `reference` earned it points: dates
+and balance alone say nothing about which PO a bill is for. A person's chosen PO is never
+cross-checked.
+
+| Printed number | Evidence | Result |
+| --- | --- | --- |
+| Matches one of the vendor's POs (M1–M2) | Points to the same PO, or names it in a reference field | Matched |
+| Matches one of the vendor's POs | Points to another PO, or reference fields name only other POs | The printed PO is kept and checked, and `PO_NUMBER_CONFLICT` is raised with the other PO as `suggested_po`. Not raised when `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH` already says the PO is wrong; the suggestion still is |
+| Matches one of the vendor's POs, read with less than 85% confidence | Points nowhere (no single PO) | Matched, with `PO_NUMBER_UNSURE` |
+| Matches none of our POs (M1–M2 fail) | Points to one PO | That PO is used (`inferred`), with `PO_NUMBER_NOT_OURS` instead of `PO_CONFIRM_INFERRED`; the references and M4 contenders stay listed as candidates |
+| Matches none of our POs | Points nowhere | `PO_NOT_FOUND`, with the references and M4 contenders as candidates |
+
+Nothing switches a printed PO to another: a conflict keeps the printed PO and asks a person, and a PO
+used instead of an unknown number is always held for a person to confirm.
+"Candidates" means the POs left after M4 steps 1 and 2, the same list `PO_AMBIGUOUS` would show. Only
+the invoice vendor's POs are ever suggested from reference fields.
 
 ### M4: allotting by criteria
 
-M3 and M4 apply only when no PO number is printed.
+M3 and M4 match on their own only when no PO number is printed; with one, they are the evidence above.
 
 **Company first.** Only POs of the invoice's vendor are in the running (which vendor that is comes
 from section 7). Of those, a PO is set aside if its status is not `open` or `partially_billed`, or
@@ -232,10 +249,11 @@ TOL-02/03 and **approved** for TOL-07. If available is zero or negative, the TOL
 | `rules` | The set of exception rule IDs |
 | `notes` | The set of note IDs |
 | `candidates` | PO numbers offered when ambiguous, or suggested when nothing was auto-matched |
-| `suggested_po` | When a PO matched by M1–M3 raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH`, the PO that M4 would allot from the others, if any |
+| `suggested_po` | The PO the evidence points to when it conflicts with the printed one; else, when a PO matched by M1–M3 raises `PO_ITEMS_MISMATCH`, `PO_LINE_NOT_ON_PO` or `PO_VENDOR_MISMATCH`, the PO that M4 would allot from the others, if any |
 
 Nothing here rejects an invoice. A failed PO check is an **Exception** for a person to decide
 (LOGIC severity order). Nothing ever switches a stated PO to another one.
+`candidates` may also be set beside a matched PO when the printed number was not ours.
 
 ## 7. Which company is it? (LOGIC S8)
 
