@@ -14,6 +14,8 @@ from app.external import (
     RetryableError,
     request_key,
 )
+from app.extraction import sarvam
+from app.settings import Settings
 
 REQUEST = {"file_sha256": "abc", "language": "en-IN"}
 
@@ -177,3 +179,35 @@ def test_ordinary_references_are_not_redacted(line):
 
 def test_iban_in_text_is_masked():
     assert Redactor("k")("IBAN: GB82 WEST 1234 5698 7654 32") == "IBAN: ****5432"
+
+
+def test_a_changed_question_about_the_same_file_is_a_new_sarvam_job(tmp_path, monkeypatch):
+    """Sarvam refuses a reused idempotency key with a different request (409)."""
+    keys = []
+
+    class Job:
+        job_id = status = "completed"
+
+        def model_dump(self, mode):
+            return {"result": {}}
+
+    class DocAI:
+        def extract(self, **kwargs):
+            keys.append(kwargs["idempotency_key"])
+            return Job()
+
+        def get_status(self, *_args, **_kwargs):
+            return Job()
+
+        get_results = get_status
+
+    class SDK:
+        doc_ai = DocAI()
+
+    settings = Settings(_env_file=None, external_calls="record", call_cache_dir=tmp_path / "c")
+    file = tmp_path / "a.pdf"
+    file.write_bytes(b"%PDF-1.4")
+    for question in ("one", "one", "two"):
+        monkeypatch.setattr(sarvam, "schema_json", lambda question=question: question)
+        sarvam.SarvamExtractor(settings, sdk=SDK()).raw(file)
+    assert keys[0] == keys[1] != keys[2]

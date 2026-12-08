@@ -9,7 +9,9 @@ from fastapi.testclient import TestClient
 
 from app.api.main import create_app
 from app.demo.invoice_pdf import render, scanned
+from app.demo.sample_reader import SampleReader
 from app.demo.seed import seed, sheets
+from app.extraction.schema import Extraction, Value
 from app.gmail import connect, mailbox
 from app.gmail.intake import MailIntake, not_an_invoice
 from app.settings import Settings
@@ -73,6 +75,7 @@ def world(tmp_path):
     mailbox.write_state(settings.gmail_dir, "ap@example.com", int(time.time()) - 60)
     app = create_app(settings, start_worker=False)
     app.state.worker.pipeline.today = lambda: TODAY
+    app.state.worker.pipeline.document_ai = SampleReader(TODAY)
     box = FakeMailbox()
     intake = MailIntake(app.state.engine, settings, app.state.worker, connect=lambda _: box)
     return box, intake, app, TestClient(app)
@@ -129,10 +132,37 @@ def test_a_mail_with_no_invoice_is_handled_once_and_leaves_nothing(world):
     assert emailed(client) == []
 
 
-def test_a_scan_or_a_damaged_pdf_is_still_taken():
-    scan = scanned(clean_pdf())
-    assert not_an_invoice("scan.pdf", scan) is None
-    assert not_an_invoice("broken.pdf", b"%PDF-1.4 nonsense") is None
+class Says:
+    """Document AI that answers with one type and, perhaps, an amount."""
+
+    def __init__(self, kind, total=None):
+        self.fields = {"document_type": Value(kind, 0.9), "total_amount": Value(total, 0.9)}
+
+    def extract(self, _path):
+        return Extraction(fields=self.fields)
+
+
+@pytest.mark.parametrize(
+    ("kind", "total", "left_out"),
+    [
+        ("invoice", "10.00", None),
+        ("invoice", None, None),
+        ("other", "10.00", None),
+        ("other", None, "not an invoice"),
+        ("statement", "10.00", "a statement"),
+        ("Credit Note", "10.00", "a credit note"),
+    ],
+)
+def test_sarvams_answer_decides_what_is_imported(kind, total, left_out):
+    assert not_an_invoice("a.pdf", clean_pdf(), Says(kind, total)) == left_out
+
+
+def test_a_file_that_cannot_be_judged_is_still_taken():
+    reader = SampleReader(TODAY)
+    unknown = scanned(clean_pdf())[:-1]
+    assert not_an_invoice("scan.pdf", unknown, reader) is None
+    assert not_an_invoice("broken.pdf", b"%PDF-1.4 nonsense", Says("other")) is None
+    assert not_an_invoice("a.pdf", clean_pdf(), None) is None
 
 
 def test_only_documents_are_taken_and_old_mail_is_left(world):

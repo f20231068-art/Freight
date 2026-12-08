@@ -58,7 +58,7 @@ def build_pipeline(settings: Settings, engine) -> Pipeline:
     return Pipeline(
         engine=engine,
         redactor=Redactor(settings.bank_fingerprint_key.get_secret_value()),
-        tier2=SarvamExtractor(settings) if settings.sarvam_api_key else None,
+        document_ai=SarvamExtractor(settings) if settings.sarvam_api_key else None,
         judge=JevJudge(settings) if settings.openrouter_api_key else None,
     )
 

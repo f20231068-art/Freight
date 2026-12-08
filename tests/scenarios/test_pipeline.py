@@ -12,6 +12,7 @@ from app.api import views
 from app.api.main import create_app
 from app.db import read_session, write_session
 from app.demo.invoice_pdf import render, scanned
+from app.demo.sample_reader import SampleReader
 from app.demo.seed import seed, sheets
 from app.extraction.schema import Extraction, Value
 from app.models import Invoice, PurchaseOrder, User
@@ -33,6 +34,7 @@ def world(tmp_path):
     app = create_app(settings, start_worker=False)
     worker = app.state.worker
     worker.pipeline.today = lambda: TODAY
+    worker.pipeline.document_ai = SampleReader(TODAY)
     yield World(app, worker, settings)
     app.state.engine.dispose()
 
@@ -125,11 +127,24 @@ def test_the_same_file_twice_is_held(world):
     assert group["rules"] == ["DUP-01"]
 
 
-def test_scan_without_document_ai_fails_visibly(world):
-    world.worker.pipeline.tier2 = None
-    got = world.upload(scanned(render(world.sheet("3-scanned-CF-7781"))))
+@pytest.mark.parametrize("document_ai", [None, "broken", "empty"])
+def test_a_file_sarvam_cannot_read_fails_visibly(world, document_ai):
+    class Broken:
+        def extract(self, _path):
+            raise TimeoutError("no answer")
+
+    class Empty:
+        def extract(self, _path):
+            return Extraction()
+
+    world.worker.pipeline.document_ai = {None: None, "broken": Broken(), "empty": Empty()}[
+        document_ai
+    ]
+    # A digital PDF with readable text: there is still no other way to read it.
+    got = world.upload(render(world.sheet("1-clean-LSD-2231")))
     assert got["status"] == "failed"
-    assert "scan" in got["why"]
+    assert "Sarvam" in got["why"]
+    assert got["vendor"] != "Lone Star Drayage"
 
 
 class FakeSarvam:
@@ -161,7 +176,7 @@ class FakeSarvam:
 
 
 def test_unsure_scan_waits_for_a_person_then_approves(world):
-    world.worker.pipeline.tier2 = FakeSarvam()
+    world.worker.pipeline.document_ai = FakeSarvam()
     got = world.upload(scanned(render(world.sheet("3-scanned-CF-7781"))))
     assert got["status"] == "review"
     assert {r["id"] for r in got["rules"]} == {"LOW_CONF_INVOICE_NO", "LOW_CONF_INVOICE_DATE"}

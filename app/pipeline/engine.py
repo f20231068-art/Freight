@@ -84,7 +84,7 @@ class _RememberingJudge:
 class Pipeline:
     engine: Engine
     redactor: Redactor
-    tier2: object | None = None
+    document_ai: object | None = None
     judge: object | None = None
     today: Callable[[], date] = date.today
 
@@ -283,20 +283,17 @@ class Pipeline:
         self._hold(session, invoice, earlier, groups.compare_pair(session, earlier, invoice))
 
     def _s3(self, session, invoice, context):
-        file = self._file(session, invoice)
-        if not file.has_text_layer:
-            return "Scanned page: type is read with the values"
-        from app.extraction.text_layer import document_type
-
-        kind = document_type(reader.inspect(file.storage_path).text)
-        self._check_type(invoice, kind)
-        return kind.replace("_", " ").capitalize()
+        return "Sarvam names the type when it reads the page"
 
     def _check_type(self, invoice, kind: str) -> None:
         kind = kind.strip().lower().replace(" ", "_")
         words = {
             "quote": "quote",
+            "quotation": "quote",
             "estimate": "quote",
+            "pro_forma": "quote",
+            "pro_forma_invoice": "quote",
+            "proforma_invoice": "quote",
             "statement": "statement",
             "credit_note": "credit note",
             "credit_memo": "credit note",
@@ -322,7 +319,7 @@ class Pipeline:
             invoice = session.get(Invoice, invoice_id)
             file = session.get(File, invoice.file_id)
         info = reader.inspect(file.storage_path)
-        extraction, how = reader.read(file.storage_path, info, self.redactor, self.tier2)
+        extraction, how = reader.read(file.storage_path, info, self.document_ai)
         with write_session(self.engine) as session:
             data.save_extraction(session, session.get(Invoice, invoice_id), extraction)
         return how

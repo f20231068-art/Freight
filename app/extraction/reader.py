@@ -1,25 +1,15 @@
-"""S1 file checks and S4 reading: cheapest reliable tool first (LOGIC section 2)."""
+"""S1 file checks and S4 reading. Document AI reads every PDF (DECISIONS.md D-73)."""
 
 from dataclasses import dataclass
 from pathlib import Path
 
 import pdfplumber
 
-from app.external import Redactor
 from app.extraction.schema import Extraction
-from app.extraction.text_layer import read_text
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 20
 TEXT_LAYER_MIN = 20
-# D-12: escalate when a required field is below its own threshold.
-THRESHOLDS = {
-    "vendor_name": 0.85,
-    "invoice_number": 0.90,
-    "invoice_date": 0.85,
-    "total_amount": 0.90,
-    "currency": 0.85,
-}
 
 
 class FileProblem(Exception):
@@ -66,33 +56,16 @@ def inspect(path: Path) -> FileInfo:
     return FileInfo(pages, text)
 
 
-def weak_fields(extraction: Extraction) -> list[str]:
-    return [k for k, limit in THRESHOLDS.items() if extraction.get(k).confidence < limit]
-
-
-def read(path: Path, info: FileInfo, redactor: Redactor, tier2) -> tuple[Extraction, str]:
-    """(values, how they were read). `tier2` is a SarvamExtractor or None."""
-    first = read_text(info.text, redactor) if info.has_text_layer else Extraction()
-    first.pages = info.pages
-    weak = weak_fields(first) + ([] if first.lines else ["line items"])
-    if info.has_text_layer and not weak:
-        return first, "Read from the text layer"
-
-    why = "Scanned page" if not info.has_text_layer else "Text layer was not enough"
-    if tier2 is not None:
-        try:
-            second = tier2.extract(path)
-        except Exception as error:
-            if not info.has_text_layer:
-                raise ReadingFailed(str(error)) from error
-            return first, f"Read from the text layer. Document AI was unavailable: {error}"
-        for name, value in second.fields.items():
-            if value.confidence > first.get(name).confidence:
-                first.fields[name] = value
-        if second.lines and second.line_confidence >= first.line_confidence:
-            first.lines, first.line_confidence = second.lines, second.line_confidence
-        first.extractor = "sarvam" if not info.has_text_layer else "text_layer+sarvam"
-        return first, f"{why}, read by Sarvam document AI"
-    if not info.has_text_layer:
-        raise ReadingFailed("This is a scan and no document AI is configured")
-    return first, "Read from the text layer"
+def read(path: Path, info: FileInfo, document_ai) -> tuple[Extraction, str]:
+    """(values, how they were read). No value is ever taken from the PDF's own text."""
+    if document_ai is None:
+        raise ReadingFailed("Sarvam is not set up: add SARVAM_API_KEY, then try again")
+    try:
+        found = document_ai.extract(path)
+    except Exception as error:
+        raise ReadingFailed(f"Sarvam could not read it: {error}") from error
+    # An empty answer is a failed reading, not a document with everything missing.
+    if not any(found.get(k).text for k in ("vendor_name", "invoice_number", "total_amount")):
+        raise ReadingFailed("Sarvam found no invoice values on this document")
+    found.pages = info.pages
+    return found, "Read by Sarvam document AI"

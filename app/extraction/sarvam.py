@@ -58,6 +58,9 @@ class SarvamExtractor:
         digest = hashlib.sha256(data).hexdigest()
         request = {"file_sha256": digest, "language": LANGUAGE, "schema": schema_json()}
 
+        # The same file with the same question is one job; a changed question is a new one.
+        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+
         def send(timeout: float) -> dict:
             try:
                 options = {"timeout_in_seconds": int(timeout)}
@@ -68,7 +71,7 @@ class SarvamExtractor:
                     language=LANGUAGE,
                     output_format="json",
                     mode="basic",
-                    idempotency_key=f"inv-{digest[:40]}",
+                    idempotency_key=f"inv-{key[:40]}",
                     request_options=options,
                 )
                 deadline = time.monotonic() + JOB_TIMEOUT_SECONDS

@@ -31,7 +31,7 @@ ABOUT = (
     "Is it a real PDF that is not empty, locked, damaged or too large?",
     "Has exactly this file been received before?",
     "Is it an invoice, or a quote, statement, credit note or reminder?",
-    "The text inside the PDF is read first. Scans and unclear values go to Sarvam Document AI.",
+    "Sarvam Document AI reads every value from the page.",
     "Dates, amounts, currency and references are put into one standard form.",
     "Every required value must be present and read clearly: vendor 85%, invoice number 90%, "
     "date 85%, total 90%, PO number 85%, charge lines 80%.",
@@ -47,7 +47,12 @@ ABOUT = (
     "Approved automatically only when a PO matched and nothing was flagged.",
 )
 
-HOW = {"text_layer": "Text inside the PDF", "sarvam": "Sarvam Document AI", "person": "A person"}
+HOW = {
+    "text_layer": "Text inside the PDF",  # invoices read before D-73
+    "sarvam": "Sarvam Document AI",
+    "sample": "Sample data",
+    "person": "A person",
+}
 EVENTS = {
     "upload": "Uploaded",
     "receive": "Received by email",
@@ -57,7 +62,7 @@ EVENTS = {
     "reopen": "Reopened",
     "reverse": "Approval reversed",
     "mark_paid": "Marked as paid",
-    "mark_paid_refused": "Payment refused: wrong password",
+    "mark_paid_refused": "Payment refused",
     "choose_po": "PO chosen",
     "confirm_values": "Values confirmed",
     "recheck": "Check again requested",

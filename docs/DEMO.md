@@ -9,7 +9,8 @@ python tasks.py demo
 python tasks.py start
 ```
 
-Open http://127.0.0.1:8000. The scanned file needs the Sarvam key and credit.
+Open http://127.0.0.1:8000. Sarvam reads every file, so both commands need the Sarvam key and
+credit.
 
 ## 1. Purchase orders (1 min)
 
@@ -56,5 +57,5 @@ is rightly held as a duplicate.
 
 ## If something goes wrong
 
-- A scan shows *Could not process*: check the Sarvam key and credit, then **Try again**.
+- A file shows *Could not process*: check the Sarvam key and credit, then **Try again**.
 - To start over: stop the server, run `python tasks.py demo`, start it again.

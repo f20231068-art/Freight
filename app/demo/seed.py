@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from app.api.main import build_pipeline, ensure_users, migrate
 from app.db import make_engine, read_session, write_session
 from app.demo.invoice_pdf import Line, Sheet, render, scanned
+from app.demo.sample_reader import SampleReader
 from app.gmail import mailbox
 from app.models import Invoice, PurchaseOrder, User
 from app.pipeline import actions
@@ -163,6 +164,16 @@ def sheets(today: date) -> tuple[dict, dict]:
             po="PO-5801",
             shipment="PRO 881204",
         ),
+        "LSD-2214": Sheet(
+            "Lone Star Drayage",
+            "LSD-2214",
+            today,
+            (
+                Line("Drayage Port of Houston to Katy", "1200.00", "1", "load", "1200.00"),
+                Line("Fuel surcharge", "100.00"),
+            ),
+            po="PO-5602",
+        ),
     }
     uploads = {
         "1-clean-LSD-2231": drayage("LSD-2231", ago(1), "2"),
@@ -230,7 +241,10 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
     engine = make_engine(settings.database_url)
     ensure_users(engine)
     pipeline = build_pipeline(settings, engine)
-    pipeline.judge = pipeline.tier2 = None  # seeding never calls out
+    pipeline.judge = None
+    # Sarvam reads the history too when calls are live; otherwise the stand-in does.
+    if settings.external_calls == "replay" or pipeline.document_ai is None:
+        pipeline.document_ai = SampleReader(today)
     pipeline.today = lambda: today
     worker = Worker(pipeline)
 
@@ -251,23 +265,14 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
         return invoice_id
 
     history, _ = sheets(today)
+    history_waiting = history.pop("LSD-2214")  # left unprocessed, for "Process all ready"
     for name, sheet in history.items():
         invoice_id = add(name, sheet)
         if name in ("LSD-2198", "INV-1032"):
             with write_session(engine) as session:
                 who = session.scalars(select(User).where(User.name == "Asha")).one()
                 actions.mark_paid(session, invoice_id, who)
-    waiting = Sheet(
-        "Lone Star Drayage",
-        "LSD-2214",
-        today,
-        (
-            Line("Drayage Port of Houston to Katy", "1200.00", "1", "load", "1200.00"),
-            Line("Fuel surcharge", "100.00"),
-        ),
-        po="PO-5602",
-    )
-    add("LSD-2214", waiting, process=False)
+    add("LSD-2214", history_waiting, process=False)
     write_uploads(today, folder)
 
     with read_session(engine) as session:

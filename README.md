@@ -15,8 +15,9 @@ python tasks.py demo       # load demo purchase orders and history (wipes the lo
 python tasks.py start      # build the UI and serve everything on http://127.0.0.1:8000
 ```
 
-`start` makes real, paid calls: Sarvam reads scanned pages, and Jev (through OpenRouter) answers
-closed questions about invoice lines. It overrides `EXTERNAL_CALLS` in `.env`; set it in your
+`demo` and `start` make real, paid calls: **Sarvam reads every PDF**, and Jev (through OpenRouter)
+answers closed questions about invoice lines. Each whole PDF is sent to Sarvam, including any bank
+details printed on it; only the last four digits are stored. `start` and `demo` override `EXTERNAL_CALLS` in `.env`; set it in your
 shell to change that. Stop the server before running `demo` again.
 
 Upload the files in `demo_invoices/` to see each outcome. [docs/DEMO.md](docs/DEMO.md) is a
@@ -38,8 +39,9 @@ is imported and processed; other attachments are left out and named on the Inbox
 - Access is **read-only**: the app cannot send, label or delete mail.
 - Only mail that arrives after you connect is imported. `demo` resets that point to now.
 - Left out: quotes, statements, credit notes, reminders, bills of lading, delivery and rate
-  documents, and anything that is not a PDF, including an invoice sent as Word or Excel. A scan
-  cannot be judged before it is read, so every scanned PDF is imported.
+  documents, and anything that is not a PDF, including an invoice sent as Word or Excel. Sarvam
+  says what each PDF is, so every PDF attached to a mail is sent to it. A PDF it cannot read is
+  imported, so that the failure shows.
 - Images, invoices written in the email body and mail in Spam are not picked up.
 - **The sender is not verified.** An emailed invoice that passes every check is approved like an
   uploaded one. Use a dedicated inbox.
@@ -86,13 +88,14 @@ The PO eval tests the rules on structured data, not on reading PDFs. Rules are w
 ## Environment
 
 Nothing is required for tests: external calls default to
-`replay`, which never touches the network.
+`replay`, which never touches the network. `uv run python scripts/check_sarvam.py` sends the 16
+sample PDFs to Sarvam for real and compares each value with what was printed.
 
 | Variable | Needed for |
 | --- | --- |
 | `EXTERNAL_CALLS` | `replay` (default), `live`, `record` |
 | `EXTERNAL_CACHE_BYPASS` | Call the service even when a response is cached |
-| `SARVAM_API_KEY` | Reading scanned pages |
+| `SARVAM_API_KEY` | Reading every invoice; without it nothing can be read |
 | `OPENROUTER_API_KEY`, `JEV_MODEL`, `OPENROUTER_MODEL` | Jev decisions and other LLM tasks |
 | `GMAIL_CLIENT_SECRET_PATH`, `GMAIL_MAILBOX` | Email intake; both optional |
 | `GMAIL_DIR` | Where the sign-in files are kept; default `~/.freight-ap` |
@@ -106,7 +109,7 @@ Nothing is required for tests: external calls default to
 | `app/pipeline/` | Stages S0 to S13, the worker, duplicate groups and every human action |
 | `app/rules/` | PO matching and allotment, line checks, tolerance, vendor matching, duplicates |
 | `app/gmail/` | Read-only email intake |
-| `app/extraction/` | Text-layer parser, then Sarvam for scans and weak values |
+| `app/extraction/` | Sarvam Document AI reads every PDF |
 | `app/llm/jev.py` | Jev client, checked against a live response in `docs/api-probes/` |
 | `app/external/` | Cache by request hash, retries, bank-detail redaction |
 | `app/ledger.py`, `app/po_pdf.py` | PO money movements; the PO as a PDF |

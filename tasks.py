@@ -25,8 +25,9 @@ TASKS = {
     ],
 }
 
-# "start" reads documents for real. An EXTERNAL_CALLS set in the shell still wins; .env does not.
-ENV = {"start": {"EXTERNAL_CALLS": "live"}}
+# "demo" and "start" read documents for real.
+# An EXTERNAL_CALLS set in the shell still wins; .env does not.
+ENV = {"demo": {"EXTERNAL_CALLS": "live"}, "start": {"EXTERNAL_CALLS": "live"}}
 
 
 def main(argv: list[str]) -> int:

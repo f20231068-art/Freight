@@ -5,10 +5,9 @@ audit log and shown on the Inbox. A message is recorded under Gmail's message ID
 transaction as its invoices, so it is handled exactly once. The body is never read.
 """
 
-import io
 import json
 import logging
-import re
+import tempfile
 import threading
 import time
 from datetime import UTC, datetime, timedelta
@@ -16,12 +15,11 @@ from email.utils import parseaddr
 from pathlib import Path
 from types import SimpleNamespace
 
-import pdfplumber
 from sqlalchemy import select
 
 from app.db import read_session, write_session
 from app.enums import Channel
-from app.extraction.text_layer import document_type
+from app.extraction import reader
 from app.gmail import mailbox
 from app.models import Message
 from app.pipeline import actions
@@ -35,15 +33,21 @@ DEFAULT_EVERY = 60
 IDLE = 30.0  # seconds between looks for a new sign-in while not connected
 # Worth naming when left out. Images are not: they are mostly signature logos.
 DOCUMENTS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip")
-SUPPORTING = (
-    "bill of lading",
-    "proof of delivery",
-    "delivery receipt",
-    "rate confirmation",
-    "packing list",
-    "purchase order",
-)
-BILL_WORDS = re.compile(r"invoice|freight bill|amount due|total due|balance due", re.I)
+NOT_BILLS = {
+    "quote": "a quote",
+    "quotation": "a quote",
+    "estimate": "a quote",
+    "statement": "a statement",
+    "credit_note": "a credit note",
+    "credit_memo": "a credit note",
+    "reminder": "a payment reminder",
+    "rate_confirmation": "a rate confirmation",
+    "purchase_order": "a purchase order",
+    "bill_of_lading": "a bill of lading",
+    "proof_of_delivery": "a proof of delivery",
+    "delivery_receipt": "a delivery receipt",
+    "packing_list": "a packing list",
+}
 MAX_SIZE = 20 * 1024 * 1024
 MAX_FILES = 20
 ACTOR = SimpleNamespace(name="Gmail", id=None)
@@ -57,30 +61,31 @@ def attachments(part: dict) -> list[dict]:
     return found
 
 
-def not_an_invoice(name: str, content: bytes) -> str | None:
+def not_an_invoice(name: str, content: bytes, document_ai) -> str | None:
     """What the attachment is instead, or None to import it.
 
-    Only a clear answer leaves a file out. A scan has no text to judge by, and a locked or
-    damaged PDF may well be an invoice, so both are imported for the pipeline to deal with.
+    Sarvam says what the document is; the same reading is reused when it is processed. Only a
+    clear answer leaves a file out. If it cannot be read, it is imported so the failure shows.
     """
     if not name.lower().endswith(".pdf"):
         return "not a PDF"
+    if document_ai is None:
+        return None
     try:
-        with pdfplumber.open(io.BytesIO(content)) as pdf:
-            text = "\n".join(page.extract_text() or "" for page in pdf.pages[:3])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "attachment.pdf"
+            path.write_bytes(content)
+            reader.inspect(path)  # locked, damaged or too long: nothing to send
+            found = document_ai.extract(path)
     except Exception:
         return None
-    if len(text.strip()) < 40:
-        return None
-    heading = " ".join(text.strip().splitlines()[:3]).lower()
-    if "invoice" not in heading:
-        for title in SUPPORTING:
-            if title in heading:
-                return f"a {title}"
-    kind = document_type(text)
-    if kind not in ("invoice", "other"):
-        return f"a {kind.replace('_', ' ')}"
-    return None if BILL_WORDS.search(text) else "not an invoice"
+    kind = (found.get("document_type").text or "").strip().lower().replace(" ", "_")
+    if kind in NOT_BILLS:
+        return NOT_BILLS[kind]
+    # Anything else with an amount due may well be a bill.
+    if kind not in ("", "invoice") and not found.get("total_amount").text:
+        return "not an invoice"
+    return None
 
 
 class MailIntake:
@@ -213,7 +218,7 @@ class MailIntake:
                 problems.append(f"{name} is larger than 20 MB and was not imported.")
                 continue
             content = box.attachment(message_id, part["body"])
-            other = not_an_invoice(name, content)
+            other = not_an_invoice(name, content, self.worker.pipeline.document_ai)
             if other:
                 left_out.append((name, other))
             else:

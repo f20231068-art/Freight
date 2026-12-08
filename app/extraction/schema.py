@@ -14,7 +14,11 @@ class Value:
 EMPTY = Value(None)
 
 HEADER_FIELDS = {
-    "document_type": "invoice, credit_note, statement, quote, reminder or other",
+    "document_type": (
+        "What this document is: invoice, credit_note, statement, quote, reminder, "
+        "rate_confirmation, purchase_order, bill_of_lading, proof_of_delivery, packing_list "
+        "or other"
+    ),
     "vendor_name": "Name of the company that issued the invoice (the seller, not the bill-to)",
     "invoice_number": "The invoice number exactly as printed",
     "invoice_date": "Date of issue exactly as printed",
