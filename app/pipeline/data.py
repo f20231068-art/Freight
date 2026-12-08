@@ -14,6 +14,7 @@ from app.models import (
     Invoice,
     InvoiceField,
     LineItem,
+    Message,
     PurchaseOrder,
     PurchaseOrderLine,
     Vendor,
@@ -209,7 +210,10 @@ def dup_doc(session: Session, invoice: Invoice) -> DupDoc:
     vendor = session.get(Vendor, invoice.vendor_id) if invoice.vendor_id else None
     po = fields.get("po_number")
     revision = fields.get("revision_note")
+    message = session.get(Message, invoice.message_id)
     return DupDoc(
+        sender=message.sender,
+        attachment=invoice.filename if message.sender else None,
         id=str(invoice.id),
         vendor_id=str(invoice.vendor_id),
         number=invoice.invoice_no,

@@ -6,7 +6,7 @@ Every conflict or assumption is logged in [DECISIONS.md](DECISIONS.md) and refer
 ## Status on 2026-12-07
 
 Built and working: upload, stages S0 to S13, PO ledger, duplicate review, PO create, edit and PDF,
-the screens, demo data. Not built: Gmail, Docling fallback, SSE, extraction accuracy gates and
+the screens, demo data. Email intake (read-only) added on 8 December. Not built: Gmail labels and drafts, Docling fallback, SSE, extraction accuracy gates and
 corpus, public datasets, the Vendors, Overview and Rules screens. The milestone table below is the
 original plan, not a record of progress.
 

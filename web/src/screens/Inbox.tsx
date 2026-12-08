@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { typing } from "../components/Shell";
+import { MailStatus } from "../components/MailStatus";
 import { PoLink } from "../components/PoLink";
 import { StatusPill } from "../components/StatusPill";
 import { money, sumMoney, when } from "../format";
@@ -15,7 +16,7 @@ const NEEDS_YOU: Status[] = ["review", "exception", "held", "failed"];
 const CLOSED: Status[] = ["approved", "rejected", "duplicate", "superseded"];
 
 const QUEUES: Record<Queue, { title: string; only?: Status[]; empty: string }> = {
-  inbox: { title: "Inbox", empty: "Nothing here yet. Upload a PDF invoice to start." },
+  inbox: { title: "Inbox", empty: "Nothing here yet. Upload or email a PDF invoice to start." },
   review: { title: "Data review", only: ["review"], empty: "Nothing waiting. Every value was read clearly." },
   exceptions: { title: "Exceptions", only: ["exception"], empty: "Nothing waiting. No invoice has broken a rule." },
   all: { title: "All invoices", empty: "No invoices yet." },
@@ -127,6 +128,8 @@ export function Inbox({ queue }: { queue: Queue }) {
         )}
       </div>
 
+      {queue === "inbox" && <MailStatus />}
+
       {queue === "inbox" && (
         <div className="mt-4 flex gap-1 overflow-x-auto" role="group" aria-label="Filter">
           {VIEWS.map((v) => (
@@ -201,7 +204,7 @@ export function Inbox({ queue }: { queue: Queue }) {
                       <span className="money text-[12px] text-slate max-xl:order-4 max-xl:col-start-2">{when(invoice.received)}</span>
                       <span className="min-w-0 max-xl:order-1">
                         <span className="block truncate font-medium">{invoice.vendor}</span>
-                        <span className="block truncate text-[12px] text-slate">Uploaded by {invoice.uploadedBy}</span>
+                        <span className="block truncate text-[12px] text-slate">{invoice.channel === "email" ? "Emailed by" : "Uploaded by"} {invoice.uploadedBy}</span>
                       </span>
                       <span className="truncate text-[13px] max-xl:hidden">{invoice.number ?? <span className="text-slate">Missing</span>}</span>
                       <span className="money text-right font-medium max-xl:order-2">{money(invoice.amount)}</span>

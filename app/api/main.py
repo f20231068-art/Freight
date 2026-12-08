@@ -24,6 +24,7 @@ from app.db import make_engine, read_session, write_session
 from app.enums import InvoiceStatus, UserRole
 from app.external import Redactor
 from app.extraction.sarvam import SarvamExtractor
+from app.gmail.intake import MailIntake
 from app.llm.jev import JevJudge
 from app.models import File, Invoice, PurchaseOrder, User
 from app.pipeline import actions
@@ -67,16 +68,19 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
     migrate(settings.database_url)
     ensure_users(engine)
     worker = Worker(build_pipeline(settings, engine))
+    mail = MailIntake(engine, settings, worker)
 
     @asynccontextmanager
     async def lifespan(_app):
         if start_worker:
             worker.start()
+            mail.start()
         yield
+        mail.stop()
         worker.stop()
 
     app = FastAPI(title="Invoice-to-Decision", lifespan=lifespan)
-    app.state.engine, app.state.worker = engine, worker
+    app.state.engine, app.state.worker, app.state.mail = engine, worker, mail
 
     def user(session, name: str | None) -> User:
         found = session.scalars(select(User).where(User.name == name)).first()
@@ -106,7 +110,15 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
     @app.get("/api/state")
     def state(x_user: str | None = Header(None)):
         with read_session(engine) as session:
-            return views.state(session, user(session, x_user or "Priya"), date.today())
+            shown = views.state(session, user(session, x_user or "Priya"), date.today())
+        return {**shown, "mail": mail.status()}
+
+    @app.post("/api/mail/check")
+    def check_mail(x_user: str | None = Header(None)):
+        with read_session(engine) as session:
+            user(session, x_user)
+        added = mail.check()
+        return {"added": added, "mail": mail.status()}
 
     # --- invoices -----------------------------------------------------------------------------
 

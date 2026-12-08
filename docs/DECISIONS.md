@@ -66,6 +66,8 @@ and pays less automatically.
 | D-57 | 2026-12-07 | Who may approve an exception. | Any analyst up to $25,000, a lead above, with a reason; over-balance included (E49). Unknown or blocked vendor, wrong vendor for the PO and closed PO cannot be approved over. | E49 offers approving an over-run; the others mean the match itself is wrong. |
 | D-58 | 2026-12-07 | The brief lists a Docling fallback. | Not built. If reading fails the invoice shows as failed with a retry. | A visible failure is safe; there was no time to measure a second reader. |
 | D-59 | 2026-12-07 | Editing a PO after invoices were decided. | Past decisions stay. Each edit needs a reason and raises the revision; invoices are re-checked only on request. | Money already approved must not change silently. |
+| D-60 | 2026-12-08 | LOGIC asks for Gmail access that can label mail and create drafts but not send. Google has no such scope: `gmail.modify` and `gmail.compose` both allow sending. | `gmail.readonly` only. No labels and no drafts; the vendor note is copied from the app. | "No permission to send" is the safety rule; the other two are conveniences. |
+| D-61 | 2026-12-08 | Owner asked for email intake before submission (it was v2). LOGIC wants push notifications with a poll as backup. | Poll every 30 s, plus a Check mail button. Mail from before connecting is never imported. The body is not stored. | Push needs a public address. Old mail may be private. |
 
 ## Assumed values (not given by any source)
 

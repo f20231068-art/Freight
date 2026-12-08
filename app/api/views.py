@@ -146,7 +146,9 @@ def invoice_view(session, invoice: Invoice) -> dict:
         "number": invoice.invoice_no,
         "issued": iso(invoice.invoice_date),
         "received": iso(message.received_at),
-        "uploadedBy": uploader.name if uploader else "System",
+        "channel": str(message.channel),
+        # For mail, the address it came from.
+        "uploadedBy": message.sender or (uploader.name if uploader else "System"),
         "amount": text(invoice.total),
         "status": status,
         "po": po.po_no if po else None,

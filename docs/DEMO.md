@@ -32,6 +32,13 @@ Open http://127.0.0.1:8000. The scanned file needs the Sarvam key and credit.
 | 6-quote-not-an-invoice | Rejected | A quote is not an invoice |
 | 7-does-not-add-up-BR-310 | Exception | Lines do not make the total |
 
+### Optional: by email
+
+With the inbox connected (README), send a PDF to it from another account, then press
+**Check mail** on the Inbox. It appears as *Emailed by*, and is processed like an upload.
+Connect and send one test mail before recording. Use a PDF you have not already uploaded, or it
+is rightly held as a duplicate.
+
 ## 3. Work the queues (2 min)
 
 - **Data review:** open CF-7781, compare with the page, **Confirm and check again**. It approves.

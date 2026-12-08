@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from app.api.main import build_pipeline, ensure_users, migrate
 from app.db import make_engine, read_session, write_session
 from app.demo.invoice_pdf import Line, Sheet, render, scanned
+from app.gmail import mailbox
 from app.models import Invoice, PurchaseOrder, User
 from app.pipeline import actions
 from app.pipeline.worker import Worker
@@ -290,6 +291,7 @@ def main(argv: list[str]) -> int:
         ):
             path.unlink(missing_ok=True)
         shutil.rmtree(settings.storage_dir, ignore_errors=True)
+        mailbox.start_from_now(settings.gmail_dir)
     migrate(settings.database_url)
     engine = make_engine(settings.database_url)
     with read_session(engine) as session:

@@ -16,6 +16,8 @@ TASKS = {
     "web": [[NPM, "--prefix", "web", "run", "dev"]],
     # Wipe the local database and load the demo purchase orders and history.
     "demo": [["uv", "run", "python", "-m", "app.demo.seed", "--reset"]],
+    # Sign in to the invoice inbox once; takes the client secret file as an extra argument.
+    "gmail": [["uv", "run", "python", "-m", "app.gmail.connect"]],
     # The whole product on http://127.0.0.1:8000.
     "start": [
         [NPM, "--prefix", "web", "run", "build"],
@@ -28,12 +30,12 @@ ENV = {"start": {"EXTERNAL_CALLS": "live"}}
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] not in TASKS:
+    if not argv or argv[0] not in TASKS or (len(argv) > 1 and argv[0] != "gmail"):
         print(f"usage: python tasks.py [{' | '.join(TASKS)}]")
         return 2
     env = {**ENV.get(argv[0], {}), **os.environ}
     for command in TASKS[argv[0]]:
-        code = subprocess.run(command, env=env).returncode
+        code = subprocess.run(command + argv[1:], env=env).returncode
         if code:
             return code
     return 0

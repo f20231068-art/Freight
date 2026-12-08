@@ -80,6 +80,8 @@ export interface Invoice {
   number: string | null;
   issued: string | null;
   received: string;
+  channel: "email" | "upload";
+  /** For mail, the sender's address. */
   uploadedBy: string;
   amount: string | null;
   status: Status;
@@ -204,4 +206,12 @@ export interface State {
   me: string;
   nextPo: string;
   busy: boolean;
+  mail: Mail;
+}
+
+export interface Mail {
+  state: "on" | "off" | "not_connected" | "error";
+  address: string | null;
+  checkedAt: string | null;
+  error: string | null;
 }

@@ -74,12 +74,23 @@ def _invoice(session, invoice_id: int, *allowed: InvoiceStatus) -> Invoice:
     return invoice
 
 
-def upload(session: Session, storage: Path, filename: str, content: bytes, user: User) -> int:
+def upload(
+    session: Session,
+    storage: Path,
+    filename: str,
+    content: bytes,
+    user: User,
+    *,
+    message: Message | None = None,
+) -> int:
+    """One invoice from one file. `message` is the email it came in, if it did."""
     digest = hashlib.sha256(content).hexdigest()
     name = re.sub(r"[^\w .()#-]", "_", Path(filename).name)[:150] or "invoice.pdf"
-    message = Message(channel=Channel.UPLOAD, uploaded_by=user.id)
-    session.add(message)
-    session.flush()
+    emailed = message is not None
+    if message is None:
+        message = Message(channel=Channel.UPLOAD, uploaded_by=user.id)
+        session.add(message)
+        session.flush()
     file = session.scalars(select(File).where(File.file_hash == digest)).first()
     if file is None:
         storage.mkdir(parents=True, exist_ok=True)
@@ -99,7 +110,8 @@ def upload(session: Session, storage: Path, filename: str, content: bytes, user:
     )
     session.add(invoice)
     session.flush()
-    audit(session, user, "upload", "invoice", invoice.id, "uploaded", file=name)
+    verb, why = ("receive", "emailed") if emailed else ("upload", "uploaded")
+    audit(session, user, verb, "invoice", invoice.id, why, file=name)
     return invoice.id
 
 

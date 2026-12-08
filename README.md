@@ -1,6 +1,6 @@
 # Invoice-to-Decision Agent (freight AP)
 
-Takes an uploaded freight invoice to a decision (Approved, Exception, Rejected, Duplicate) with
+Takes an uploaded or emailed freight invoice to a decision (Approved, Exception, Rejected, Duplicate) with
 the reasoning visible at every step. Rules decide; models only read documents or answer closed
 questions.
 
@@ -22,6 +22,26 @@ shell to change that. Stop the server before running `demo` again.
 Upload the files in `demo_invoices/` to see each outcome. [docs/DEMO.md](docs/DEMO.md) is a
 walkthrough.
 
+## Invoices by email (optional)
+
+1. In Google Cloud Console, enable the **Gmail API**, create an OAuth client of type
+   **Desktop app** and download its JSON.
+2. While the consent screen is in *Testing*, add the inbox address under **Test users**.
+3. Put the inbox address in `.env` as `GMAIL_MAILBOX` (optional; it stops a wrong sign-in).
+4. Run `python tasks.py gmail "<path to the downloaded JSON>"` and sign in as the inbox.
+
+The app then checks the inbox every 30 seconds while `start` is running, and there is a
+**Check mail** button on the Inbox. Each PDF attachment becomes an invoice and is processed.
+
+- Access is **read-only**: the app cannot send, label or delete mail.
+- Only mail that arrives after you connect is imported. `demo` resets that point to now.
+- Word and Excel files are imported and rejected with a reason. Images, ZIP files and invoices
+  written in the email body are not picked up. Mail in Spam is not seen.
+- **The sender is not verified.** An emailed invoice that passes every check is approved like an
+  uploaded one. Use a dedicated inbox.
+- The JSON is copied to, and the sign-in token kept in, `~/.freight-ap/`. In *Testing*, Google
+  expires the sign-in after 7 days; run the command again.
+
 ## What it does
 
 | Screen | What it does |
@@ -40,7 +60,7 @@ ledger and the audit log are append-only.
 
 - **No sign-in.** The name at the top right is a switcher, so anyone who can reach the server can
   act as anyone. It listens on this computer only. Do not expose it.
-- PDF upload only. Email intake is planned for v2.
+- PDF only, by upload or from one Gmail inbox. No draft replies or labels in Gmail.
 - Accuracy has not been measured on real invoices. The demo files are generated and fictional.
 - Vendors, Overview, and Rules and audit screens are not built.
 
@@ -67,7 +87,8 @@ Nothing is required for tests: external calls default to
 | `EXTERNAL_CACHE_BYPASS` | Call the service even when a response is cached |
 | `SARVAM_API_KEY` | Reading scanned pages |
 | `OPENROUTER_API_KEY`, `JEV_MODEL`, `OPENROUTER_MODEL` | Jev decisions and other LLM tasks |
-| `GMAIL_CLIENT_SECRET_PATH`, `GMAIL_MAILBOX` | Email intake (v2) |
+| `GMAIL_CLIENT_SECRET_PATH`, `GMAIL_MAILBOX` | Email intake; both optional |
+| `GMAIL_DIR` | Where the sign-in files are kept; default `~/.freight-ap` |
 | `BANK_FINGERPRINT_KEY` | Comparing bank details without storing them |
 | `DATABASE_URL`, `STORAGE_DIR`, `CALL_CACHE_DIR` | Optional path overrides |
 
@@ -77,6 +98,7 @@ Nothing is required for tests: external calls default to
 | --- | --- |
 | `app/pipeline/` | Stages S0 to S13, the worker, duplicate groups and every human action |
 | `app/rules/` | PO matching and allotment, line checks, tolerance, vendor matching, duplicates |
+| `app/gmail/` | Read-only email intake |
 | `app/extraction/` | Text-layer parser, then Sarvam for scans and weak values |
 | `app/llm/jev.py` | Jev client, checked against a live response in `docs/api-probes/` |
 | `app/external/` | Cache by request hash, retries, bank-detail redaction |

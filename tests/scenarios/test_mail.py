@@ -1,0 +1,155 @@
+"""Email intake against a stand-in mailbox shaped like Gmail's responses. No network."""
+
+import base64
+import time
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.main import create_app
+from app.demo.invoice_pdf import render
+from app.demo.seed import seed, sheets
+from app.gmail import mailbox
+from app.gmail.intake import MailIntake
+from app.settings import Settings
+
+TODAY = date(2026, 12, 7)
+
+
+class FakeMailbox:
+    def __init__(self):
+        self.messages: dict[str, dict] = {}
+        self.files: dict[str, bytes] = {}
+        self.broken: set[str] = set()
+        self.expired = False
+
+    def send(self, key, sender, files, at=None):
+        parts = [{"mimeType": "text/plain", "filename": "", "body": {"size": 5, "data": "aGVsbG8"}}]
+        for number, (name, content) in enumerate(files):
+            ref = f"{key}-{number}"
+            self.files[ref] = content
+            parts.append({"filename": name, "body": {"attachmentId": ref, "size": len(content)}})
+        self.messages[key] = {
+            "id": key,
+            "threadId": f"t-{key}",
+            "internalDate": str(int((at or time.time()) * 1000)),
+            "payload": {
+                "headers": [
+                    {"name": "From", "value": f"Billing <{sender}>"},
+                    {"name": "Subject", "value": "Invoice attached"},
+                ],
+                "parts": [{"mimeType": "multipart/mixed", "filename": "", "parts": parts}],
+            },
+        }
+
+    def message_ids(self, since):
+        if self.expired:
+            raise mailbox.SignInNeeded("expired")
+        return list(self.messages)
+
+    def message(self, message_id):
+        if message_id in self.broken:
+            raise ConnectionError("dropped")
+        return self.messages[message_id]
+
+    def attachment(self, message_id, body):
+        return self.files[body["attachmentId"]]
+
+
+@pytest.fixture
+def world(tmp_path):
+    settings = Settings(
+        _env_file=None,
+        database_url=f"sqlite:///{(tmp_path / 'app.db').as_posix()}",
+        storage_dir=tmp_path / "files",
+        call_cache_dir=tmp_path / "cache",
+        gmail_dir=tmp_path / "gmail",
+        external_calls="live",
+    )
+    seed(settings, TODAY, tmp_path / "samples")
+    mailbox.token_file(settings.gmail_dir).parent.mkdir(parents=True)
+    mailbox.token_file(settings.gmail_dir).write_text("{}", encoding="utf-8")
+    mailbox.write_state(settings.gmail_dir, "ap@example.com", int(time.time()) - 60)
+    app = create_app(settings, start_worker=False)
+    app.state.worker.pipeline.today = lambda: TODAY
+    box = FakeMailbox()
+    intake = MailIntake(app.state.engine, settings, app.state.worker, connect=lambda _: box)
+    return box, intake, app, TestClient(app)
+
+
+def clean_pdf():
+    return render(sheets(TODAY)[1]["1-clean-LSD-2231"])
+
+
+def emailed(client):
+    return [i for i in client.get("/api/state").json()["invoices"] if i["channel"] == "email"]
+
+
+def test_an_emailed_pdf_is_processed_like_an_upload(world):
+    box, intake, app, client = world
+    box.send("m1", "billing@lonestar.example", [("LSD-2231.pdf", clean_pdf())])
+    assert intake.check() == 1
+    app.state.worker.drain()
+    (invoice,) = emailed(client)
+    assert invoice["status"] == "approved"
+    assert invoice["uploadedBy"] == "billing@lonestar.example"
+    assert intake.status()["state"] == "on"
+
+
+def test_each_message_is_imported_once(world):
+    box, intake, _app, client = world
+    box.send("m1", "a@example.com", [("one.pdf", clean_pdf())])
+    assert intake.check() == 1
+    assert intake.check() == 0
+    assert len(emailed(client)) == 1
+
+
+def test_only_documents_are_taken_and_old_mail_is_left(world):
+    box, intake, _app, client = world
+    box.send("logo", "a@example.com", [("signature.png", b"\x89PNG....")])
+    box.send("old", "a@example.com", [("old.pdf", clean_pdf())], at=time.time() - 86_400)
+    assert intake.check() == 0
+    assert emailed(client) == []
+
+
+def test_two_attachments_make_two_invoices(world):
+    box, intake, _app, client = world
+    uploads = sheets(TODAY)[1]
+    other = render(uploads["4-wrong-rate-GL-0101"])
+    box.send("m1", "a@example.com", [("a.pdf", clean_pdf()), ("b.pdf", other)])
+    assert intake.check() == 2
+    assert len(emailed(client)) == 2
+
+
+def test_a_failed_message_is_reported_and_tried_again(world):
+    box, intake, _app, client = world
+    box.send("bad", "a@example.com", [("a.pdf", clean_pdf())])
+    box.broken.add("bad")
+    assert intake.check() == 0
+    assert intake.status()["state"] == "error"
+    box.broken.clear()
+    assert intake.check() == 1
+    assert intake.status()["error"] is None
+
+
+def test_an_expired_sign_in_is_visible(world):
+    box, intake, _app, _client = world
+    box.expired = True
+    assert intake.check() == 0
+    assert "tasks.py gmail" in intake.status()["error"]
+
+
+def test_replay_mode_never_touches_the_inbox(world):
+    box, intake, _app, _client = world
+    intake.settings = intake.settings.model_copy(update={"external_calls": "replay"})
+    box.send("m1", "a@example.com", [("a.pdf", clean_pdf())])
+    assert intake.check() == 0
+    assert intake.status()["state"] == "off"
+
+
+def test_the_attachment_data_is_url_safe_base64():
+    raw = bytes(range(256))
+    data = base64.urlsafe_b64encode(raw).decode().rstrip("=")
+    box = mailbox.Mailbox(credentials=None)
+    assert box.attachment("m", {"data": data}) == raw
