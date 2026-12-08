@@ -151,9 +151,7 @@ def check_po(
             # A number was printed and means nothing to us: suggest, never auto-match.
             referenced = _referenced(invoice, pos)
             others = [p for p in contenders if p not in referenced]
-            return _unmatched(
-                "PO_NOT_FOUND", invoice, [*referenced, *others], excluded, allocation
-            )
+            return _unmatched("PO_NOT_FOUND", invoice, [*referenced, *others], excluded, allocation)
         if winner is None:
             rule_id = "PO_AMBIGUOUS" if contenders else "PO_NOT_FOUND"
             return _unmatched(rule_id, invoice, contenders, excluded, allocation)
@@ -169,6 +167,4 @@ def check_po(
         better, _, _, _ = allot(invoice, tuple(p for p in pos if p.po_no != po.po_no), judge)
         suggested = better.po_no if better else None
 
-    return POResult(
-        po.po_no, method, tuple(results), (), suggested, lines, excluded, allocation
-    )
+    return POResult(po.po_no, method, tuple(results), (), suggested, lines, excluded, allocation)

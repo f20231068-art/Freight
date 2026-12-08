@@ -1,4 +1,4 @@
-import { ArrowLeft, Banknote, ChevronLeft, ChevronRight, ClipboardCopy, Columns2, Play, Plus, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCopy, Columns2, Play, Plus, RotateCcw, ScrollText } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -6,10 +6,12 @@ import { DocumentView } from "../components/DocumentView";
 import { PoCovers } from "../components/PoCovers";
 import { PoBalance, WhyThisPo } from "../components/PoPanels";
 import { ReasonButton } from "../components/ReasonButton";
-import { RouteLine } from "../components/RouteLine";
+import { PayButton } from "../components/PayButton";
 import { typing } from "../components/Shell";
 import { STATUS, StatusPill } from "../components/StatusPill";
+import { shownStatus } from "../filters";
 import { money, when } from "../format";
+import { Back, rememberedList } from "../nav";
 import { useStore } from "../store";
 import type { Invoice, Line } from "../types";
 
@@ -97,7 +99,7 @@ function ChoosePo({ invoice }: { invoice: Invoice }) {
 
 function DecisionCard({ invoice }: { invoice: Invoice }) {
   const { send, notify } = useStore();
-  const { Icon, tone } = STATUS[invoice.status];
+  const { Icon, tone } = STATUS[shownStatus(invoice)];
   const busy = invoice.status === "processing";
   const url = `/api/invoices/${invoice.id}`;
   const needsPo = invoice.rules.some((r) => r.id.startsWith("PO_NOT") || r.id === "VENDOR_UNKNOWN");
@@ -113,7 +115,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
             </h2>
           </div>
           <div className="space-y-3 px-4 py-3">
-            <p className="break-words">{busy ? "Each stop on the route is a check. The decision appears when they finish." : invoice.why}</p>
+            <p className="break-words">{busy ? "The decision appears when the checks finish. Open logs shows each one." : invoice.why}</p>
             {!busy && invoice.suggested && <p className="text-slate">{invoice.suggested}</p>}
             {!busy && invoice.rules.length > 0 && (
               <ul className="space-y-1 border-t border-rule pt-2.5">
@@ -157,9 +159,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
         )}
         {invoice.status === "approved" && !invoice.paidAt && (
           <>
-            <button className="btn btn-primary" onClick={() => send(`${url}/paid`, {}, "Marked as paid")}>
-              <Banknote size={15} aria-hidden /> Mark as paid
-            </button>
+            <PayButton invoice={invoice} />
             <ReasonButton label="Reverse approval" reasons={["Approved in error", "Amount disputed", "Duplicate found later"]} onChoose={(reason) => send(`${url}/reverse`, { reason }, "Approval reversed")} />
           </>
         )}
@@ -185,6 +185,9 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
             <ClipboardCopy size={15} aria-hidden /> Copy note
           </button>
         )}
+        <a href={`/invoices/${invoice.id}/logs`} target="_blank" rel="noopener" className="btn">
+          <ScrollText size={15} aria-hidden /> Open logs
+        </a>
       </div>
 
       {invoice.vendorNote && <blockquote className="mx-4 mb-4 rounded-control bg-dock p-3 text-[13px]">{invoice.vendorNote}</blockquote>}
@@ -204,66 +207,68 @@ export function Workspace() {
   const { id } = useParams();
   const { invoices, loaded } = useStore();
   const navigate = useNavigate();
-  const index = invoices.findIndex((i) => i.id === id);
-  const invoice = invoices[index];
+  const invoice = invoices.find((i) => i.id === id);
+  // The arrows walk the list this invoice was opened from.
+  const remembered = rememberedList();
+  const list = id && remembered.includes(id) ? remembered.flatMap((x) => invoices.find((i) => i.id === x) ?? []) : invoices;
+  const index = list.findIndex((i) => i.id === id);
+  const previous = list[index - 1];
+  const next = list[index + 1];
+  // Replace, so that Back still returns to the list and not to the last invoice.
+  const open = (other: Invoice) => navigate(`/invoices/${other.id}`, { replace: true });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (typing(event.target) || event.metaKey || event.ctrlKey) return;
-      const step = { j: 1, k: -1 }[event.key.toLowerCase()];
-      const next = step && invoices[index + step];
-      if (next) navigate(`/invoices/${next.id}`);
+      const other = { j: next, k: previous }[event.key.toLowerCase()];
+      if (other) open(other);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, invoices, navigate]);
+  });
 
   if (!invoice)
     return (
       <div className="p-5">
         <h1 className="text-[20px] font-bold">{loaded ? "That invoice is not here" : "Loading"}</h1>
-        <Link to="/" className="btn mt-3">
-          Back to Inbox
-        </Link>
+        <div className="mt-3">
+          <Back to="/" label="Inbox" />
+        </div>
       </div>
     );
 
-  const previous = invoices[index - 1];
-  const next = invoices[index + 1];
   const settled = invoice.status !== "processing";
 
   return (
     <div className="px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Link to="/" className="btn btn-sm">
-          <ArrowLeft size={14} aria-hidden /> Inbox
-        </Link>
+        <Back to="/" label="Inbox" />
         <h1 className="min-w-0 truncate text-[20px] font-bold">
           {invoice.vendor} {invoice.number ?? ""}
         </h1>
         <span className="money font-display text-[20px]">{invoice.amount ? money(invoice.amount) : ""}</span>
-        <StatusPill status={invoice.status} />
-        <div className="ml-auto flex gap-1">
-          <button className="btn btn-sm px-2" aria-label="Previous invoice (K)" disabled={!previous} onClick={() => navigate(`/invoices/${previous.id}`)}>
+        <StatusPill status={shownStatus(invoice)} />
+        <div className="ml-auto flex items-center gap-1">
+          {list.length > 1 && (
+            <span className="money mr-1 text-[12px] text-slate">
+              {index + 1} of {list.length}
+            </span>
+          )}
+          <button className="btn btn-sm px-2" aria-label="Previous invoice (K)" disabled={!previous} onClick={() => open(previous!)}>
             <ChevronLeft size={15} aria-hidden />
           </button>
-          <button className="btn btn-sm px-2" aria-label="Next invoice (J)" disabled={!next} onClick={() => navigate(`/invoices/${next.id}`)}>
+          <button className="btn btn-sm px-2" aria-label="Next invoice (J)" disabled={!next} onClick={() => open(next!)}>
             <ChevronRight size={15} aria-hidden />
           </button>
         </div>
       </div>
 
-      <div key={invoice.id} className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[220px_minmax(0,1fr)_380px]">
-        <section aria-label="Route" className="panel p-3 max-lg:order-3 lg:max-xl:col-start-2 lg:max-xl:row-start-2 xl:sticky xl:top-3">
-          <h2 className="mb-1 px-1 text-[14px] font-bold">Route</h2>
-          <RouteLine stages={invoice.stages} />
-        </section>
-
-        <section aria-label="Invoice page" className="min-w-0 max-lg:order-2 lg:max-xl:col-start-1 lg:max-xl:row-span-2 lg:max-xl:row-start-1">
+      <div key={invoice.id} className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <section aria-label="Invoice page" className="min-w-0 max-lg:order-2">
           <DocumentView invoice={invoice} />
         </section>
 
-        <div className="min-w-0 space-y-3 max-lg:order-1 lg:max-xl:col-start-2 lg:max-xl:row-start-1">
+        <div className="min-w-0 space-y-3 max-lg:order-1">
           <DecisionCard invoice={invoice} />
           {invoice.status === "review" && <ConfirmValues key={invoice.id} invoice={invoice} />}
           {settled && (invoice.po ? [invoice.po] : invoice.candidates).map((po) => <PoCovers key={po} po={po} from={invoice.id} />)}

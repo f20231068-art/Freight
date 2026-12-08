@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, CircleCheck, CircleDashed, Lock, Minus, UserCheck, X } from "lucide-react";
+import { Check, CircleCheck, CircleDashed, Lock, Minus, UserCheck, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -8,6 +8,7 @@ import { CHOICE, ConfirmChoice } from "../components/ConfirmChoice";
 import { PoLink } from "../components/PoLink";
 import { StatusPill } from "../components/StatusPill";
 import { money, when } from "../format";
+import { Back } from "../nav";
 import { useStore } from "../store";
 import type { Action, Group, GroupOption, Invoice } from "../types";
 
@@ -98,7 +99,7 @@ function Member({
             {fate.word}
           </span>
         ) : (
-          <StatusPill status={invoice.status} />
+          <StatusPill status={invoice.status === "approved" && invoice.paidAt ? "paid" : invoice.status} />
         )}
       </div>
 
@@ -238,9 +239,9 @@ export function Compare() {
     return (
       <div className="p-5">
         <h1 className="text-[20px] font-bold">{loaded ? "That group is not here" : "Loading"}</h1>
-        <Link to="/duplicates" className="btn mt-3">
-          Back to Duplicates
-        </Link>
+        <div className="mt-3">
+          <Back to="/duplicates" label="Duplicates" />
+        </div>
       </div>
     );
 
@@ -254,9 +255,7 @@ export function Compare() {
   return (
     <div className="px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Link to="/duplicates" className="btn btn-sm">
-          <ArrowLeft size={14} aria-hidden /> Duplicates
-        </Link>
+        <Back to="/duplicates" label="Duplicates" />
         <h1 className="text-[20px] font-bold">{group.vendor}: same invoice twice?</h1>
         <span className="rounded-full bg-stop-tint px-2.5 py-0.5 text-[12px] font-semibold text-stop">
           {LABEL[group.label]}
@@ -292,9 +291,11 @@ export function Compare() {
             </button>
           )}
           {done.waiting && done.by === me && <span className="w-full text-[12px]">Switch the name at the top right to a different person to approve.</span>}
-          <Link to={next ? `/duplicates/${next.id}` : "/duplicates"} className="btn btn-sm">
-            {next ? "Next group" : "Back to Duplicates"}
-          </Link>
+          {next && (
+            <Link to={`/duplicates/${next.id}`} replace className="btn btn-sm">
+              Next group
+            </Link>
+          )}
         </motion.div>
       ) : (
         <div className="panel mt-3 px-4 py-3">

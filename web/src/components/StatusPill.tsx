@@ -1,10 +1,12 @@
-import { CircleCheck, CircleDashed, CircleX, Copy, Eye, LoaderCircle, Replace, TriangleAlert } from "lucide-react";
+import { Banknote, CircleCheck, CircleDashed, CircleX, Copy, Eye, LoaderCircle, Replace, TriangleAlert } from "lucide-react";
 import type { Status } from "../types";
 
 export const STATUS = {
   ready: { word: "Ready to process", Icon: CircleDashed, tone: "bg-idle-tint text-idle" },
   processing: { word: "Processing", Icon: LoaderCircle, tone: "bg-idle-tint text-idle" },
   approved: { word: "Approved", Icon: CircleCheck, tone: "bg-ok-tint text-ok" },
+  // Blue, so that money gone is never mistaken for money only approved.
+  paid: { word: "Paid", Icon: Banknote, tone: "bg-interstate-tint text-interstate" },
   review: { word: "Needs review", Icon: Eye, tone: "bg-need-tint text-need" },
   exception: { word: "Exception", Icon: TriangleAlert, tone: "bg-need-tint text-need" },
   failed: { word: "Could not process", Icon: CircleX, tone: "bg-stop-tint text-stop" },

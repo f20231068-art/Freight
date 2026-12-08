@@ -1,16 +1,18 @@
-import { ArrowLeft, Check, Download, History, Pencil, Plus, TriangleAlert } from "lucide-react";
+import { Check, Download, History, Pencil, Plus, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { StatusPill } from "../components/StatusPill";
+import { useFilters } from "../filters";
 import { day, isNegative, money, percent, subtractMoney, when } from "../format";
+import { Back, useRememberList } from "../nav";
 import { useStore } from "../store";
 import type { Invoice, PurchaseOrder } from "../types";
 
 /** Paid, approved but unpaid, reserved, and what is left, as one bar. */
 function Usage({ order }: { order: PurchaseOrder }) {
   const parts = [
-    { value: order.paid, tone: "bg-ok", label: "Cleared" },
-    { value: order.unpaid, tone: "bg-interstate", label: "Approved, not cleared" },
+    { value: order.paid, tone: "bg-interstate", label: "Cleared" },
+    { value: order.unpaid, tone: "bg-ok", label: "Approved, not cleared" },
     { value: order.reserved, tone: "bg-need", label: "Reserved" },
   ];
   return (
@@ -47,9 +49,10 @@ function expiry(order: PurchaseOrder): { words: string; tone: string } {
 
 export function PurchaseOrders() {
   const { pos, loaded } = useStore();
+  const filter = useFilters();
   const [params] = useSearchParams();
   const query = (params.get("q") ?? "").toLowerCase();
-  const rows = pos.filter((p) => `${p.po} ${p.vendor}`.toLowerCase().includes(query));
+  const rows = pos.filter((p) => filter.order(p) && `${p.po} ${p.vendor}`.toLowerCase().includes(query));
   const grid =
     "xl:grid xl:grid-cols-[80px_minmax(120px,1.3fr)_100px_100px_100px_90px_110px_112px] xl:items-center xl:gap-x-3";
 
@@ -77,7 +80,7 @@ export function PurchaseOrders() {
         </div>
         {rows.length === 0 && (
           <p className="px-4 py-10 text-center">
-            {!loaded ? "Loading" : query ? "No purchase order matches your search." : "No purchase orders yet."}
+            {!loaded ? "Loading" : query || filter.active ? "No purchase order matches your search and filters." : "No purchase orders yet."}
           </p>
         )}
         <ul>
@@ -214,6 +217,7 @@ export function PurchaseOrderPage() {
   const [params] = useSearchParams();
   const { invoices, pos, loaded } = useStore();
   const order = pos.find((p) => p.po === po);
+  useRememberList(order?.invoices.map((i) => i.id) ?? []);
 
   if (!order)
     return (
@@ -229,8 +233,8 @@ export function PurchaseOrderPage() {
   const ends = expiry(order);
   const tiles: { label: string; value: string; note: string; dot?: string; tone?: string }[] = [
     { label: "Approved", value: money(order.approved), note: `PO value, ${order.basis === "gross" ? "with" : "before"} tax` },
-    { label: "Cleared", value: money(order.paid), note: "Approved and paid", dot: "bg-ok" },
-    { label: "Approved, not cleared", value: money(order.unpaid), note: "Waiting for payment", dot: "bg-interstate" },
+    { label: "Cleared", value: money(order.paid), note: "Approved and paid", dot: "bg-interstate" },
+    { label: "Approved, not cleared", value: money(order.unpaid), note: "Waiting for payment", dot: "bg-ok" },
     { label: "Reserved", value: money(order.reserved), note: "Still under review", dot: "bg-need" },
     { label: "Left", value: money(order.available), note: "Can still be billed", dot: "bg-edge" },
     { label: "Expires", value: day(order.validTill), note: ends.words, tone: ends.tone },
@@ -256,9 +260,7 @@ export function PurchaseOrderPage() {
   return (
     <div className="px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Link to="/purchase-orders" className="btn btn-sm">
-          <ArrowLeft size={14} aria-hidden /> Purchase orders
-        </Link>
+        <Back to={from ? `/invoices/${from.id}` : "/purchase-orders"} label={from ? "Invoice" : "Purchase orders"} />
         <h1 className="text-[20px] font-bold">{order.po}</h1>
         <span className={`text-[13px] ${order.ended ? "text-stop" : "text-slate"}`}>
           {order.ended ? "Past its expiry date" : STATE[order.status]}
@@ -384,7 +386,7 @@ export function PurchaseOrderPage() {
                       </Link>
                       <span className="text-[12px] text-slate">{i.counted ? COUNTED[i.counted] : "Not counted"}</span>
                     </span>
-                    <StatusPill status={i.status} />
+                    <StatusPill status={i.counted === "paid" ? "paid" : i.status} />
                     <span className="money">{money(i.amount)}</span>
                   </li>
                 ))}

@@ -6,7 +6,9 @@ import { typing } from "../components/Shell";
 import { MailStatus } from "../components/MailStatus";
 import { PoLink } from "../components/PoLink";
 import { StatusPill } from "../components/StatusPill";
+import { shownStatus, useFilters } from "../filters";
 import { money, sumMoney, when } from "../format";
+import { useRememberList, useView } from "../nav";
 import { useStore } from "../store";
 import type { Invoice, Status } from "../types";
 
@@ -27,6 +29,7 @@ const VIEWS: { key: string; label: string; match: (s: Status) => boolean }[] = [
   { key: "needs", label: "Needs you", match: (s) => NEEDS_YOU.includes(s) },
   { key: "ready", label: "Ready", match: (s) => s === "ready" || s === "processing" },
   { key: "done", label: "Done", match: (s) => CLOSED.includes(s) },
+  { key: "paid", label: "Paid", match: (s) => s === "paid" },
 ];
 
 const GRID =
@@ -52,9 +55,11 @@ function Progress({ invoice }: { invoice: Invoice }) {
 }
 
 export function Inbox({ queue }: { queue: Queue }) {
-  const { invoices, send, loaded } = useStore();
+  const { invoices: everything, send, loaded } = useStore();
+  const filter = useFilters();
+  const invoices = everything.filter(filter.invoice);
   const [params] = useSearchParams();
-  const [view, setView] = useState("all");
+  const [view, setView] = useView("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState(-1);
   const navigate = useNavigate();
@@ -63,7 +68,8 @@ export function Inbox({ queue }: { queue: Queue }) {
 
   const inQueue = invoices.filter((i) => !only || only.includes(i.status));
   const active = VIEWS.find((v) => v.key === view)!;
-  const rows = inQueue.filter((i) => (queue !== "inbox" || active.match(i.status)) && matches(i, query));
+  const rows = inQueue.filter((i) => (queue !== "inbox" || active.match(shownStatus(i))) && matches(i, query));
+  useRememberList(rows.map((i) => i.id));
   // A duplicate group is one decision, and only one of its copies can ever be paid.
   const waiting = invoices.filter(
     (i, n) =>
@@ -145,7 +151,7 @@ export function Inbox({ queue }: { queue: Queue }) {
                 <motion.span layoutId="view" className="absolute inset-0 rounded-control border border-rule bg-paper" />
               )}
               <span className="relative">
-                {v.label} <span className="money text-slate">{invoices.filter((i) => v.match(i.status)).length}</span>
+                {v.label} <span className="money text-slate">{invoices.filter((i) => v.match(shownStatus(i))).length}</span>
               </span>
             </button>
           ))}
@@ -168,7 +174,9 @@ export function Inbox({ queue }: { queue: Queue }) {
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
             <Search size={20} strokeWidth={1.75} className="text-slate" aria-hidden />
-            <p>{!loaded ? "Loading" : query ? `No invoice matches “${query}”.` : empty}</p>
+            <p>
+              {!loaded ? "Loading" : query ? `No invoice matches “${query}”.` : filter.active ? "No invoice matches the filters." : empty}
+            </p>
           </div>
         ) : (
           <ul>
@@ -186,7 +194,8 @@ export function Inbox({ queue }: { queue: Queue }) {
                   >
                     <div
                       onClick={(e) => {
-                        if (!(e.target as HTMLElement).closest("a,button,input,label")) navigate(`/invoices/${invoice.id}`);
+                        if ((e.target as HTMLElement).closest("a,button,input,label")) return;
+                        navigate(invoice.status === "held" ? `/duplicates/${invoice.group}` : `/invoices/${invoice.id}`);
                       }}
                       className={`grid cursor-pointer grid-cols-[28px_minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-dock xl:py-2.5 ${GRID} ${
                         selected.has(invoice.id) ? "bg-interstate-tint hover:bg-interstate-tint" : ""
@@ -223,7 +232,7 @@ export function Inbox({ queue }: { queue: Queue }) {
                         {invoice.poMethod === "inferred" && <span className="block text-[12px] text-slate">inferred</span>}
                       </span>
                       <span className="max-xl:order-3 max-xl:col-start-2">
-                        <StatusPill status={invoice.status} />
+                        <StatusPill status={shownStatus(invoice)} />
                         {invoice.status === "processing" && <Progress invoice={invoice} />}
                       </span>
                       <span className="min-w-0 text-[13px] leading-snug text-slate xl:line-clamp-2 max-xl:order-5 max-xl:col-span-2 max-xl:col-start-2" title={invoice.reason}>

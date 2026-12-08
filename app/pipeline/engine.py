@@ -101,7 +101,9 @@ class Pipeline:
             session.flush()
             return run.id
 
-    def _step(self, session, run_id, stage, status, found=None, started=None) -> None:
+    def _step(
+        self, session, run_id, stage, status, found=None, started=None, rules=(), notes=()
+    ) -> None:
         step = session.scalars(
             select(RunStep).where(RunStep.run_id == run_id, RunStep.stage == stage)
         ).first()
@@ -109,7 +111,12 @@ class Pipeline:
             step = RunStep(run_id=run_id, stage=stage, status=status)
             session.add(step)
         step.status = status
-        step.output_json = {"found": found}
+        step.output_json = {
+            "found": found,
+            # What this step raised, for the invoice's log.
+            "rules": [{"id": r["id"], "text": r["text"]} for r in rules],
+            "notes": list(notes),
+        }
         if started is not None:
             step.duration_ms = max(1, int((time.perf_counter() - started) * 1000))
         session.flush()
@@ -160,15 +167,28 @@ class Pipeline:
         """False when the stage ended the run. A stop is committed with what the stage wrote."""
         started = time.perf_counter()
         invoice = session.get(Invoice, invoice_id)
+        before, noted = len(context["findings"]), len(context["notes"])
         try:
             found = getattr(self, f"_s{stage}")(session, invoice, context)
         except Stop as stop:
             self._apply_stop(session, invoice, stop)
-            self._step(session, run_id, stage, "flagged", stop.found, started)
+            raised = stop.view.get("rules", [])
+            self._step(session, run_id, stage, "flagged", stop.found, started, raised)
             self._finish(session, run_id, "stopped")
             return False
         status = "flagged" if context.pop("flag", False) else "done"
-        self._step(session, run_id, stage, status, found, started)
+        # The decision step lists every rule behind the outcome.
+        raised = (invoice.view or {}).get("rules", []) if stage == 13 else None
+        self._step(
+            session,
+            run_id,
+            stage,
+            status,
+            found,
+            started,
+            context["findings"][before:] if raised is None else raised,
+            context["notes"][noted:],
+        )
         return True
 
     def _finish(self, session, run_id, status) -> None:

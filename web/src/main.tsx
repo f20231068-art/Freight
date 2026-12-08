@@ -9,10 +9,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
+import { FilterProvider } from "./filters";
 import { Approved } from "./screens/Approved";
 import { Compare } from "./screens/Compare";
 import { Duplicates } from "./screens/Duplicates";
 import { Inbox } from "./screens/Inbox";
+import { Logs } from "./screens/Logs";
 import { NotBuilt } from "./screens/NotBuilt";
 import { PoForm } from "./screens/PoForm";
 import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
@@ -26,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
     <MotionConfig reducedMotion="user" transition={{ duration: 0.22, ease: "easeOut" }}>
       <BrowserRouter>
         <StoreProvider>
+          <FilterProvider>
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<Inbox key="inbox" queue="inbox" />} />
@@ -37,6 +40,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="rejected" element={<Rejected />} />
               <Route path="invoices" element={<Inbox key="all" queue="all" />} />
               <Route path="invoices/:id" element={<Workspace />} />
+              <Route path="invoices/:id/logs" element={<Logs />} />
               <Route path="purchase-orders" element={<PurchaseOrders />} />
               <Route path="purchase-orders/new" element={<PoForm />} />
               <Route path="purchase-orders/:po" element={<PurchaseOrderPage />} />
@@ -48,6 +52,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
+          </FilterProvider>
         </StoreProvider>
       </BrowserRouter>
     </MotionConfig>

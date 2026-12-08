@@ -1,9 +1,11 @@
 import { Banknote, CircleCheck, Clock, Download, PauseCircle } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { PayButton } from "../components/PayButton";
 import { PoLink } from "../components/PoLink";
+import { useFilters } from "../filters";
 import { money, sumMoney, when } from "../format";
+import { useRememberList, useView } from "../nav";
 import { useStore } from "../store";
 import type { Invoice } from "../types";
 import { matches } from "./Inbox";
@@ -37,16 +39,18 @@ function download(rows: Invoice[]) {
 }
 
 export function Approved() {
-  const { invoices, groups, send } = useStore();
-  const [view, setView] = useState("all");
+  const { invoices, groups } = useStore();
+  const filter = useFilters();
+  const [view, setView] = useView("all");
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const query = params.get("q") ?? "";
 
   const approved = invoices
-    .filter((i) => i.status === "approved")
+    .filter((i) => i.status === "approved" && filter.invoice(i))
     .sort((a, b) => (b.approvedAt ?? "").localeCompare(a.approvedAt ?? ""));
   const rows = approved.filter(VIEWS.find((v) => v.key === view)!.match).filter((i) => matches(i, query));
+  useRememberList(rows.map((i) => i.id));
   const due = approved.filter((i) => !i.paidAt);
   const onHold = groups.filter(
     (g) => !g.decision && g.members.some((m) => invoices.find((i) => i.id === m.id && i.status === "held" && i.approvedAt)),
@@ -74,7 +78,7 @@ export function Approved() {
         {summary.map(({ label, list, Icon }) => (
           <div key={label} className="px-4 py-3">
             <dt className="flex items-center gap-1.5 text-[13px] text-slate">
-              <Icon size={15} strokeWidth={1.75} aria-hidden /> {label}
+              <Icon size={15} strokeWidth={1.75} className={label === "Paid" ? "text-interstate" : ""} aria-hidden /> {label}
             </dt>
             <dd className="money mt-0.5 font-display text-[20px] font-bold">
               {money(sumMoney(list.map(payable)))}
@@ -128,7 +132,7 @@ export function Approved() {
         </div>
         {rows.length === 0 ? (
           <p className="px-4 py-10 text-center">
-            {query ? `No approved invoice matches “${query}”.` : "Nothing here yet."}
+            {query ? `No approved invoice matches “${query}”.` : filter.active ? "Nothing matches the filters." : "Nothing here yet."}
           </p>
         ) : (
           <ul>
@@ -147,14 +151,10 @@ export function Approved() {
                   <span className="money text-right text-[14px] font-medium max-lg:order-2">{money(payable(i))}</span>
                   <span className="max-lg:order-4 max-lg:text-right">{approver(i)}</span>
                   <span className="flex flex-wrap items-center gap-2 max-lg:order-6 max-lg:justify-end">
-                    {!i.paidAt && (
-                      <button className="btn btn-sm" onClick={() => send(`/api/invoices/${i.id}/paid`, {}, "Marked as paid")}>
-                        Mark paid
-                      </button>
-                    )}
+                    {!i.paidAt && <PayButton invoice={i} small />}
                     <span
                       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
-                        i.paidAt ? "bg-ok-tint text-ok" : "bg-idle-tint text-idle"
+                        i.paidAt ? "bg-interstate-tint text-interstate" : "bg-ok-tint text-ok"
                       }`}
                     >
                       {i.paidAt ? <Banknote size={13} aria-hidden /> : <Clock size={13} aria-hidden />}

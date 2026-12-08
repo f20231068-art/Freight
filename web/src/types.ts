@@ -2,6 +2,7 @@ export type Status =
   | "ready"
   | "processing"
   | "approved"
+  | "paid"
   | "review"
   | "exception"
   | "failed"

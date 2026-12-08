@@ -1,7 +1,8 @@
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Back, previousPage } from "../nav";
 import { useStore } from "../store";
 import type { PurchaseOrder, TermKey } from "../types";
 
@@ -107,13 +108,14 @@ function Editor({ order }: { order?: PurchaseOrder }) {
           order ? "PUT" : "POST",
         );
         setSaving(false);
-        if (saved) navigate(`/purchase-orders/${saved.po}`);
+        // The form leaves the history, so Back never reopens a saved form.
+        if (!saved) return;
+        if (order && previousPage() === order.po) navigate(-1);
+        else navigate(`/purchase-orders/${saved.po}`, { replace: true });
       }}
     >
       <div className="flex flex-wrap items-center gap-3">
-        <Link to={order ? `/purchase-orders/${order.po}` : "/purchase-orders"} className="btn btn-sm">
-          <ArrowLeft size={14} aria-hidden /> Back
-        </Link>
+        <Back to={order ? `/purchase-orders/${order.po}` : "/purchase-orders"} label={order ? order.po : "Purchase orders"} />
         <h1 className="text-[20px] font-bold">{order ? `Edit ${order.po}` : "New purchase order"}</h1>
       </div>
 

@@ -201,7 +201,7 @@ def test_approve_pay_and_no_reversal_after_payment(world):
     world.post(f"{url}/approve", expect=409, reason="")
     world.post(f"{url}/approve", reason="Rate agreed by phone")
     assert world.po("PO-5710")["unpaid"] == "2650.00"
-    world.post(f"{url}/paid")
+    world.post(f"{url}/paid", password="zampcasestudy")
     assert world.po("PO-5710")["paid"] == "2650.00"
     world.post(f"{url}/reverse", expect=409, reason="Too late")
 
@@ -285,3 +285,31 @@ def test_changes_need_a_user(world):
         me = session.scalars(select(User).where(User.name == "Priya")).one()
         with pytest.raises(actions.Refused):
             actions.save_po(session, {"po": "PO-1", "approved": "-5"}, me)
+
+
+def test_marking_as_paid_needs_the_password(world):
+    one = world.invoice("LSD-2207")["id"]
+    url = f"/api/invoices/{one}/paid"
+    for body in ({}, {"password": "guess"}):
+        response = world.client.post(url, json=body, headers={"X-User": "Priya"})
+        assert response.status_code == 403
+    assert world.invoice("LSD-2207")["paidAt"] is None
+    response = world.client.post(
+        url, json={"password": "zampcasestudy"}, headers={"X-User": "Priya"}
+    )
+    assert response.status_code == 200
+    assert world.invoice("LSD-2207")["paidAt"]
+
+
+def test_the_log_tells_what_happened_at_each_step(world):
+    one = world.invoice("INV-1041")["id"]
+    log = world.client.get(f"/api/invoices/{one}/logs").json()
+    assert [s["name"] for s in log["steps"]][:2] == ["Intake", "File checks"]
+    steps = {s["name"]: s for s in log["steps"]}
+    assert ["How it arrived", "Uploaded"] in steps["Intake"]["facts"]
+    read = steps["Reading"]["tables"][0]["rows"]
+    assert any(row[0] == "Invoice number" and row[1] == "INV-1041" for row in read)
+    assert steps["Tolerance and balance"]["rules"]  # the over-run is on the step that found it
+    assert steps["Approval"]["rules"]
+    assert any(e["what"] == "Uploaded" for e in log["events"])
+    assert "bank" not in str(log["steps"][4]).lower()

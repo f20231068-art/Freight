@@ -55,8 +55,7 @@ def _text_match(line: InvoiceLine, charge_type: str, candidates) -> POLine | Non
     compatible = [
         c
         for c in candidates
-        if ct.contains(mine, ct.words(c.description))
-        or ct.contains(ct.words(c.description), mine)
+        if ct.contains(mine, ct.words(c.description)) or ct.contains(ct.words(c.description), mine)
     ]
     return compatible[0] if len(compatible) == 1 else None
 

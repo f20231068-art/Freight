@@ -53,9 +53,9 @@ is imported and processed; other attachments are left out and named on the Inbox
 | Screen | What it does |
 | --- | --- |
 | Inbox, Data review, Exceptions | The work queues. Process, confirm uncertain values, approve, reject |
-| Invoice | The 14 stages, the original page, the decision and what the PO covers |
+| Invoice | The original page, the decision and what the PO covers; **Open logs** shows all 14 stages |
 | Duplicates | Both originals side by side, why they were flagged, and which to keep |
-| Approved | Ready to pay or paid, mark as paid, CSV export |
+| Approved | Ready to pay or paid, mark as paid (asks for the payment password), CSV export |
 | Rejected | Rejected, duplicate and superseded invoices, the reason, and a note for the vendor |
 | Purchase orders | Approved, cleared, approved but not cleared, reserved, left and expiry; rules; create, edit, download PDF |
 

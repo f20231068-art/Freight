@@ -126,7 +126,8 @@ class MailIntake:
     def seconds_until_due(self) -> float:
         if self._tried is None:
             return 0.0
-        return max(0.0, self._tried + self.every_minutes * 60 - time.monotonic())
+        every = self.every_minutes * 60
+        return min(every, max(0.0, self._tried + every - time.monotonic()))
 
     def status(self) -> dict:
         connected = mailbox.read_state(self.folder)

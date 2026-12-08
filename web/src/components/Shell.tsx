@@ -23,8 +23,10 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useTrail } from "../nav";
 import { useStore } from "../store";
 import type { Status } from "../types";
+import { FilterMenu } from "./FilterMenu";
 import { UploadPanel } from "./UploadPanel";
 
 const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inbox; count?: Status }[] }[] = [
@@ -56,6 +58,8 @@ const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inb
     ],
   },
 ];
+
+const LISTS = ["/", "/data-review", "/exceptions", "/duplicates", "/approved", "/rejected", "/invoices", "/purchase-orders"];
 
 export const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
@@ -151,9 +155,15 @@ export function Shell() {
     };
   }, []);
 
+  const trail = useTrail();
+
   const search = (value: string) => {
-    const to = pathname.startsWith("/invoices") ? "/invoices" : pathname;
-    navigate({ pathname: to, search: value ? `?q=${encodeURIComponent(value)}` : "" }, { replace: true });
+    // On a list, search it. From a single record, open the matching list and keep a way back.
+    const list = LISTS.includes(pathname) ? pathname : pathname.startsWith("/purchase-orders") ? "/purchase-orders" : "/invoices";
+    const next = new URLSearchParams(list === pathname ? params : undefined);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    navigate({ pathname: list, search: next.toString() }, { replace: list === pathname });
   };
 
   return (
@@ -182,7 +192,7 @@ export function Shell() {
       </AnimatePresence>
 
       <div className="flex min-h-0 min-w-0 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-rule bg-paper px-3 sm:px-5">
+        <header className="flex h-14 shrink-0 items-center gap-1.5 sm:gap-3 border-b border-rule bg-paper px-3 sm:px-5">
           <button className="btn size-9 px-0 lg:hidden pointer-coarse:size-11" aria-label="Open menu" onClick={() => setMenu(true)}>
             <Menu size={18} aria-hidden />
           </button>
@@ -198,7 +208,7 @@ export function Shell() {
             />
             <kbd className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-edge bg-paper px-1.5 text-[11px] text-slate sm:block">/</kbd>
           </label>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             <p className="hidden items-center gap-1.5 text-[13px] text-slate md:flex" aria-live="polite">
               {running > 0 && (
                 <>
@@ -207,13 +217,14 @@ export function Shell() {
                 </>
               )}
             </p>
-            <button className="btn btn-primary" onClick={() => setUploading([])}>
+            <FilterMenu />
+            <button className="btn btn-primary max-sm:px-2" onClick={() => setUploading([])}>
               <Upload size={16} aria-hidden />
               <span className="max-sm:sr-only">Upload invoices</span>
             </button>
             <label className="flex items-center">
               <span className="sr-only">Working as</span>
-              <select className="input w-32 max-sm:w-20" value={me} onChange={(e) => setMe(e.target.value)} title="Working as">
+              <select className="input w-32 max-sm:w-16" value={me} onChange={(e) => setMe(e.target.value)} title="Working as">
                 {users.map((u) => (
                   <option key={u.name} value={u.name}>
                     {u.name}, {u.role}
@@ -228,7 +239,7 @@ export function Shell() {
             <WifiOff size={15} aria-hidden /> The server cannot be reached. What you see may be out of date.
           </p>
         )}
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto">
+        <main id="main" {...trail} className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>

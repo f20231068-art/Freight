@@ -50,7 +50,7 @@ is rightly held as a duplicate.
 
 ## 4. Records (30 s)
 
-- **Approved:** mark one as paid, then show it move from *not cleared* to *cleared* on its PO.
+- **Approved:** mark one as paid (password `zampcasestudy`), then show it move from *not cleared* to *cleared* on its PO.
 - **Rejected:** the reason and a note ready to send to the vendor.
 
 ## If something goes wrong

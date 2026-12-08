@@ -4,6 +4,7 @@ Changes require the X-User header, which a page on another site cannot send with
 grant that is never given.
 """
 
+import hmac
 import io
 import threading
 from contextlib import asynccontextmanager
@@ -19,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, text
 
 from app import po_pdf
-from app.api import views
+from app.api import logs, views
 from app.db import make_engine, read_session, write_session
 from app.enums import InvoiceStatus, UserRole
 from app.external import Redactor
@@ -177,8 +178,27 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
         }
         if action not in handlers:
             raise HTTPException(404, "No such action.")
+        if action == "paid":
+            check_payment_password(invoice_id, str(body.get("password", "")), x_user)
         # A reopened invoice is read again from the start.
         return act(x_user, handlers[action], "process" if action == "reopen" else "recheck")
+
+    def check_payment_password(invoice_id: int, given: str, x_user: str | None) -> None:
+        right = settings.payment_password.get_secret_value()
+        if hmac.compare_digest(given.encode(), right.encode()):
+            return
+        with write_session(engine) as session:
+            me = user(session, x_user)
+            actions.audit(session, me, "mark_paid_refused", "invoice", invoice_id, "wrong password")
+        raise HTTPException(403, "That password is not right.")
+
+    @app.get("/api/invoices/{invoice_id}/logs")
+    def invoice_logs(invoice_id: int):
+        with read_session(engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            if invoice is None:
+                raise HTTPException(404, "No such invoice.")
+            return logs.invoice_logs(session, invoice)
 
     @app.get("/api/invoices/{invoice_id}/file")
     def invoice_file(invoice_id: int):

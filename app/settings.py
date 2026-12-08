@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     gmail_client_secret_path: Path | None = None
     gmail_mailbox: str | None = None
 
+    # Asked for before an invoice is marked as paid. A shared demo password, not a sign-in.
+    payment_password: SecretStr = SecretStr("zampcasestudy")
     bank_fingerprint_key: SecretStr = SecretStr("dev-only-change-me")
 
 

@@ -61,7 +61,5 @@ class Redactor:
                 "fingerprint": self.fingerprint(number),
             }
         if isinstance(value, str):
-            return _IN_TEXT.sub(
-                lambda m: f"{m['label']}****{_canonical(m['number'])[-4:]}", value
-            )
+            return _IN_TEXT.sub(lambda m: f"{m['label']}****{_canonical(m['number'])[-4:]}", value)
         return value

@@ -21,6 +21,7 @@ Status colours carry status and nothing else (U6), always with an icon and a wor
 | Status | Text | Tint |
 | --- | --- | --- |
 | Approved | `#0F6B43` | `#E5F4EC` |
+| Paid | `#1F55C4` (Interstate) | Interstate tint |
 | Needs you | `#8F4B00` | `#FDF0DC` |
 | Rejected, duplicate | `#B02E26` | `#FCEAE8` |
 | Running, waiting | `#4C5C70` | `#ECF0F4` |
@@ -36,7 +37,7 @@ Status colours carry status and nothing else (U6), always with an icon and a wor
 
 ```
 ┌──────────┬──────────────────────────────────────────────┐
-│ Work     │  search ........................  Upload  P  │
+│ Work     │  search ......  Reset  Filter  Upload  P  │
 │  Inbox   ├──────────────────────────────────────────────┤
 │  Review  │  Inbox                         views         │
 │ Records  │  ▢ vendor      invoice   amount  status  why │
@@ -44,12 +45,14 @@ Status colours carry status and nothing else (U6), always with an icon and a wor
 └──────────┴──────────────────────────────────────────────┘
 
 Invoice workspace
-┌───────────┬────────────────────────┬────────────────────┐
-│ Route     │ invoice page with      │ decision           │
-│ ●─ Intake │ highlighted evidence   │ why, and actions   │
-│ ●─ Read   │                        │ fields             │
-│ ◉─ PO     │                        │ PO balance         │
-└───────────┴────────────────────────┴────────────────────┘
+┌────────────────────────────────┬────────────────────┐
+│ invoice page with              │ decision           │
+│ highlighted evidence           │ why, and actions   │
+│                                │ fields             │
+│                                │ PO balance         │
+└────────────────────────────────┴────────────────────┘
+
+Logs (new tab): the 14 steps, each opening in place, then the timeline
 ```
 
 Left aligned. Tables are tables, not cards. Radius shows hierarchy: 6px controls, 10px panels,
@@ -57,16 +60,15 @@ full for status pills. Shadows only on things that float (menus, toasts, dialogs
 
 ## The one memorable thing
 
-**The route.** The 14 pipeline stages are drawn as stops on a shipment route: stops fill as they
-pass, the current one pulses, and a held invoice stops at a flagged stop with the line ahead dashed.
-Everything around it stays quiet.
+**Evidence.** Pointing at a value highlights where it sits on the original page. The 14 pipeline
+stages are kept off the invoice page and live in its log, one step at a time.
 
 ## Motion
 
 - 150 ms for hover and press, 220 ms for panels and rows, ease-out.
-- Motion answers an action or shows a change: a stage completing, a row selected, a decision
+- Motion answers an action or shows a change: a log step opening, a row selected, a decision
   replaced, evidence highlighted when its field is pointed at.
-- One orchestrated moment: the route filling during a run. No entrance animation on every section.
+- No entrance animation on every section.
 - `prefers-reduced-motion` removes movement and keeps the state changes.
 
 ## Icons
@@ -79,7 +81,7 @@ Lucide, 16px in rows and 18px in navigation, 1.75 stroke. An icon never replaces
 | --- | --- | --- |
 | Indigo accent, Inter | Interstate blue, Overpass + Plex | Indigo and Inter say nothing about freight |
 | KPI cards above the inbox | A one-line summary of what needs you | The analyst came to work a queue |
-| Pipeline as numbered checklist | A route with stops | It is a sequence, and a familiar one in freight |
+| Pipeline beside every invoice | Behind Open logs | The analyst came to decide, not to watch the machine |
 | Cards for each field group | Ruled sections in one panel | Identical cards hide hierarchy |
 
 ## Quality floor

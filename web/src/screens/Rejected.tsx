@@ -1,26 +1,31 @@
-import { ClipboardCopy, CircleX, Copy, Replace } from "lucide-react";
+import { ClipboardCopy } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ReasonButton } from "../components/ReasonButton";
 import { StatusPill } from "../components/StatusPill";
+import { useFilters } from "../filters";
 import { money, sumMoney, when } from "../format";
+import { useRememberList, useView } from "../nav";
 import { useStore } from "../store";
 import { matches } from "./Inbox";
 
 const VIEWS = [
-  { key: "rejected", label: "Rejected", Icon: CircleX },
-  { key: "duplicate", label: "Duplicates", Icon: Copy },
-  { key: "superseded", label: "Superseded", Icon: Replace },
+  { key: "rejected", label: "Rejected", means: "Turned down. The vendor has to send a corrected invoice." },
+  { key: "duplicate", label: "Duplicates", means: "A repeat you threw out because you kept the earlier copy." },
+  { key: "superseded", label: "Superseded", means: "An earlier version you replaced by keeping the newer one." },
 ] as const;
 
 /** Everything that will not be paid, why, and what to tell the vendor. */
 export function Rejected() {
-  const { invoices, send, notify } = useStore();
-  const [view, setView] = useState<(typeof VIEWS)[number]["key"]>("rejected");
+  const { invoices: everything, send, notify } = useStore();
+  const filter = useFilters();
+  const invoices = everything.filter(filter.invoice);
+  const [view, setView] = useView("rejected");
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const query = params.get("q") ?? "";
   const rows = invoices.filter((i) => i.status === view && matches(i, query));
+  useRememberList(rows.map((i) => i.id));
 
   return (
     <div className="px-3 py-4 sm:px-5 sm:py-5">
@@ -43,6 +48,8 @@ export function Rejected() {
         ))}
       </div>
 
+      <p className="mt-2 text-[13px]">{VIEWS.find((v) => v.key === view)!.means}</p>
+
       {rows.length > 0 && (
         <p className="money mt-2 text-[13px] text-slate">
           {money(sumMoney(rows.map((i) => i.amount)))} not paid across {rows.length} {rows.length === 1 ? "invoice" : "invoices"}.
@@ -55,7 +62,11 @@ export function Rejected() {
         ) : (
           <ul className="divide-y divide-rule">
             {rows.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-start gap-x-5 gap-y-2 px-4 py-3">
+              <li
+                key={i.id}
+                onClick={(e) => !(e.target as HTMLElement).closest("a,button,blockquote,dialog,label") && navigate(`/invoices/${i.id}`)}
+                className="flex cursor-pointer flex-wrap items-start gap-x-5 gap-y-2 px-4 py-3 transition-colors hover:bg-dock"
+              >
                 <div className="w-52 min-w-0">
                   <p className="truncate font-medium">{i.vendor === i.file ? "Vendor not read" : i.vendor}</p>
                   <p className="truncate text-[13px]">
