@@ -1,5 +1,4 @@
 import {
-  Building2,
   ChartColumn,
   Check,
   CircleAlert,
@@ -48,7 +47,6 @@ const NAV: { group: string; items: Item[] }[] = [
       { to: "/rejected", label: "Rejected", Icon: CircleX },
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
-      { to: "/vendors", label: "Vendors", Icon: Building2, later: true },
     ],
   },
   {

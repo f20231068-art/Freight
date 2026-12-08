@@ -55,7 +55,7 @@ is imported and processed; other attachments are left out and named on the Inbox
 | Inbox, Data review, Exceptions | The work queues. Process, confirm uncertain values, approve, reject |
 | Invoice | The original page, the decision and what the PO covers; **Open logs** shows all 14 stages |
 | Duplicates | Both originals side by side, why they were flagged, and which to keep |
-| Approved | Ready to pay or paid, mark as paid (asks for the payment password), CSV export |
+| Approved | Ready to pay or paid, mark as paid (AP lead only, with the payment password), CSV export |
 | Rejected | Rejected, duplicate and superseded invoices, the reason, and a note for the vendor |
 | Purchase orders | Approved, cleared, approved but not cleared, reserved, left and expiry; rules; create, edit, download PDF |
 
@@ -68,7 +68,8 @@ ledger and the audit log are append-only.
   act as anyone. It listens on this computer only. Do not expose it.
 - PDF only, by upload or from one Gmail inbox. No draft replies or labels in Gmail.
 - Accuracy has not been measured on real invoices. The demo files are generated and fictional.
-- Vendors, Overview, and Rules and audit screens are not built.
+- Overview, and Rules and audit screens are not built. There is no vendor screen: a vendor is added
+  when you save a purchase order for them.
 
 ## Tests
 

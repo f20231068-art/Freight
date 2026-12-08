@@ -179,18 +179,23 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
         if action not in handlers:
             raise HTTPException(404, "No such action.")
         if action == "paid":
-            check_payment_password(invoice_id, str(body.get("password", "")), x_user)
+            check_may_pay(invoice_id, str(body.get("password", "")), x_user)
         # A reopened invoice is read again from the start.
         return act(x_user, handlers[action], "process" if action == "reopen" else "recheck")
 
-    def check_payment_password(invoice_id: int, given: str, x_user: str | None) -> None:
+    def check_may_pay(invoice_id: int, given: str, x_user: str | None) -> None:
+        """An analyst never marks as paid; the lead does, with the payment password."""
         right = settings.payment_password.get_secret_value()
-        if hmac.compare_digest(given.encode(), right.encode()):
-            return
         with write_session(engine) as session:
             me = user(session, x_user)
-            actions.audit(session, me, "mark_paid_refused", "invoice", invoice_id, "wrong password")
-        raise HTTPException(403, "That password is not right.")
+            if me.role != UserRole.LEAD:
+                why, detail = "not the lead", "Only the AP lead can mark an invoice as paid."
+            elif not hmac.compare_digest(given.encode(), right.encode()):
+                why, detail = "wrong password", "That password is not right."
+            else:
+                return
+            actions.audit(session, me, "mark_paid_refused", "invoice", invoice_id, why)
+        raise HTTPException(403, detail)
 
     @app.get("/api/invoices/{invoice_id}/logs")
     def invoice_logs(invoice_id: int):

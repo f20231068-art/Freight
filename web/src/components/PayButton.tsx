@@ -4,14 +4,23 @@ import { money } from "../format";
 import { useStore } from "../store";
 import type { Invoice } from "../types";
 
-/** Marking as paid asks for the payment password; the server checks it. */
+/** Only the AP lead marks as paid, with the payment password; the server checks both. */
 export function PayButton({ invoice, small }: { invoice: Invoice; small?: boolean }) {
-  const { send } = useStore();
+  const { send, users, me } = useStore();
+  const lead = users.some((u) => u.name === me && u.role === "lead");
   const dialog = useRef<HTMLDialogElement>(null);
   const [password, setPassword] = useState("");
   const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
   const name = invoice.number ?? invoice.file;
+
+  // An analyst gets no button at all. In a table row, the status beside it is enough.
+  if (!lead)
+    return small ? null : (
+      <p className="flex w-full items-center gap-2 text-body text-slate">
+        <Lock size={15} aria-hidden /> Only the AP lead can mark this as paid.
+      </p>
+    );
 
   return (
     <>

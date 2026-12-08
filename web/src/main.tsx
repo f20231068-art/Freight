@@ -45,7 +45,6 @@ createRoot(document.getElementById("root")!).render(
               <Route path="purchase-orders/new" element={<PoForm />} />
               <Route path="purchase-orders/:po" element={<PurchaseOrderPage />} />
               <Route path="purchase-orders/:po/edit" element={<PoForm />} />
-              <Route path="vendors" element={<NotBuilt title="Vendors" />} />
               <Route path="overview" element={<NotBuilt title="Overview" />} />
               <Route path="rules" element={<NotBuilt title="Rules and audit" />} />
               <Route path="settings" element={<Settings />} />

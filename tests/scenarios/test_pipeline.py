@@ -201,7 +201,7 @@ def test_approve_pay_and_no_reversal_after_payment(world):
     world.post(f"{url}/approve", expect=409, reason="")
     world.post(f"{url}/approve", reason="Rate agreed by phone")
     assert world.po("PO-5710")["unpaid"] == "2650.00"
-    world.post(f"{url}/paid", password="zampcasestudy")
+    world.post(f"{url}/paid", user="Asha", password="zampcasestudy")
     assert world.po("PO-5710")["paid"] == "2650.00"
     world.post(f"{url}/reverse", expect=409, reason="Too late")
 
@@ -287,16 +287,15 @@ def test_changes_need_a_user(world):
             actions.save_po(session, {"po": "PO-1", "approved": "-5"}, me)
 
 
-def test_marking_as_paid_needs_the_password(world):
+def test_only_the_lead_marks_as_paid_and_only_with_the_password(world):
     one = world.invoice("LSD-2207")["id"]
     url = f"/api/invoices/{one}/paid"
-    for body in ({}, {"password": "guess"}):
-        response = world.client.post(url, json=body, headers={"X-User": "Priya"})
-        assert response.status_code == 403
+    right = {"password": "zampcasestudy"}
+    for who, body in (("Priya", right), ("Sam", right), ("Asha", {}), ("Asha", {"password": "no"})):
+        response = world.client.post(url, json=body, headers={"X-User": who})
+        assert response.status_code == 403, (who, body)
     assert world.invoice("LSD-2207")["paidAt"] is None
-    response = world.client.post(
-        url, json={"password": "zampcasestudy"}, headers={"X-User": "Priya"}
-    )
+    response = world.client.post(url, json=right, headers={"X-User": "Asha"})
     assert response.status_code == 200
     assert world.invoice("LSD-2207")["paidAt"]
 
