@@ -940,7 +940,7 @@ def _add_guesses(session, invoice, po, result, findings) -> None:
         f"“{rows[c.line_index].description[:60]}” looks like "
         f"“{po_lines[c.guess]}” ({c.sure:.0%} sure)"
         for c in result.line_checks
-        if c.guess in po_lines and c.line_index < len(rows)
+        if c.guess in po_lines and c.sure >= 0.4 and c.line_index < len(rows)
     ]
     for item in findings:
         if item["id"] == "PO_LINE_UNVERIFIED" and hints:
