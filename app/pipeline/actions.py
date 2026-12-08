@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import ledger, tax_rules
-from app.enums import Channel, GroupStatus, InvoiceStatus, POStatus, UserRole
+from app.enums import Channel, GroupStatus, InvoiceStatus, POStatus, UserRole, VendorStatus
 from app.extraction import normalise as n
 from app.extraction.schema import Value
 from app.models import (
@@ -602,6 +602,141 @@ def add_vendor(session, name: str, user: User) -> Vendor:
         session.flush()
         audit(session, user, "add_vendor", "vendor", vendor.id, "added", name=vendor.name)
     return vendor
+
+
+_DOMAIN = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$")
+_REGISTRATIONS = (
+    # field, column, label, digits allowed
+    ("mc", "mc_number", "MC number", (4, 8)),
+    ("usdot", "usdot_number", "USDOT number", (5, 8)),
+    ("ein", "ein", "Tax ID (EIN)", (9, 9)),
+)
+
+
+def _digits_only(value) -> str:
+    return re.sub(r"\D", "", str(value or ""))
+
+
+def save_vendor(
+    session, form: dict, user: User, fingerprint, existing: int | None = None, recheck=False
+) -> list[int]:
+    """D-81: the AP lead adds or changes an approved vendor. A bank account number is never
+    stored: only its keyed fingerprint and last four digits. Returns invoices to check again."""
+    _need_reason(str(form.get("reason") or ""))
+    if user.role != UserRole.LEAD:
+        raise Refused("Only the AP lead can add or change vendors.")
+    name = " ".join(str(form.get("name") or "").split())[:200]
+    if not normalise_name(name):
+        raise Refused("A vendor name is required.")
+    same_name = find_vendor(session, name)
+    if existing is None:
+        if same_name:
+            raise Refused(f"{same_name.name} is already a vendor.")
+        vendor = Vendor(name=name)
+        session.add(vendor)
+        session.flush()
+        before = {}
+    else:
+        vendor = session.get(Vendor, existing)
+        if vendor is None:
+            raise Refused("There is no such vendor.")
+        if same_name and same_name.id != vendor.id:
+            raise Refused(f"{same_name.name} is already a vendor.")
+        before = _vendor_record(session, vendor)
+    others = [v for v in session.scalars(select(Vendor)) if v.id != vendor.id]
+
+    status = str(form.get("status") or "active")
+    if status not in {s.value for s in VendorStatus}:
+        raise Refused("Status must be active, blocked or inactive.")
+    vendor.name, vendor.status = name, VendorStatus(status)
+    for key, column, label, (low, high) in _REGISTRATIONS:
+        raw = str(form.get(key) or "").strip()
+        digits = _digits_only(raw)
+        if raw and not low <= len(digits) <= high:
+            size = f"{low}" if low == high else f"{low} to {high}"
+            raise Refused(f"{label} must have {size} digits.")
+        clash = next(
+            (v for v in others if digits and _digits_only(getattr(v, column)) == digits), None
+        )
+        if clash:
+            raise Refused(f"{clash.name} already has {label} {digits}.")
+        setattr(vendor, column, digits or None)
+    domain = str(form.get("domain") or "").strip().lower().removeprefix("www.")
+    domain = domain.split("@")[-1]
+    if domain and not _DOMAIN.match(domain):
+        raise Refused("Email domain should look like lonestardrayage.com.")
+    vendor.web_domain = domain or None
+    vendor.remit_to = str(form.get("remitTo") or "").strip()[:1000] or None
+    vendor.tax_exempt = bool(form.get("taxExempt"))
+    vendor.allow_po_inference = bool(form.get("allowInference"))
+    bank = _digits_only(form.get("bankAccount")) if form.get("bankAccount") else ""
+    if form.get("bankAccount") and not 6 <= len(bank) <= 17:
+        raise Refused("A bank account number has 6 to 17 digits.")
+    if bank:
+        vendor.bank_hash, vendor.bank_last4 = fingerprint(bank), bank[-4:]
+    elif form.get("clearBank"):
+        vendor.bank_hash = vendor.bank_last4 = None
+
+    wanted = []
+    for alias in form.get("aliases") or []:
+        alias = " ".join(str(alias).split())[:200]
+        if normalise_name(alias) and alias not in wanted and alias != name:
+            wanted.append(alias)
+    current = {
+        a.alias: a
+        for a in session.scalars(select(VendorAlias).where(VendorAlias.vendor_id == vendor.id))
+    }
+    for alias, row in current.items():
+        if alias not in wanted:
+            session.delete(row)
+    for alias in wanted:
+        if alias not in current:
+            session.add(VendorAlias(vendor_id=vendor.id, alias=alias, source="person"))
+    session.flush()
+
+    after = _vendor_record(session, vendor)
+    changed = {k: [before.get(k), v] for k, v in after.items() if before.get(k) != v}
+    audit(
+        session,
+        user,
+        "add_vendor" if existing is None else "change_vendor",
+        "vendor",
+        vendor.id,
+        str(form["reason"]),
+        changed=changed,
+    )
+    if not recheck:
+        return []
+    # Invoices held because their vendor was unknown or blocked may now go through.
+    again = []
+    held = select(Invoice).where(Invoice.status == InvoiceStatus.EXCEPTION)
+    for invoice in session.scalars(held):
+        fired = {r["id"] for r in (invoice.view or {}).get("rules", [])}
+        if fired & {"VENDOR_UNKNOWN", "VENDOR_BLOCKED"}:
+            ledger.release_all(session, invoice, user.name)
+            invoice.status = InvoiceStatus.QUEUED
+            again.append(invoice.id)
+    return again
+
+
+def _vendor_record(session, vendor: Vendor) -> dict:
+    """What the audit log keeps of a vendor: the bank only as its last four digits."""
+    aliases = sorted(
+        session.scalars(select(VendorAlias.alias).where(VendorAlias.vendor_id == vendor.id))
+    )
+    return {
+        "name": vendor.name,
+        "status": str(vendor.status),
+        "aliases": aliases,
+        "mc": vendor.mc_number,
+        "usdot": vendor.usdot_number,
+        "ein": vendor.ein,
+        "domain": vendor.web_domain,
+        "remit_to": vendor.remit_to,
+        "bank": f"ending {vendor.bank_last4}" if vendor.bank_hash else None,
+        "tax_exempt": vendor.tax_exempt,
+        "allow_inference": vendor.allow_po_inference,
+    }
 
 
 TERM_KEYS = (

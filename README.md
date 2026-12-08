@@ -72,6 +72,7 @@ is imported and processed; other attachments are left out and named on the Inbox
 | Approved | Ready to pay or paid, mark as paid (AP lead only, with the payment password), CSV export |
 | Rejected | Rejected, duplicate and superseded invoices, the reason, and a note for the vendor |
 | Purchase orders | Approved, cleared, approved but not cleared, reserved, left and expiry; rules; create, edit, download PDF |
+| Vendors | Approved vendors, their other names, MC, USDOT, tax ID, domain and bank (last 4 only); the AP lead adds or changes them and can recheck bills held for an unknown vendor |
 | Tax rules | When sales tax is expected, by charge and state; the AP lead edits them and can recheck held invoices |
 
 Everything is saved in SQLite (`var/app.db`), with original files in `var/storage/`. The money
@@ -87,8 +88,7 @@ ledger and the audit log are append-only.
   states. Tax rates are checked only against a maximum, not the rate due where the work was done.
 - Real documents have been tried only in small numbers; no accuracy rate is claimed. The demo
   files are generated and fictional.
-- There is no overview, audit or vendor screen. The audit log is in the database and each invoice's
-  log; a vendor is added when you save a purchase order for them.
+- There is no overview or audit screen. The audit log is in the database and each invoice's log.
 
 ## Tests
 

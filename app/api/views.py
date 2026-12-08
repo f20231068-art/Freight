@@ -20,6 +20,7 @@ from app.models import (
     RunStep,
     User,
     Vendor,
+    VendorAlias,
 )
 from app.pipeline import actions, data, groups
 from app.pipeline.engine import STAGES
@@ -398,6 +399,65 @@ def tax_rules_view(session, checking: bool) -> dict:
             for r in history
         ]
         + [{"version": 0, "by": None, "reason": "As written in docs/TAX_RULES.md", "at": None}],
+    }
+
+
+def vendors_view(session) -> dict:
+    """D-81: the approved vendors, what identifies each, and names held as unknown."""
+    aliases: dict[int, list[str]] = {}
+    for row in session.scalars(select(VendorAlias).order_by(VendorAlias.alias)):
+        aliases.setdefault(row.vendor_id, []).append(row.alias)
+    pos: dict[int, list[PurchaseOrder]] = {}
+    for po in session.scalars(select(PurchaseOrder)):
+        pos.setdefault(po.vendor_id, []).append(po)
+    invoices: dict[int, list[Invoice]] = {}
+    unknown: dict[str, list[str]] = {}
+    for invoice in session.scalars(select(Invoice).order_by(Invoice.id.desc())):
+        if invoice.vendor_id:
+            invoices.setdefault(invoice.vendor_id, []).append(invoice)
+        elif invoice.status == InvoiceStatus.EXCEPTION:
+            fired = {r["id"] for r in (invoice.view or {}).get("rules", [])}
+            read = data.current_fields(session, invoice.id).get("vendor_name")
+            if "VENDOR_UNKNOWN" in fired and read and read.text:
+                unknown.setdefault(read.text, []).append(str(invoice.id))
+    rows = []
+    for v in session.scalars(select(Vendor).order_by(Vendor.name)):
+        mine = invoices.get(v.id, [])
+        approved = [i for i in mine if i.status == InvoiceStatus.APPROVED]
+        rows.append(
+            {
+                "id": str(v.id),
+                "name": v.name,
+                "status": str(v.status),
+                "aliases": aliases.get(v.id, []),
+                "mc": v.mc_number,
+                "usdot": v.usdot_number,
+                "ein": v.ein,
+                "domain": v.web_domain,
+                "remitTo": v.remit_to,
+                "bankLast4": v.bank_last4 if v.bank_hash else None,
+                "taxExempt": v.tax_exempt,
+                "allowInference": v.allow_po_inference,
+                "openPos": sum(
+                    str(p.status) in ("open", "partially_billed") for p in pos.get(v.id, [])
+                ),
+                "pos": len(pos.get(v.id, [])),
+                "invoices": len(mine),
+                "held": sum(
+                    i.status in (InvoiceStatus.EXCEPTION, InvoiceStatus.DATA_REVIEW) for i in mine
+                ),
+                "approvedTotal": text(
+                    sum((i.approved_amount or Decimal(0) for i in approved), Decimal("0.00"))
+                ),
+                "lastInvoice": iso(max((i.created_at for i in mine), default=None)),
+            }
+        )
+    return {
+        "vendors": rows,
+        "unknown": [
+            {"name": name, "invoices": ids}
+            for name, ids in sorted(unknown.items(), key=lambda x: (-len(x[1]), x[0].lower()))
+        ],
     }
 
 

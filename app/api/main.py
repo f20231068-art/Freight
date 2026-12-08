@@ -296,6 +296,33 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
             ),
         )
 
+    # --- vendors (D-81) -------------------------------------------------------------------------
+
+    @app.get("/api/vendors")
+    def get_vendors():
+        with read_session(engine) as session:
+            return views.vendors_view(session)
+
+    fingerprint = Redactor(settings.bank_fingerprint_key.get_secret_value()).fingerprint
+
+    @app.post("/api/vendors")
+    def add_vendor(body: dict = Body(...), x_user: str | None = Header(None)):
+        return act(
+            x_user,
+            lambda s, u: actions.save_vendor(
+                s, body, u, fingerprint, None, bool(body.get("recheck"))
+            ),
+        )
+
+    @app.put("/api/vendors/{vendor_id}")
+    def change_vendor(vendor_id: int, body: dict = Body(...), x_user: str | None = Header(None)):
+        return act(
+            x_user,
+            lambda s, u: actions.save_vendor(
+                s, body, u, fingerprint, vendor_id, bool(body.get("recheck"))
+            ),
+        )
+
     # --- duplicate groups -----------------------------------------------------------------------
 
     def group_number(label: str) -> int:

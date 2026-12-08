@@ -215,10 +215,12 @@ A fact that two of our vendors share (a factoring company's bank, a broker's MC 
 domain) proves nothing and is not used. When a person confirms with **Same company as**, the name read
 is saved as an alias and matches by name from then on.
 
-**Where the facts come from.** Each vendor's facts are learned from its approved bills (automatic or by
-a person), and only fill what is empty: never overwritten. A number is learned only when the page shows
-one value for it; a domain only when it looks like the vendor's name, so ours beside it is not taken.
-A vendor with no approved bill yet has no facts, so Jev's guess is always confirmed by a person.
+**Where the facts come from.** The AP lead can enter them on the **Vendors** screen, with a reason
+(audited; a bank number is kept only as a fingerprint and its last 4). Otherwise each vendor's facts are
+learned from its approved bills (automatic or by a person), and only fill what is empty: never
+overwritten. A number is learned only when the page shows one value for it; a domain only when it looks
+like the vendor's name, so ours beside it is not taken. A vendor with no facts yet, entered or learned,
+has Jev's guess always confirmed by a person.
 When a person approves a bill held because the bank details or registration numbers changed (after
 verifying it by phone), the vendor's record takes the new values, recorded in the audit log, so later
 bills are not held for the same change.
