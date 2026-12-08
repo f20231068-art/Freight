@@ -1,5 +1,4 @@
 import {
-  ChartColumn,
   Check,
   CircleAlert,
   CircleCheck,
@@ -13,7 +12,6 @@ import {
   Menu,
   Percent,
   ScanSearch,
-  ScrollText,
   Search,
   Settings,
   Upload,
@@ -48,13 +46,6 @@ const NAV: { group: string; items: Item[] }[] = [
       { to: "/rejected", label: "Rejected", Icon: CircleX },
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
-    ],
-  },
-  {
-    group: "Insight",
-    items: [
-      { to: "/overview", label: "Overview", Icon: ChartColumn, later: true },
-      { to: "/rules", label: "Rules and audit", Icon: ScrollText, later: true },
     ],
   },
   {

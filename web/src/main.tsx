@@ -15,7 +15,6 @@ import { Compare } from "./screens/Compare";
 import { Duplicates } from "./screens/Duplicates";
 import { Inbox } from "./screens/Inbox";
 import { Logs } from "./screens/Logs";
-import { NotBuilt } from "./screens/NotBuilt";
 import { PoForm } from "./screens/PoForm";
 import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
 import { Rejected } from "./screens/Rejected";
@@ -46,8 +45,6 @@ createRoot(document.getElementById("root")!).render(
               <Route path="purchase-orders/new" element={<PoForm />} />
               <Route path="purchase-orders/:po" element={<PurchaseOrderPage />} />
               <Route path="purchase-orders/:po/edit" element={<PoForm />} />
-              <Route path="overview" element={<NotBuilt title="Overview" />} />
-              <Route path="rules" element={<NotBuilt title="Rules and audit" />} />
               <Route path="tax-rules" element={<TaxRules />} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />

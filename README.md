@@ -33,7 +33,7 @@ does tax above 12% (15% on fuel). The AP lead can change the rules on the **Tax 
 check held invoices again. Set `CHECK_TAX=false` to turn it off.
 
 Upload the files in `demo_invoices/` to see each outcome. [docs/DEMO.md](docs/DEMO.md) is a
-walkthrough.
+walkthrough; [docs/WORKFLOW.md](docs/WORKFLOW.md) describes every step and rule in order.
 
 ## Invoices by email (optional)
 
@@ -87,8 +87,8 @@ ledger and the audit log are append-only.
   states. Tax rates are checked only against a maximum, not the rate due where the work was done.
 - Real documents have been tried only in small numbers; no accuracy rate is claimed. The demo
   files are generated and fictional.
-- Overview, and Rules and audit screens are not built. There is no vendor screen: a vendor is added
-  when you save a purchase order for them.
+- There is no overview, audit or vendor screen. The audit log is in the database and each invoice's
+  log; a vendor is added when you save a purchase order for them.
 
 ## Tests
 
