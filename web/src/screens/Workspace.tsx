@@ -125,12 +125,51 @@ function SameVendor({ invoice }: { invoice: Invoice }) {
   );
 }
 
+const TAX_REJECT_REASONS = ["Tax charged that we do not owe", "Tax missing", "Wrong tax rate", "Tax included but not stated"];
+
+/** Held for tax: set the amount before tax for the PO check, or accept the tax as shown. */
+function TaxDecision({ invoice }: { invoice: Invoice }) {
+  const { send } = useStore();
+  const url = `/api/invoices/${invoice.id}`;
+  const [amount, setAmount] = useState(invoice.beforeTax ?? invoice.amount ?? "");
+  return (
+    <div className="w-full rounded-control bg-dock p-3">
+      <h3 className="text-body font-semibold">Tax</h3>
+      <p className="mt-0.5 text-meta text-slate">
+        Total {money(invoice.amount)}
+        {invoice.tax ? `, sales tax read ${money(invoice.tax)}` : ", no sales tax read"}.{" "}
+        <Link to="/tax-rules" className="text-interstate underline underline-offset-2">
+          Tax rules
+        </Link>
+      </p>
+      <div className="mt-2 flex flex-wrap items-end gap-2">
+        <label className="text-body">
+          <span className="block text-slate">Amount before tax, compared with the PO</span>
+          <input className="input mt-1 w-40" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </label>
+        <ReasonButton
+          label="Use this amount"
+          reasons={["The prices include tax", "Vendor confirmed the amount", "Worked out from the page"]}
+          onChoose={(reason) => send(`${url}/tax-amount`, { amount, reason }, "Amount saved. Checking again.")}
+        />
+        <ReasonButton
+          label="Accept the tax as shown"
+          reasons={["Taxable in this state", "Not taxable: none is due", "Use tax will be accrued"]}
+          onChoose={(reason) => send(`${url}/tax-accept`, { reason }, "Tax accepted. Checking again.")}
+        />
+      </div>
+    </div>
+  );
+}
+
 function DecisionCard({ invoice }: { invoice: Invoice }) {
   const { send, notify } = useStore();
   const { Icon, tone } = STATUS[shownStatus(invoice)];
   const busy = invoice.status === "processing";
   const url = `/api/invoices/${invoice.id}`;
   const needsPo = invoice.rules.some((r) => r.id.startsWith("PO_NOT") || r.id === "VENDOR_UNKNOWN");
+  const taxHeld = invoice.status === "exception" && invoice.rules.some((r) => r.id.startsWith("TAX_"));
+  const rejectReasons = taxHeld ? [...TAX_REJECT_REASONS, ...REJECT_REASONS] : REJECT_REASONS;
   // Say each thing once: what the headline says is not repeated underneath.
   const more = invoice.rules.filter((r) => unsaid(`${r.text}.`, invoice.headline));
   const why = unsaid(invoice.why, invoice.headline, ...more.map((r) => r.text));
@@ -167,6 +206,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
       </AnimatePresence>
 
       <div className="flex flex-wrap gap-2 px-4 pb-3 empty:hidden">
+        {taxHeld && <TaxDecision key={invoice.id} invoice={invoice} />}
         {invoice.status === "exception" && <ChoosePo invoice={invoice} />}
         {invoice.status === "exception" && invoice.rules.some((r) => r.id === "VENDOR_UNKNOWN") && <SameVendor invoice={invoice} />}
         {(invoice.status === "ready" || invoice.status === "failed") && (
@@ -178,7 +218,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
           <ReasonButton primary shortcut="a" label="Approve" reasons={APPROVE_REASONS} onChoose={(reason) => send(`${url}/approve`, { reason }, "Approved")} />
         )}
         {(invoice.status === "exception" || invoice.status === "review" || invoice.status === "failed") && (
-          <ReasonButton shortcut="r" label="Reject" reasons={REJECT_REASONS} onChoose={(reason) => send(`${url}/reject`, { reason }, "Rejected")} />
+          <ReasonButton shortcut="r" label="Reject" reasons={rejectReasons} onChoose={(reason) => send(`${url}/reject`, { reason }, "Rejected")} />
         )}
         {invoice.status === "exception" && needsPo && (
           <Link className="btn" to={`/purchase-orders/new?vendor=${encodeURIComponent(invoice.vendor)}`}>

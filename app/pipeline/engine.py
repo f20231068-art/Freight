@@ -10,7 +10,7 @@ import io
 import tempfile
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -18,7 +18,7 @@ from pathlib import Path
 import pypdfium2
 from sqlalchemy import Engine, select
 
-from app import ledger
+from app import ledger, tax_rules
 from app.db import read_session, write_session
 from app.enums import InvoiceStatus, JobStatus, VendorStatus
 from app.external import Redactor
@@ -29,6 +29,7 @@ from app.llm import checks
 from app.models import File, Invoice, Job, PurchaseOrder, Run, RunStep, Vendor
 from app.pipeline import data, groups
 from app.pipeline.messages import VENDOR_REQUESTS, finding
+from app.rules.charge_types import classify
 from app.rules.duplicates import money, normalise_invoice_no
 from app.rules.po_checks import tolerance
 from app.rules.po_match import check_po, normalise_po_no
@@ -54,6 +55,13 @@ STAGES = (
     "Approval",
 )
 CHECKS_FROM = 5  # a re-run starts here and keeps what was read
+TAX_CASES = {
+    1: "tax charged, expected",
+    2: "tax charged, not expected",
+    3: "no tax, expected",
+    4: "no tax, not expected",
+    5: "tax likely included in the prices",
+}
 APPROVAL_LIMIT = Decimal("25000.00")  # D-33
 STALE_DAYS = 180
 
@@ -94,6 +102,7 @@ class Pipeline:
     document_ai: object | None = None
     judge: object | None = None
     signer: object | None = None
+    taxer: object | None = None
     today: Callable[[], date] = date.today
 
     # --- bookkeeping -----------------------------------------------------------------------
@@ -156,6 +165,8 @@ class Pipeline:
                     with write_session(self.engine) as session:
                         self._step(session, run_id, stage, "done", found, started)
                     continue
+                if stage == 7:
+                    context["tax"] = self._ask_tax(invoice_id)  # slow and remote: no lock held
                 with write_session(self.engine) as session:
                     if not self._run_stage(session, run_id, invoice_id, stage, context):
                         return
@@ -345,6 +356,36 @@ class Pipeline:
                 )
         except Exception:
             context["notes"].append("Jev was not available for a second look")
+
+    def _ask_tax(self, invoice_id: int):
+        """Gemini's reading of the tax rules and the pages: a TaxVerdict, the words of a failure,
+        or None when there is nothing to ask (the check is off, or a person has decided)."""
+        if self.taxer is None:
+            return None
+        with read_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            if _tax_decided(invoice):
+                return None
+            file = session.get(File, invoice.file_id)
+            fields = data.current_fields(session, invoice.id)
+            facts = {
+                "vendor": fields["vendor_name"].text if "vendor_name" in fields else None,
+                "invoice_number": invoice.invoice_no,
+                "subtotal": str(invoice.subtotal) if invoice.subtotal is not None else None,
+                "tax_amount": str(invoice.tax) if invoice.tax else None,
+                "total": str(invoice.total) if invoice.total is not None else None,
+                "charges": [
+                    {"description": x.description, "amount": str(x.amount)}
+                    for x in data.lines_of(session, invoice.id)
+                ],
+            }
+            rules = tax_rules.current(session).text
+        try:
+            # Bank details are blacked out first; if they cannot be located, nothing is sent.
+            hide = self.document_ai.private_areas(file.storage_path)
+            return self.taxer.look(Path(file.storage_path), hide, rules, facts)
+        except Exception as error:
+            return self.redactor(f"{type(error).__name__}: {error}")[:300]
 
     # --- reading the file ---------------------------------------------------------------------
 
@@ -652,14 +693,71 @@ class Pipeline:
             else:  # T8
                 problems.append(finding("MATH_TOTAL", lines_sum=lines_sum, tax=tax, total=total))
         invoice.tax_treatment, invoice.net_amount = treatment, net
+        problems += self._check_tax(session, invoice, context, lines, lines_sum)
         context["findings"] += problems
         if problems:
             context["flag"] = True
             return problems[0]["text"]
         if not lines:
-            return f"No line table; net {money(net)}"
+            return f"No line table; net {money(invoice.net_amount)}"
         words = {"separate": "added on top", "embedded": "included in the amounts", "none": "none"}
-        return f"Adds up to {money(total)}; tax {words[treatment]}"
+        return f"Adds up to {money(total)}; tax {words[invoice.tax_treatment]}"
+
+    def _check_tax(self, session, invoice, context, lines, lines_sum) -> list[dict]:
+        """D-76: Gemini names the case from the tax rules; these lines decide what it means."""
+        for override in reversed(invoice.overrides or []):
+            if override.get("net"):
+                net = Decimal(override["net"])
+                invoice.net_amount = net
+                # Prices with the tax inside: lines are put on the PO's basis before comparing.
+                inside = net != invoice.total and abs(lines_sum - invoice.total) <= 1
+                invoice.tax_treatment = "embedded" if inside else invoice.tax_treatment
+                context["notes"].append(
+                    f"Amount before tax set to {money(net)} by {override['by']}"
+                )
+                return []
+            if override.get("tax_ok"):
+                context["notes"].append(f"Tax accepted as shown by {override['by']}")
+                return []
+        verdict = context.get("tax")
+        if verdict is None:
+            return []
+        if isinstance(verdict, str):
+            context["notes"].append(f"Tax check did not run: {verdict}")
+            return [finding("TAX_UNCHECKED")]
+
+        found = []
+        if verdict.sure < checks.SURE:
+            found.append(
+                finding("TAX_UNSURE", case=TAX_CASES[verdict.case], pct=int(verdict.sure * 100))
+            )
+        elif verdict.case in (2, 3, 5):
+            found.append(
+                finding({2: "TAX_NOT_EXPECTED", 3: "TAX_MISSING", 5: "TAX_INCLUDED_UNSTATED"}[
+                    verdict.case
+                ])
+            )  # fmt: skip
+        read, seen = bool(invoice.tax), verdict.tax_shown >= 0.5
+        if read != seen:
+            which = (
+                "Gemini sees a tax amount that Sarvam did not read"
+                if seen
+                else "Sarvam read a tax amount that Gemini does not see"
+            )
+            found.append(finding("TAX_READINGS_DIFFER", which=which))
+        if invoice.tax_treatment == "embedded" and verdict.says_included < 0.5:
+            found.append(finding("TAX_NOT_ADDED", tax=invoice.tax))
+        if invoice.tax and invoice.net_amount and invoice.net_amount > 0:
+            rules = tax_rules.current(session)
+            fuel = any(classify(x.description) == "fuel" for x in lines)
+            limit = rules.fuel_max_rate if fuel else rules.max_rate
+            rate = invoice.tax / invoice.net_amount * 100
+            if rate > limit:
+                found.append(
+                    finding("TAX_RATE_HIGH", rate=f"{rate:.1f}", limit=f"{limit.normalize():f}")
+                )
+        context["notes"].append(f"Tax: {TAX_CASES[verdict.case]} ({verdict.sure:.0%} sure)")
+        return found
 
     def _s8(self, session, invoice, context):
         fields = data.current_fields(session, invoice.id)
@@ -724,6 +822,19 @@ class Pipeline:
                 break
         printed = fields.get("po_number")
         refs = data.refs_of(session, invoice.id)
+        lines = data.rule_lines(data.lines_of(session, invoice.id))
+        net, total = invoice.net_amount, invoice.total
+        if invoice.tax_treatment == "embedded" and net and total and net != total:
+            # Prices with the tax inside are compared with the PO's rates before tax.
+            share = net / total
+            lines = tuple(
+                replace(
+                    x,
+                    amount=_cents(x.amount * share) if x.amount is not None else None,
+                    unit_price=_cents(x.unit_price * share) if x.unit_price is not None else None,
+                )
+                for x in lines
+            )
         return RuleInvoice(
             vendor_id=str(invoice.vendor_id),
             net_amount=invoice.net_amount,
@@ -733,7 +844,7 @@ class Pipeline:
             reference_fields=tuple(refs),
             invoice_date=invoice.invoice_date,
             freight_refs=tuple(refs),
-            lines=data.rule_lines(data.lines_of(session, invoice.id)),
+            lines=lines,
         )
 
     def _check_po(self, session, invoice, judge):
@@ -946,6 +1057,15 @@ def _add_guesses(session, invoice, po, result, findings) -> None:
         if item["id"] == "PO_LINE_UNVERIFIED" and hints:
             more = f" and {len(hints) - 3} more" if len(hints) > 3 else ""
             item["text"] = f"Check against {po.po_no}: {'; '.join(hints[:3])}{more}"
+
+
+def _tax_decided(invoice) -> bool:
+    """A person has set the amount before tax or accepted the tax: Gemini is not asked."""
+    return any(o.get("net") or o.get("tax_ok") for o in invoice.overrides or [])
+
+
+def _cents(value: Decimal | None) -> Decimal | None:
+    return None if value is None else value.quantize(Decimal("0.01"))
 
 
 def _adds_up(extraction) -> bool:

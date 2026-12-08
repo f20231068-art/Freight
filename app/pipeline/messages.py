@@ -73,6 +73,34 @@ _SENTENCES: dict[str, tuple[str, str]] = {
     "DATE_FUTURE": ("The invoice is dated in the future", "date"),
     "DATE_STALE": ("The invoice is more than 180 days old", "date"),
     "TAX_ON_EXEMPT": ("A tax-exempt vendor has charged tax", "total"),
+    "TAX_NOT_EXPECTED": (
+        "Tax is charged, but the tax rules expect none on these charges",
+        "total",
+    ),
+    "TAX_MISSING": (
+        "No tax is charged, but the tax rules expect it: it may be inside the prices, "
+        "or use tax may be owed",
+        "total",
+    ),
+    "TAX_INCLUDED_UNSTATED": (
+        "The page says prices include tax but gives no amount: enter the amount before tax",
+        "total",
+    ),
+    "TAX_UNSURE": ("Check the tax: Gemini is only {pct}% sure it is {case}", "total"),
+    "TAX_UNCHECKED": ("The tax check did not run: check the tax on the page", "total"),
+    "TAX_READINGS_DIFFER": (
+        "{which}: check the tax on the page",
+        "total",
+    ),
+    "TAX_NOT_ADDED": (
+        "Tax of {tax} is shown but not added to the total, and the page does not say the "
+        "prices include it",
+        "total",
+    ),
+    "TAX_RATE_HIGH": (
+        "Tax is {rate}% of the amount before tax, above the {limit}% maximum",
+        "total",
+    ),
     "APPROVAL_LIMIT": ("Above {limit}: a lead has to approve it", "total"),
     "DUP_CERTAIN": ("Certain duplicate", "number"),
     "DUP_PROBABLE": ("Probable duplicate", "number"),

@@ -225,6 +225,8 @@ def sheets(today: date) -> tuple[dict, dict]:
             total="2020.00",
         ),
         "8-not-signed-LSD-2240": replace(drayage("LSD-2240", ago(1), "1"), mark=None),
+        # A carrier's haul with Texas sales tax added: the tax rules expect none.
+        "9-tax-on-a-haul-LSD-2245": replace(drayage("LSD-2245", ago(1), "1"), tax="111.38"),
     }
     return history, uploads
 
@@ -248,7 +250,7 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
     # Sarvam reads the history too when calls are live; otherwise the stand-in does.
     if settings.external_calls == "replay" or pipeline.document_ai is None:
         pipeline.document_ai = SampleReader(today)
-        pipeline.signer = None  # nothing is looked at offline
+        pipeline.signer = pipeline.taxer = None  # nothing is looked at offline
     pipeline.today = lambda: today
     worker = Worker(pipeline)
 

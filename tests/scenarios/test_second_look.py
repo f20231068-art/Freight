@@ -312,6 +312,11 @@ def test_tax_is_worked_out_from_the_arithmetic(world, tax, total, treatment, net
         row = session.get(Invoice, int(got["id"]))
         if treatment is None:
             assert {r["id"] for r in got["rules"]} == {"MATH_TOTAL"}
+        elif treatment == "embedded":
+            # The prices carry the tax: before tax they are below the PO rates, so it is held.
+            assert (row.tax_treatment, str(row.net_amount)) == (treatment, net)
+            assert got["status"] == "exception"
+            assert "RATE_MISMATCH" in {r["id"] for r in got["rules"]}
         else:
             assert (got["status"], row.tax_treatment, str(row.net_amount)) == (
                 "approved",

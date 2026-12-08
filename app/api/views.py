@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy import select
 
-from app import ledger
+from app import ledger, tax_rules
 from app.enums import GroupStatus, InvoiceStatus, JobStatus
 from app.models import (
     AuditLog,
@@ -15,6 +15,7 @@ from app.models import (
     Job,
     Message,
     PurchaseOrder,
+    Rule,
     Run,
     RunStep,
     User,
@@ -150,6 +151,8 @@ def invoice_view(session, invoice: Invoice) -> dict:
         # For mail, the address it came from.
         "uploadedBy": message.sender or (uploader.name if uploader else "System"),
         "amount": text(invoice.total),
+        "tax": text(invoice.tax),
+        "beforeTax": text(invoice.net_amount),
         "status": status,
         "po": po.po_no if po else None,
         "poMethod": invoice.po_match_method,
@@ -374,6 +377,27 @@ def po_view(session, po: PurchaseOrder, today: date) -> dict:
             {"at": iso(row.at), "actor": row.actor, "action": row.action, "reason": row.reason_code}
             for row in changes
         ],
+    }
+
+
+def tax_rules_view(session, checking: bool) -> dict:
+    rules = tax_rules.current(session)
+    history = session.scalars(
+        select(Rule).where(Rule.rule_id == tax_rules.RULE_ID).order_by(Rule.version.desc())
+    ).all()
+    held = session.scalars(select(Invoice.id).where(Invoice.status == InvoiceStatus.EXCEPTION))
+    return {
+        "text": rules.text,
+        "version": rules.version,
+        "maxRate": text(rules.max_rate),
+        "fuelMaxRate": text(rules.fuel_max_rate),
+        "checking": checking,
+        "held": len(held.all()),
+        "history": [
+            {"version": r.version, "by": r.changed_by, "reason": r.reason, "at": iso(r.active_from)}
+            for r in history
+        ]
+        + [{"version": 0, "by": None, "reason": "As written in docs/TAX_RULES.md", "at": None}],
     }
 
 

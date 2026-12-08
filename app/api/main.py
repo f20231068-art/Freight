@@ -28,6 +28,7 @@ from app.extraction.sarvam import SarvamExtractor
 from app.gmail.intake import MailIntake
 from app.llm.jev import JevJudge
 from app.llm.signature import SignatureCheck
+from app.llm.tax import TaxCheck
 from app.models import File, Invoice, PurchaseOrder, User
 from app.pipeline import actions
 from app.pipeline.engine import Pipeline
@@ -64,6 +65,7 @@ def build_pipeline(settings: Settings, engine) -> Pipeline:
         signer=SignatureCheck(settings)
         if settings.openrouter_api_key and settings.require_signature
         else None,
+        taxer=TaxCheck(settings) if settings.openrouter_api_key and settings.check_tax else None,
     )
 
 
@@ -182,6 +184,10 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
             "same-vendor": lambda s, u: actions.same_vendor(
                 s, invoice_id, u, str(body.get("vendor", "")), reason
             ),
+            "tax-amount": lambda s, u: actions.set_pre_tax(
+                s, invoice_id, u, str(body.get("amount", "")), reason
+            ),
+            "tax-accept": lambda s, u: actions.accept_tax(s, invoice_id, u, reason),
         }
         if action not in handlers:
             raise HTTPException(404, "No such action.")
@@ -266,6 +272,29 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
                 after=minutes,
             )
         return {"mail": mail.status()}
+
+    # --- tax rules ------------------------------------------------------------------------------
+
+    @app.get("/api/tax-rules")
+    def get_tax_rules():
+        with read_session(engine) as session:
+            return views.tax_rules_view(session, checking=pipeline_taxes())
+
+    def pipeline_taxes() -> bool:
+        return worker.pipeline.taxer is not None
+
+    @app.put("/api/tax-rules")
+    def put_tax_rules(body: dict = Body(...), x_user: str | None = Header(None)):
+        return act(
+            x_user,
+            lambda s, u: actions.save_tax_rules(
+                s,
+                u,
+                str(body.get("text", "")),
+                str(body.get("reason", "")),
+                bool(body.get("recheck")),
+            ),
+        )
 
     # --- duplicate groups -----------------------------------------------------------------------
 

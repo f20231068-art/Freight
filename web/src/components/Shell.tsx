@@ -11,6 +11,7 @@ import {
   Inbox,
   LoaderCircle,
   Menu,
+  Percent,
   ScanSearch,
   ScrollText,
   Search,
@@ -56,7 +57,13 @@ const NAV: { group: string; items: Item[] }[] = [
       { to: "/rules", label: "Rules and audit", Icon: ScrollText, later: true },
     ],
   },
-  { group: "", items: [{ to: "/settings", label: "Settings", Icon: Settings }] },
+  {
+    group: "",
+    items: [
+      { to: "/tax-rules", label: "Tax rules", Icon: Percent },
+      { to: "/settings", label: "Settings", Icon: Settings },
+    ],
+  },
 ];
 
 const LISTS = ["/", "/data-review", "/exceptions", "/duplicates", "/approved", "/rejected", "/invoices", "/purchase-orders"];

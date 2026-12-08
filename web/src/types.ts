@@ -85,6 +85,9 @@ export interface Invoice {
   /** For mail, the sender's address. */
   uploadedBy: string;
   amount: string | null;
+  /** Sales tax as read, and the amount before tax that is compared with the PO. */
+  tax: string | null;
+  beforeTax: string | null;
   status: Status;
   po: string | null;
   poMethod: string | null;

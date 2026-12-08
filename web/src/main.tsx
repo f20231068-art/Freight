@@ -20,6 +20,7 @@ import { PoForm } from "./screens/PoForm";
 import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
 import { Rejected } from "./screens/Rejected";
 import { Settings } from "./screens/Settings";
+import { TaxRules } from "./screens/TaxRules";
 import { Workspace } from "./screens/Workspace";
 import { StoreProvider } from "./store";
 
@@ -47,6 +48,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="purchase-orders/:po/edit" element={<PoForm />} />
               <Route path="overview" element={<NotBuilt title="Overview" />} />
               <Route path="rules" element={<NotBuilt title="Rules and audit" />} />
+              <Route path="tax-rules" element={<TaxRules />} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

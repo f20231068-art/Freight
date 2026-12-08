@@ -22,10 +22,15 @@ set it in your shell to change that. Stop the server before running `demo` again
 | --- | --- | --- |
 | Sarvam | Reads every PDF. Splits a file with several pages into its invoices, and gets the page text when Jev or the signature check needs it | The whole PDF, including any bank details; only the last four digits are stored |
 | Jev, via OpenRouter | Matches differently worded lines; checks before a rejection; takes a second look before approval | Line descriptions, page text and PO lines, bank numbers masked; no-retention providers requested |
-| Gemini Decision 1, via OpenRouter | Looks for a signature or stamp | A picture of each page, bank details blacked out; no training, but **zero retention is not available** |
+| Gemini Decision 1, via OpenRouter | Looks for a signature or stamp; reads the tax rules and chooses the tax case | A picture of each page, bank details blacked out, the tax rules and the values read; no training, but **zero retention is not available** |
 
 **Every invoice needs a signature or stamp on some page, or it is rejected.** Many genuine
 invoices carry neither: set `REQUIRE_SIGNATURE=false` to turn the check off.
+
+**Tax is checked against the [tax rules](docs/TAX_RULES.md).** Gemini says which of five cases
+applies; tax that is not expected, missing, or said to be inside the prices holds the invoice, and so
+does tax above 12% (15% on fuel). The AP lead can change the rules on the **Tax rules** screen and
+check held invoices again. Set `CHECK_TAX=false` to turn it off.
 
 Upload the files in `demo_invoices/` to see each outcome. [docs/DEMO.md](docs/DEMO.md) is a
 walkthrough.
@@ -67,6 +72,7 @@ is imported and processed; other attachments are left out and named on the Inbox
 | Approved | Ready to pay or paid, mark as paid (AP lead only, with the payment password), CSV export |
 | Rejected | Rejected, duplicate and superseded invoices, the reason, and a note for the vendor |
 | Purchase orders | Approved, cleared, approved but not cleared, reserved, left and expiry; rules; create, edit, download PDF |
+| Tax rules | When sales tax is expected, by charge and state; the AP lead edits them and can recheck held invoices |
 
 Everything is saved in SQLite (`var/app.db`), with original files in `var/storage/`. The money
 ledger and the audit log are append-only.
@@ -77,8 +83,8 @@ ledger and the audit log are append-only.
   act as anyone. It listens on this computer only. Do not expose it.
 - PDF only, by upload or from one Gmail inbox. No draft replies or labels in Gmail.
 - The signature check finds a mark. It cannot tell whose it is or whether they may sign.
-- Tax is proven from the totals only (added on top, included, or none). Tax rates are not checked,
-  and "prices include tax" with no amount is treated as no tax.
+- The tax rules are company policy written from public guidance, not tax advice, and cover only some
+  states. Tax rates are checked only against a maximum, not the rate due where the work was done.
 - Real documents have been tried only in small numbers; no accuracy rate is claimed. The demo
   files are generated and fictional.
 - Overview, and Rules and audit screens are not built. There is no vendor screen: a vendor is added
@@ -111,6 +117,7 @@ sample PDFs to Sarvam for real and compares each value with what was printed.
 | `GMAIL_CLIENT_SECRET_PATH`, `GMAIL_MAILBOX` | Email intake; both optional |
 | `GMAIL_DIR` | Where the sign-in files are kept; default `~/.freight-ap` |
 | `REQUIRE_SIGNATURE`, `SIGNATURE_MODEL` | Signature check; on by default |
+| `CHECK_TAX` | Tax check, with the same model; on by default |
 | `BANK_FINGERPRINT_KEY` | Comparing bank details without storing them |
 | `DATABASE_URL`, `STORAGE_DIR`, `CALL_CACHE_DIR` | Optional path overrides |
 
@@ -122,7 +129,8 @@ sample PDFs to Sarvam for real and compares each value with what was printed.
 | `app/rules/` | PO matching and allotment, line checks, tolerance, vendor matching, duplicates |
 | `app/gmail/` | Read-only email intake |
 | `app/extraction/` | Sarvam Document AI reads every PDF |
-| `app/llm/` | Jev's questions and the signature check; shapes recorded in `docs/api-probes/` |
+| `app/llm/` | Jev's questions, the signature check and the tax check; shapes recorded in `docs/api-probes/` |
+| `app/tax_rules.py` | The tax rules document and its versions |
 | `app/external/` | Cache by request hash, retries, bank-detail redaction |
 | `app/ledger.py`, `app/po_pdf.py` | PO money movements; the PO as a PDF |
 | `app/api/` | HTTP API and the screens' data |

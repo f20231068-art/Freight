@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import ledger
+from app import ledger, tax_rules
 from app.enums import Channel, GroupStatus, InvoiceStatus, POStatus, UserRole
 from app.extraction import normalise as n
 from app.extraction.schema import Value
@@ -304,6 +304,77 @@ def choose_po(session, invoice_id: int, user: User, po_no: str, reason: str) -> 
     invoice.status = InvoiceStatus.QUEUED
     audit(session, user, "choose_po", "invoice", invoice.id, reason, po=po.po_no)
     return [invoice.id]
+
+
+TAX_REJECT_REASONS = (
+    "Tax charged that we do not owe",
+    "Tax missing",
+    "Wrong tax rate",
+    "Tax included but not stated",
+)
+
+
+def set_pre_tax(session, invoice_id: int, user: User, amount: str, reason: str) -> list[int]:
+    """The amount before tax that is compared with the PO, as the person reads the page."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    value = n.money(str(amount))
+    if value is None or value <= 0:
+        raise Refused("Enter the amount before tax as a number, such as 1000.00.")
+    if invoice.total is not None and value > invoice.total:
+        raise Refused(
+            f"The amount before tax cannot be more than the total, {money(invoice.total)}."
+        )
+    before = str(invoice.net_amount) if invoice.net_amount is not None else None
+    invoice.overrides = [*(invoice.overrides or []), {"net": str(value), "by": user.name}]
+    ledger.release_all(session, invoice, user.name)
+    invoice.status = InvoiceStatus.QUEUED
+    audit(
+        session, user, "set_pre_tax", "invoice", invoice.id, reason, before=before, after=str(value)
+    )
+    return [invoice.id]
+
+
+def accept_tax(session, invoice_id: int, user: User, reason: str) -> list[int]:
+    """The tax as shown is right: the rest of the checks go on."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    invoice.overrides = [*(invoice.overrides or []), {"tax_ok": True, "by": user.name}]
+    ledger.release_all(session, invoice, user.name)
+    invoice.status = InvoiceStatus.QUEUED
+    audit(session, user, "accept_tax", "invoice", invoice.id, reason)
+    return [invoice.id]
+
+
+def save_tax_rules(session, user: User, text: str, reason: str, recheck: bool) -> list[int]:
+    """Only the AP lead. Held invoices are checked again if asked; approved ones never are."""
+    _need_reason(reason)
+    if user.role != UserRole.LEAD:
+        raise Refused("Only the AP lead can change the tax rules.")
+    before = tax_rules.current(session).version
+    try:
+        saved = tax_rules.save(session, text, user.name, reason)
+    except ValueError as error:
+        raise Refused(str(error)) from None
+    again = []
+    if recheck:
+        held = select(Invoice).where(Invoice.status == InvoiceStatus.EXCEPTION)
+        for invoice in session.scalars(held):
+            ledger.release_all(session, invoice, user.name)
+            invoice.status = InvoiceStatus.QUEUED
+            again.append(invoice.id)
+    audit(
+        session,
+        user,
+        "change_tax_rules",
+        "settings",
+        "tax_rules",
+        reason,
+        before=before,
+        after=saved.version,
+        rechecked=len(again),
+    )
+    return again
 
 
 EDITABLE = {

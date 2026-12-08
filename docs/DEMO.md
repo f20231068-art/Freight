@@ -34,6 +34,11 @@ are read and paid for again.
 | 6-quote-not-an-invoice | Rejected | A quote is not an invoice; Jev agreed before it was rejected |
 | 7-does-not-add-up-BR-310 | Exception | Lines do not make the total |
 | 8-not-signed-LSD-2240 | Rejected | No signature or stamp on any page |
+| 9-tax-on-a-haul-LSD-2245 | Exception | Sales tax on a carrier's haul, which the tax rules expect to be untaxed. Try **Accept the tax as shown**, or set the amount before tax |
+
+The **Tax rules** screen shows the document Gemini reads. As Asha, the AP lead, **Edit the rules**,
+for example replace the line starting "None yet" in section 12 with `Lone Star Drayage: tax expected`, give a
+reason, and save with the recheck box ticked: file 9 is checked again and approved.
 
 ### Optional: by email
 

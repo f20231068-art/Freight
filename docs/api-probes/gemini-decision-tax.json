@@ -1,0 +1,67 @@
+{
+  "checked": "2026-12-08",
+  "note": "Several questions and several page images in one request. Pages and rules shortened here.",
+  "request": {
+    "model": "google/gemini-decision-1",
+    "provider": {
+      "data_collection": "deny"
+    },
+    "state": [
+      "Tax rules:\n<docs/TAX_RULES.md>",
+      "Values read: tax_amount=none, total=1840.00",
+      "The invoice pages:",
+      {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,<page>",
+          "detail": "high"
+        }
+      }
+    ],
+    "questions": {
+      "case": {
+        "type": "choice",
+        "instructions": "Using section 7 of the tax rules, which case applies?",
+        "criteria": {
+          "case_1": "Tax charged, expected",
+          "case_2": "Tax charged, not expected",
+          "case_3": "No tax, expected",
+          "case_4": "No tax, not expected",
+          "case_5": "Tax likely included"
+        }
+      },
+      "tax_shown": {
+        "type": "noul",
+        "instructions": "Does the invoice show a sales tax amount above zero?"
+      }
+    }
+  },
+  "response": {
+    "model": "google/gemini-decision-1-20261111",
+    "answers": {
+      "case": {
+        "type": "choice",
+        "choice": "case_4",
+        "probabilities": {
+          "case_3": 0.00907004147237001,
+          "case_2": 0.006460848166463088,
+          "case_4": 0.9454250551081551,
+          "case_1": 0.002086596915983583,
+          "case_5": 0.03695745833702813
+        },
+        "confidence": 0.9454250551081551
+      },
+      "tax_shown": {
+        "type": "noul",
+        "noul": 0.04416622948745804,
+        "confidence": 0.9558337705125419
+      }
+    },
+    "usage": {
+      "input_tokens": 5839,
+      "output_tokens": 0,
+      "cost": 0.0005839
+    },
+    "provider": "Google AI Studio"
+  }
+}
