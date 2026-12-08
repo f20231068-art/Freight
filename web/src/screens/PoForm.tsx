@@ -61,8 +61,8 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <fieldset className="panel p-4 sm:p-5">
       <legend className="sr-only">{title}</legend>
-      <h2 className="text-[16px] font-bold">{title}</h2>
-      {hint && <p className="mt-0.5 text-[12px] text-slate">{hint}</p>}
+      <h2 className="text-section font-bold">{title}</h2>
+      {hint && <p className="mt-0.5 text-meta text-slate">{hint}</p>}
       <div className="mt-3">{children}</div>
     </fieldset>
   );
@@ -79,7 +79,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
     set("lines", form.lines.map((l, i) => (i === index ? { ...l, ...change } : l)));
 
   const field = (key: keyof Form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label className="block text-[13px]">
+    <label className="block text-body">
       <span className="mb-1 block font-medium">
         {label}
         {props.required && <span className="text-stop"> *</span>}
@@ -88,7 +88,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
     </label>
   );
   const toggle = (key: "rateCeilingOnly" | "requiresItemisation" | "singleShipment", label: string) => (
-    <label className="flex items-center gap-2 text-[13px]">
+    <label className="flex items-center gap-2 text-body">
       <input type="checkbox" className="size-4 accent-interstate" checked={form[key]} onChange={(e) => set(key, e.target.checked)} />
       {label}
     </label>
@@ -116,7 +116,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
     >
       <div className="flex flex-wrap items-center gap-3">
         <Back to={order ? `/purchase-orders/${order.po}` : "/purchase-orders"} label={order ? order.po : "Purchase orders"} />
-        <h1 className="text-[20px] font-bold">{order ? `Edit ${order.po}` : "New purchase order"}</h1>
+        <h1 className="text-title font-bold">{order ? `Edit ${order.po}` : "New purchase order"}</h1>
       </div>
 
       <Section title="Order">
@@ -135,15 +135,15 @@ function Editor({ order }: { order?: PurchaseOrder }) {
           {field("validFrom", "Valid from", { type: "date" })}
           {field("validTill", "Expiry date", { type: "date" })}
           {field("currency", "Currency", { maxLength: 3 })}
-          <label className="block text-[13px]">
-            <span className="mb-1 block font-medium">Amount is compared</span>
+          <label className="block text-body">
+            <span className="mb-1 block font-medium">Compare amounts</span>
             <select className="input w-full" value={form.basis} onChange={(e) => set("basis", e.target.value as "net" | "gross")}>
               <option value="net">Before tax</option>
               <option value="gross">Including tax</option>
             </select>
           </label>
           {order && (
-            <label className="block text-[13px]">
+            <label className="block text-body">
               <span className="mb-1 block font-medium">Status</span>
               <select className="input w-full" value={form.status} onChange={(e) => set("status", e.target.value as Form["status"])}>
                 <option value="open">Open</option>
@@ -168,7 +168,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
                   ["maxAmount", "Max amount", ""],
                 ] as const
               ).map(([key, label, span]) => (
-                <label key={key} className={`block text-[12px] text-slate ${span}`}>
+                <label key={key} className={`block text-meta text-slate ${span}`}>
                   <span className={index ? "sm:sr-only" : ""}>{label}</span>
                   <input className="input w-full text-ink" value={line[key]} onChange={(e) => setLine(index, { [key]: e.target.value })} />
                 </label>
@@ -191,16 +191,16 @@ function Editor({ order }: { order?: PurchaseOrder }) {
 
       <Section title="Rules" hint="What an invoice may do without a person looking at it.">
         <div className="grid gap-3 sm:grid-cols-3">
-          {field("rateThreshold", "Rate threshold %", { inputMode: "decimal" })}
-          {field("tolerancePct", "Over-run tolerance %", { inputMode: "decimal" })}
-          {field("toleranceCap", "Over-run cap amount", { inputMode: "decimal" })}
+          {field("rateThreshold", "Rate tolerance (%)", { inputMode: "decimal" })}
+          {field("tolerancePct", "Over-run allowed (%)", { inputMode: "decimal" })}
+          {field("toleranceCap", "Over-run cap (amount)", { inputMode: "decimal" })}
         </div>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
           {toggle("rateCeilingOnly", "Billing below the rate is fine")}
           {toggle("requiresItemisation", "Invoices must be itemised")}
           {toggle("singleShipment", "One shipment only")}
         </div>
-        <p className="mb-1.5 mt-4 text-[13px] font-medium">Extra charges allowed</p>
+        <p className="mb-1.5 mt-4 text-body font-medium">Extra charges allowed</p>
         <div className="flex flex-wrap gap-2">
           {EXTRAS.map((extra) => {
             const on = form.extras.includes(extra);
@@ -210,9 +210,9 @@ function Editor({ order }: { order?: PurchaseOrder }) {
                 key={extra}
                 aria-pressed={on}
                 onClick={() => set("extras", on ? form.extras.filter((x) => x !== extra) : [...form.extras, extra])}
-                className={`rounded-full border px-3 py-1 text-[12px] transition-colors pointer-coarse:py-3 ${on ? "border-interstate bg-interstate-tint font-medium" : "border-edge hover:bg-dock"}`}
+                className={`rounded-full border px-3 py-1 text-meta transition-colors pointer-coarse:py-3 ${on ? "border-interstate bg-interstate-tint font-medium" : "border-edge hover:bg-dock"}`}
               >
-                {extra.replaceAll("_", " ")}
+                {extra === "tonu" ? "TONU" : extra[0].toUpperCase() + extra.slice(1).replaceAll("_", " ")}
               </button>
             );
           })}
@@ -232,7 +232,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
           {field("refs", "Shipment references, comma separated")}
           {field("description", "Short description")}
         </div>
-        <label className="mt-3 block text-[13px]">
+        <label className="mt-3 block text-body">
           <span className="mb-1 block font-medium">Notes and special conditions</span>
           <textarea className="w-full rounded-control border border-edge px-3 py-2" rows={3} value={form.notes} onChange={(e) => set("notes", e.target.value)} />
         </label>
@@ -244,7 +244,7 @@ function Editor({ order }: { order?: PurchaseOrder }) {
           {order ? "Save changes" : "Create purchase order"}
         </button>
       </div>
-      {order && <p className="text-[12px] text-slate">Past decisions stay as they were. Use “Check again” on an invoice to apply the new values to it.</p>}
+      {order && <p className="text-meta text-slate">Past decisions stay as they were. Use “Check again” on an invoice to apply the new values to it.</p>}
     </form>
   );
 }

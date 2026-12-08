@@ -66,8 +66,7 @@ export function Approved() {
     <div className="px-3 py-4 sm:px-5 sm:py-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[28px] font-bold leading-tight">Approved</h1>
-          <p className="mt-0.5 text-slate">Everything cleared for payment, and what has been paid.</p>
+          <h1 className="text-page font-bold leading-tight">Approved</h1>
         </div>
         <button className="btn" disabled={!rows.length} onClick={() => download(rows)}>
           <Download size={15} aria-hidden /> Export CSV ({rows.length})
@@ -77,12 +76,12 @@ export function Approved() {
       <dl className="panel mt-4 grid divide-rule max-sm:divide-y sm:grid-cols-3 sm:divide-x">
         {summary.map(({ label, list, Icon }) => (
           <div key={label} className="px-4 py-3">
-            <dt className="flex items-center gap-1.5 text-[13px] text-slate">
+            <dt className="flex items-center gap-1.5 text-body text-slate">
               <Icon size={15} strokeWidth={1.75} className={label === "Paid" ? "text-interstate" : ""} aria-hidden /> {label}
             </dt>
-            <dd className="money mt-0.5 font-display text-[20px] font-bold">
+            <dd className="money mt-0.5 font-display text-title font-bold">
               {money(sumMoney(list.map(payable)))}
-              <span className="ml-2 font-sans text-[13px] font-normal text-slate">
+              <span className="ml-2 font-sans text-body font-normal text-slate">
                 {list.length} {list.length === 1 ? "invoice" : "invoices"}
               </span>
             </dd>
@@ -91,7 +90,7 @@ export function Approved() {
       </dl>
 
       {onHold.map((g) => (
-        <p key={g.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-panel bg-need-tint px-4 py-2.5 text-[13px] text-need">
+        <p key={g.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-panel bg-need-tint px-4 py-2.5 text-body text-need">
           <PauseCircle size={16} aria-hidden />
           <span>One approved invoice from {g.vendor} is on hold while a possible duplicate is checked.</span>
           <Link to={`/duplicates/${g.id}`} className="font-semibold underline underline-offset-2">
@@ -106,7 +105,7 @@ export function Approved() {
             key={v.key}
             aria-pressed={view === v.key}
             onClick={() => setView(v.key)}
-            className={`relative h-8 whitespace-nowrap rounded-control px-3 text-[13px] pointer-coarse:h-11 ${
+            className={`relative h-8 whitespace-nowrap rounded-control px-3 text-body pointer-coarse:h-11 ${
               view === v.key ? "font-semibold" : "text-slate hover:bg-paper"
             }`}
           >
@@ -121,7 +120,7 @@ export function Approved() {
       </div>
 
       <div className="panel mt-3 overflow-hidden">
-        <div className={`hidden border-b border-rule px-4 py-2 text-[12px] text-slate ${GRID}`} aria-hidden>
+        <div className={`hidden border-b border-rule px-4 py-2 text-meta text-slate ${GRID}`} aria-hidden>
           <span>Approved</span>
           <span>Vendor</span>
           <span>Invoice</span>
@@ -140,20 +139,20 @@ export function Approved() {
               <li key={i.id} className="border-b border-rule last:border-b-0">
                 <div
                   onClick={(e) => !(e.target as HTMLElement).closest("a,button") && navigate(`/invoices/${i.id}`)}
-                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-4 py-3 text-[13px] transition-colors hover:bg-dock ${GRID}`}
+                  className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-4 py-3 text-body transition-colors hover:bg-dock ${GRID}`}
                 >
                   <span className="money text-slate max-lg:order-3">{i.approvedAt ? when(i.approvedAt) : ""}</span>
-                  <span className="min-w-0 truncate text-[14px] font-medium max-lg:order-1">{i.vendor}</span>
+                  <span className="min-w-0 truncate text-body font-medium max-lg:order-1">{i.vendor}</span>
                   <Link to={`/invoices/${i.id}`} className="truncate underline-offset-2 hover:underline max-lg:order-5">
                     {i.number}
                   </Link>
                   <span className="max-lg:hidden">{i.po ? <PoLink po={i.po} from={i.id} /> : "—"}</span>
-                  <span className="money text-right text-[14px] font-medium max-lg:order-2">{money(payable(i))}</span>
+                  <span className="money text-right text-body font-medium max-lg:order-2">{money(payable(i))}</span>
                   <span className="max-lg:order-4 max-lg:text-right">{approver(i)}</span>
                   <span className="flex flex-wrap items-center gap-2 max-lg:order-6 max-lg:justify-end">
                     {!i.paidAt && <PayButton invoice={i} small />}
                     <span
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium ${
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta font-medium ${
                         i.paidAt ? "bg-interstate-tint text-interstate" : "bg-ok-tint text-ok"
                       }`}
                     >

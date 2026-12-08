@@ -56,3 +56,14 @@ export function interval(minutes: number): string {
   if (minutes === 60) return "hour";
   return minutes === 1440 ? "24 hours" : `${minutes / 60} hours`;
 }
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9$]+/g, " ").trim();
+
+/** The sentences of `text` that have not already been said on screen. */
+export function unsaid(text: string, ...said: string[]) {
+  const heard = said.map(plain);
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => plain(sentence) && !heard.some((h) => h.includes(plain(sentence))))
+    .join(" ");
+}

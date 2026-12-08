@@ -9,7 +9,7 @@ export function DocumentView({ invoice }: { invoice: Invoice }) {
   const pages = invoice.pages ?? 1;
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2 text-[12px] text-slate">
+      <div className="mb-2 flex items-center justify-between gap-2 text-meta text-slate">
         <a
           href={`/api/invoices/${invoice.id}/file`}
           target="_blank"
@@ -31,7 +31,7 @@ export function DocumentView({ invoice }: { invoice: Invoice }) {
       </div>
       <div className="max-h-[80vh] overflow-auto rounded-[2px] border border-rule bg-paper">
         {broken ? (
-          <p className="flex flex-col items-center gap-2 px-6 py-16 text-center text-[13px] text-slate">
+          <p className="flex flex-col items-center gap-2 px-6 py-16 text-center text-body text-slate">
             <FileWarning size={22} aria-hidden />
             This file cannot be shown as a page.
           </p>

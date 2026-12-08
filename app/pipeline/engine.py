@@ -217,7 +217,9 @@ class Pipeline:
                 "text": request.format(
                     file=invoice.filename,
                     no=invoice.invoice_no or "(no number)",
-                    date=invoice.invoice_date or "(no date)",
+                    date=f"{invoice.invoice_date:%d %b %Y}".lstrip("0")
+                    if invoice.invoice_date
+                    else "(no date)",
                     total=money(invoice.total) if invoice.total is not None else "(no total)",
                 )
             }
@@ -381,8 +383,8 @@ class Pipeline:
                 InvoiceStatus.DATA_REVIEW,
                 problems[0]["text"],
                 headline="Check what was read",
-                why="The system will not guess. Compare these values with the page, "
-                "correct any that are wrong, then confirm.",
+                why="Compare these values with the page, correct any that are wrong, "
+                "then confirm.",
                 reason=problems[0]["text"],
                 rules=problems,
             )
@@ -476,7 +478,7 @@ class Pipeline:
             name = groups.label(existing.id)
             raise Stop(
                 InvoiceStatus.DUPLICATE_REVIEW,
-                f"Looks like a member of {name}",
+                f"Looks like an invoice in {name}",
                 headline=f"Held: settle {name} first",
                 why=f"This looks like an invoice already held in {name}. It is checked again "
                 "once that group is settled.",
@@ -638,10 +640,10 @@ class Pipeline:
             note = f" Notes: {'; '.join(context['notes'])}." if context["notes"] else ""
             invoice.view = {
                 **view,
-                "headline": "Approved without review",
+                "headline": "Approved automatically",
                 "why": f"Every charge is on {po.po_no}, at the agreed rate, within the balance."
                 + note,
-                "reason": "Matched the PO, no action needed",
+                "reason": "Matches the PO",
                 "suggested": None,
                 "rules": [],
             }

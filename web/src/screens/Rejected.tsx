@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ReasonButton } from "../components/ReasonButton";
 import { StatusPill } from "../components/StatusPill";
 import { useFilters } from "../filters";
-import { money, sumMoney, when } from "../format";
+import { money, sumMoney, unsaid, when } from "../format";
 import { useRememberList, useView } from "../nav";
 import { useStore } from "../store";
 import { matches } from "./Inbox";
@@ -29,8 +29,7 @@ export function Rejected() {
 
   return (
     <div className="px-3 py-4 sm:px-5 sm:py-5">
-      <h1 className="text-[28px] font-bold leading-tight">Rejected</h1>
-      <p className="mt-0.5 text-slate">Everything that will not be paid, and why.</p>
+      <h1 className="text-page font-bold leading-tight">Rejected</h1>
 
       <div className="mt-4 flex gap-1" role="group" aria-label="Filter">
         {VIEWS.map((v) => (
@@ -38,7 +37,7 @@ export function Rejected() {
             key={v.key}
             aria-pressed={view === v.key}
             onClick={() => setView(v.key)}
-            className={`relative h-8 whitespace-nowrap rounded-control px-3 text-[13px] pointer-coarse:h-11 ${view === v.key ? "font-semibold" : "text-slate hover:bg-paper"}`}
+            className={`relative h-8 whitespace-nowrap rounded-control px-3 text-body pointer-coarse:h-11 ${view === v.key ? "font-semibold" : "text-slate hover:bg-paper"}`}
           >
             {view === v.key && <motion.span layoutId="rejected-view" className="absolute inset-0 rounded-control border border-rule bg-paper" />}
             <span className="relative">
@@ -48,13 +47,10 @@ export function Rejected() {
         ))}
       </div>
 
-      <p className="mt-2 text-[13px]">{VIEWS.find((v) => v.key === view)!.means}</p>
-
-      {rows.length > 0 && (
-        <p className="money mt-2 text-[13px] text-slate">
-          {money(sumMoney(rows.map((i) => i.amount)))} not paid across {rows.length} {rows.length === 1 ? "invoice" : "invoices"}.
-        </p>
-      )}
+      <p className="money mt-2 text-body text-slate">
+        {VIEWS.find((v) => v.key === view)!.means}
+        {rows.length > 0 && ` ${money(sumMoney(rows.map((i) => i.amount)))} not paid across ${rows.length} ${rows.length === 1 ? "invoice" : "invoices"}.`}
+      </p>
 
       <div className="panel mt-3 overflow-hidden">
         {rows.length === 0 ? (
@@ -69,18 +65,18 @@ export function Rejected() {
               >
                 <div className="w-52 min-w-0">
                   <p className="truncate font-medium">{i.vendor === i.file ? "Vendor not read" : i.vendor}</p>
-                  <p className="truncate text-[13px]">
+                  <p className="truncate text-body">
                     <Link to={`/invoices/${i.id}`} className="text-interstate underline-offset-2 hover:underline">
                       {i.number ?? i.file}
                     </Link>
                   </p>
-                  <p className="money text-[12px] text-slate">{when(i.received)}</p>
+                  <p className="money text-meta text-slate">{when(i.received)}</p>
                 </div>
                 <p className="money w-24 text-right font-medium">{money(i.amount)}</p>
-                <div className="min-w-60 flex-1 text-[13px]">
+                <div className="min-w-60 flex-1 text-body">
                   <p className="font-medium">{i.headline}</p>
-                  <p className="text-slate">{i.why}</p>
-                  {i.vendorNote && <blockquote className="mt-1.5 rounded-control bg-dock p-2.5 text-[12px]">{i.vendorNote}</blockquote>}
+                  <p className="text-slate">{unsaid(i.why, i.headline)}</p>
+                  {i.vendorNote && <blockquote className="mt-1.5 rounded-control bg-dock p-2.5 text-meta">{i.vendorNote}</blockquote>}
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <StatusPill status={i.status} />
@@ -89,12 +85,12 @@ export function Rejected() {
                       className="btn btn-sm"
                       onClick={() =>
                         navigator.clipboard.writeText(i.vendorNote!).then(
-                          () => notify("Note copied"),
+                          () => notify("Message copied"),
                           () => notify("Could not copy.", true),
                         )
                       }
                     >
-                      <ClipboardCopy size={14} aria-hidden /> Copy note
+                      <ClipboardCopy size={14} aria-hidden /> Copy message
                     </button>
                   )}
                   {i.status === "rejected" && (

@@ -82,7 +82,7 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
       className="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-paper p-0 text-ink shadow-float backdrop:bg-ink/30 open:flex open:flex-col open:animate-[slide-in_220ms_ease-out]"
     >
       <div className="flex items-center justify-between border-b border-rule px-5 py-3">
-        <h2 id="upload-title" className="text-[16px] font-bold">
+        <h2 id="upload-title" className="text-section font-bold">
           Upload invoices
         </h2>
         <button className="btn size-9 px-0 pointer-coarse:size-11" aria-label="Close" onClick={onClose}>
@@ -109,7 +109,7 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
         >
           <Upload size={22} strokeWidth={1.75} className="text-interstate" aria-hidden />
           <span className="font-medium">Drop PDF invoices here</span>
-          <span className="text-[13px] text-slate">or choose files, up to 20 MB each</span>
+          <span className="text-body text-slate">or choose files, up to 20 MB each</span>
         </button>
         <input
           ref={input}
@@ -124,7 +124,7 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
         />
 
         {rows === null ? (
-          <p className="mt-4 flex items-center gap-2 text-[13px] text-slate">
+          <p className="mt-4 flex items-center gap-2 text-body text-slate">
             <LoaderCircle size={15} className="animate-spin" aria-hidden /> Checking files
           </p>
         ) : (
@@ -133,8 +133,8 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
               <li key={`${file.name}-${index}`} className="flex items-center gap-3 py-2.5">
                 <FileText size={18} strokeWidth={1.75} className="shrink-0 text-slate" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium">{file.name}</p>
-                  <p className={`flex items-center gap-1 text-[12px] ${problem ? "text-stop" : "text-ok"}`}>
+                  <p className="truncate text-body font-medium">{file.name}</p>
+                  <p className={`flex items-center gap-1 text-meta ${problem ? "text-stop" : "text-ok"}`}>
                     {problem ? <CircleX size={13} aria-hidden /> : <CircleCheck size={13} aria-hidden />}
                     {problem ?? `PDF, ${Math.max(1, Math.round(file.size / 1024))} KB`}
                   </p>
@@ -153,7 +153,7 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
       </div>
 
       <div className="border-t border-rule px-5 py-4">
-        <p className="mb-3 text-[12px] text-slate">The same file sent twice is held for you to compare, never paid twice.</p>
+        <p className="mb-3 text-meta text-slate">The same file sent twice is held for you to compare, never paid twice.</p>
         <div className="flex flex-wrap justify-end gap-2">
           <button className="btn" onClick={onClose}>
             Cancel

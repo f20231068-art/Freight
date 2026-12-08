@@ -23,6 +23,20 @@
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-display: "Overpass Variable", "IBM Plex Sans", system-ui, sans-serif;
 
+  /* The whole type scale. Nothing on screen is set outside it. */
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-section: 1rem;
+  --text-section--line-height: 1.4;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-page: 1.5rem;
+  --text-page--line-height: 1.25;
+
   --radius-control: 6px;
   --radius-panel: 10px;
 
@@ -34,7 +48,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-dock font-sans text-[14px] leading-normal text-ink;
+    @apply bg-dock font-sans text-body leading-normal text-ink;
   }
   h1,
   h2,
@@ -63,7 +77,7 @@
 }
 
 @utility btn {
-  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-control border border-edge bg-paper px-3.5 text-[13px] font-medium text-ink;
+  @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-control border border-edge bg-paper px-3.5 text-body font-medium text-ink;
   transition:
     background-color 150ms ease-out,
     border-color 150ms ease-out,
@@ -96,7 +110,7 @@
 }
 
 @utility input {
-  @apply h-9 rounded-control border border-edge bg-paper px-2.5 text-[13px];
+  @apply h-9 rounded-control border border-edge bg-paper px-2.5 text-body;
   &:disabled {
     background: var(--color-dock);
     color: var(--color-slate);

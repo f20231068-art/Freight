@@ -35,18 +35,18 @@ export function WhyThisPo({
   const [open, setOpen] = useState<string | null>(chosen ?? allocation[0]?.po ?? null);
   return (
     <section aria-labelledby="why-po" className="panel p-4">
-      <h2 id="why-po" className="text-[14px] font-bold">
+      <h2 id="why-po" className="text-section font-bold">
         {chosen && !byPerson ? `Why ${chosen}` : "How the POs compare"}
       </h2>
-      <p className="mt-0.5 text-[12px] text-slate">No PO number is printed, so each open PO from this vendor was scored.</p>
+      <p className="mt-0.5 text-meta text-slate">No PO number is printed, so each open PO from this vendor was scored.</p>
       <ul className="mt-2 divide-y divide-rule">
         {allocation.map((a) => (
           <li key={a.po} className="py-2">
             <button className="w-full text-left" aria-expanded={open === a.po} onClick={() => setOpen(open === a.po ? null : a.po)}>
-              <span className="flex items-center justify-between gap-2 text-[13px]">
+              <span className="flex items-center justify-between gap-2 text-body">
                 <span className={chosen === a.po ? "font-semibold" : ""}>
                   {a.po}
-                  {chosen === a.po && <span className="ml-2 text-[12px] font-medium text-interstate">Chosen</span>}
+                  {chosen === a.po && <span className="ml-2 text-meta font-medium text-interstate">Chosen</span>}
                 </span>
                 <span className="money flex items-center gap-1 text-slate">
                   {a.score} out of 100
@@ -65,12 +65,12 @@ export function WhyThisPo({
                   transition={{ duration: 0.5, ease: "easeOut" }}
                 />
               </span>
-              {a.blocker && <span className="mt-1 block text-[12px] text-slate">Set aside: {a.blocker}</span>}
+              {a.blocker && <span className="mt-1 block text-meta text-slate">Set aside: {a.blocker}</span>}
             </button>
             {open === a.po && (
               <ul className="mt-2 space-y-1.5">
                 {a.criteria.map((c) => (
-                  <li key={c.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-2 text-[12px]">
+                  <li key={c.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-2 text-meta">
                     <span className="pt-0.5">
                       <Mark c={c} />
                     </span>
@@ -83,7 +83,7 @@ export function WhyThisPo({
                     </span>
                   </li>
                 ))}
-                <li className="pl-6 text-[12px]">
+                <li className="pl-6 text-meta">
                   <PoLink po={a.po} from={from} label={`Open ${a.po}`} />
                 </li>
               </ul>
@@ -95,27 +95,26 @@ export function WhyThisPo({
   );
 }
 
-export function PoBalance({ balance, from }: { balance: Balance; from: string }) {
+/** Where the PO's money stands once this invoice is counted. */
+export function PoBalance({ balance }: { balance: Balance }) {
   const over = isNegative(balance.after);
   const billed = percent(balance.billed, balance.approved);
   const invoice = Math.min(100 - billed, percent(balance.invoice, balance.approved));
   const rows: [string, string][] = [
-    ["Approved", balance.approved],
+    ["PO amount", balance.approved],
     ["Already billed", balance.billed],
     ["Reserved by others", balance.reserved],
     ["Available", balance.available],
     ["This invoice", balance.invoice],
   ];
   return (
-    <section aria-labelledby="balance" className="panel p-4">
-      <h2 id="balance" className="text-[14px] font-bold">
-        <PoLink po={balance.po} from={from} /> balance
-      </h2>
+    <div className="mt-3 border-t border-edge pt-3">
+      <h3 className="text-body font-semibold">Balance</h3>
       <div className="mt-2.5 flex h-2 gap-px overflow-hidden rounded-full bg-dock" aria-hidden>
         <motion.span className="bg-ink" initial={{ width: 0 }} animate={{ width: `${billed}%` }} />
         <motion.span className={over ? "bg-need" : "bg-interstate"} initial={{ width: 0 }} animate={{ width: `${invoice}%` }} />
       </div>
-      <dl className="money mt-3 space-y-1 text-[13px]">
+      <dl className="money mt-3 space-y-1 text-body">
         {rows.map(([name, value]) => (
           <div key={name} className="flex justify-between gap-3">
             <dt className="text-slate">{name}</dt>
@@ -127,6 +126,6 @@ export function PoBalance({ balance, from }: { balance: Balance; from: string })
           <dd>{money(balance.after.replace("-", ""))}</dd>
         </div>
       </dl>
-    </section>
+    </div>
   );
 }

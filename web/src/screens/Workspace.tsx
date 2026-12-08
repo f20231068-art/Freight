@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { DocumentView } from "../components/DocumentView";
 import { PoCovers } from "../components/PoCovers";
-import { PoBalance, WhyThisPo } from "../components/PoPanels";
+import { WhyThisPo } from "../components/PoPanels";
 import { ReasonButton } from "../components/ReasonButton";
 import { PayButton } from "../components/PayButton";
 import { typing } from "../components/Shell";
 import { STATUS, StatusPill } from "../components/StatusPill";
 import { shownStatus } from "../filters";
-import { money, when } from "../format";
+import { money, unsaid, when } from "../format";
 import { Back, rememberedList } from "../nav";
 import { useStore } from "../store";
 import type { Invoice, Line } from "../types";
@@ -43,11 +43,11 @@ function ConfirmValues({ invoice }: { invoice: Invoice }) {
         setBusy(false);
       }}
     >
-      <h2 className="text-[14px] font-bold">Confirm the values</h2>
-      <p className="mt-0.5 text-[12px] text-slate">Compare with the page. Highlighted ones were hard to read.</p>
+      <h2 className="text-section font-bold">Confirm the values</h2>
+      <p className="mt-0.5 text-meta text-slate">Compare with the page. Highlighted ones were hard to read.</p>
       <div className="mt-3 space-y-2">
         {invoice.fields.map((field) => (
-          <label key={field.name} className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-2 text-[13px]">
+          <label key={field.name} className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-2 text-body">
             <span className="text-slate">{field.label}</span>
             <input
               value={values[field.name] ?? ""}
@@ -71,17 +71,18 @@ function ChoosePo({ invoice }: { invoice: Invoice }) {
     send(`/api/invoices/${invoice.id}/choose-po`, { po: number, reason }, `${number} chosen. Checking again.`);
   if (invoice.candidates.length)
     return (
-      <>
+      <div role="group" aria-label="Which PO is it?" className="flex w-full flex-wrap items-center gap-2">
+        <span className="text-body text-slate">Which PO is it?</span>
         {invoice.candidates.map((c) => (
           <ReasonButton key={c} label={`Use ${c}`} reasons={PO_REASONS} onChoose={(r) => choose(c, r)} />
         ))}
-      </>
+      </div>
     );
   const theirs = pos.filter((p) => p.vendor === invoice.vendor);
   if (!theirs.length) return null;
   return (
     <div className="flex w-full flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2 text-[13px]">
+      <label className="flex items-center gap-2 text-body">
         <span className="text-slate">{invoice.po ? "Use another PO" : "PO"}</span>
         <select className="input w-40" value={po} onChange={(e) => setPo(e.target.value)}>
           <option value="">Choose</option>
@@ -103,6 +104,10 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
   const busy = invoice.status === "processing";
   const url = `/api/invoices/${invoice.id}`;
   const needsPo = invoice.rules.some((r) => r.id.startsWith("PO_NOT") || r.id === "VENDOR_UNKNOWN");
+  // Say each thing once: what the headline says is not repeated underneath.
+  const more = invoice.rules.filter((r) => unsaid(`${r.text}.`, invoice.headline));
+  const why = unsaid(invoice.why, invoice.headline, ...more.map((r) => r.text));
+  const suggested = invoice.vendorNote ? null : invoice.suggested;
 
   return (
     <section aria-labelledby="decision" className="panel">
@@ -110,52 +115,47 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
         <motion.div key={busy ? "busy" : invoice.headline} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
           <div className={`flex items-start gap-2.5 rounded-t-[9px] px-4 py-3 ${tone}`}>
             <Icon size={20} strokeWidth={2} className={`mt-0.5 shrink-0 ${busy ? "animate-spin" : ""}`} aria-hidden />
-            <h2 id="decision" className="text-[20px] font-bold leading-snug">
+            <h2 id="decision" className="text-title font-bold leading-snug">
               {busy ? "Checking this invoice" : invoice.headline}
             </h2>
           </div>
-          <div className="space-y-3 px-4 py-3">
-            <p className="break-words">{busy ? "The decision appears when the checks finish. Open logs shows each one." : invoice.why}</p>
-            {!busy && invoice.suggested && <p className="text-slate">{invoice.suggested}</p>}
-            {!busy && invoice.rules.length > 0 && (
-              <ul className="space-y-1 border-t border-rule pt-2.5">
-                {invoice.rules.map((rule) => (
-                  <li key={rule.id + rule.text} className="flex items-baseline justify-between gap-3 text-[13px]">
-                    <span>{rule.text}</span>
-                    <span className="shrink-0 text-[11px] text-slate">{rule.id}</span>
-                  </li>
-                ))}
-              </ul>
+          <div className="space-y-2 px-4 py-3 empty:hidden">
+            {busy ? (
+              <p>The decision appears when the checks finish.</p>
+            ) : (
+              <>
+                {why && <p className="break-words">{why}</p>}
+                {more.length > 0 && (
+                  <ul className="list-disc space-y-1 pl-5">
+                    {more.map((rule) => (
+                      <li key={rule.id + rule.text}>{rule.text}</li>
+                    ))}
+                  </ul>
+                )}
+                {suggested && <p className="text-slate">{suggested}</p>}
+              </>
             )}
           </div>
         </motion.div>
       </AnimatePresence>
 
-      <div className="flex flex-wrap gap-2 px-4 pb-4 empty:hidden">
+      <div className="flex flex-wrap gap-2 px-4 pb-3 empty:hidden">
+        {invoice.status === "exception" && <ChoosePo invoice={invoice} />}
         {(invoice.status === "ready" || invoice.status === "failed") && (
           <button className="btn btn-primary" onClick={() => send("/api/invoices/process", { ids: [invoice.id] })}>
             <Play size={15} aria-hidden /> {invoice.status === "failed" ? "Try again" : "Process"}
           </button>
         )}
-        {invoice.status === "exception" && (
-          <>
-            {invoice.po && (
-              <ReasonButton primary shortcut="a" label="Approve" reasons={APPROVE_REASONS} onChoose={(reason) => send(`${url}/approve`, { reason }, "Approved")} />
-            )}
-            <ReasonButton shortcut="r" label="Reject" reasons={REJECT_REASONS} onChoose={(reason) => send(`${url}/reject`, { reason }, "Rejected")} />
-            <button className="btn" onClick={() => send(`${url}/recheck`, {}, "Checking again")}>
-              <RotateCcw size={15} aria-hidden /> Check again
-            </button>
-            {needsPo && (
-              <Link className="btn" to={`/purchase-orders/new?vendor=${encodeURIComponent(invoice.vendor)}`}>
-                <Plus size={15} aria-hidden /> Add a PO
-              </Link>
-            )}
-            <ChoosePo invoice={invoice} />
-          </>
+        {invoice.status === "exception" && invoice.po && (
+          <ReasonButton primary shortcut="a" label="Approve" reasons={APPROVE_REASONS} onChoose={(reason) => send(`${url}/approve`, { reason }, "Approved")} />
         )}
-        {(invoice.status === "review" || invoice.status === "failed") && (
+        {(invoice.status === "exception" || invoice.status === "review" || invoice.status === "failed") && (
           <ReasonButton shortcut="r" label="Reject" reasons={REJECT_REASONS} onChoose={(reason) => send(`${url}/reject`, { reason }, "Rejected")} />
+        )}
+        {invoice.status === "exception" && needsPo && (
+          <Link className="btn" to={`/purchase-orders/new?vendor=${encodeURIComponent(invoice.vendor)}`}>
+            <Plus size={15} aria-hidden /> Add a PO
+          </Link>
         )}
         {invoice.status === "approved" && !invoice.paidAt && (
           <>
@@ -172,33 +172,46 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
             {invoice.status === "held" ? "Compare side by side" : "See the look-alike"}
           </Link>
         )}
-        {invoice.vendorNote && (
-          <button
-            className="btn"
-            onClick={() =>
-              navigator.clipboard.writeText(invoice.vendorNote!).then(
-                () => notify("Note copied"),
-                () => notify("Could not copy. Select the note and copy it.", true),
-              )
-            }
-          >
-            <ClipboardCopy size={15} aria-hidden /> Copy note
-          </button>
-        )}
-        <a href={`/invoices/${invoice.id}/logs`} target="_blank" rel="noopener" className="btn">
-          <ScrollText size={15} aria-hidden /> Open logs
-        </a>
       </div>
 
-      {invoice.vendorNote && <blockquote className="mx-4 mb-4 rounded-control bg-dock p-3 text-[13px]">{invoice.vendorNote}</blockquote>}
       {invoice.status === "approved" && invoice.approvedAt && (
-        <p className="px-4 pb-4 text-[12px] text-slate">
+        <p className="px-4 pb-3 text-body text-slate">
           Approved {when(invoice.approvedAt)} by {invoice.approvedBy}. {invoice.paidAt ? `Paid ${when(invoice.paidAt)}.` : "Not yet paid."}
         </p>
       )}
-      {invoice.status === "held" && (
-        <p className="px-4 pb-4 text-[12px] text-slate">Held in group {invoice.group}. It cannot be approved from here.</p>
+      {invoice.status === "held" && <p className="px-4 pb-3 text-body text-slate">It cannot be approved until group {invoice.group} is settled.</p>}
+
+      {invoice.vendorNote && (
+        <div className="mx-4 mb-3 rounded-control bg-dock p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-body font-semibold">Message to vendor</h3>
+            <button
+              className="btn btn-sm"
+              onClick={() =>
+                navigator.clipboard.writeText(invoice.vendorNote!).then(
+                  () => notify("Message copied"),
+                  () => notify("Could not copy. Select the message and copy it.", true),
+                )
+              }
+            >
+              <ClipboardCopy size={14} aria-hidden /> Copy
+            </button>
+          </div>
+          <blockquote className="mt-1 text-body">{invoice.vendorNote}</blockquote>
+        </div>
       )}
+
+      {/* Tools for looking into it, kept apart from the decisions above. */}
+      <div className="flex flex-wrap gap-2 border-t border-rule px-4 py-3">
+        {invoice.status === "exception" && (
+          <button className="btn btn-sm" onClick={() => send(`${url}/recheck`, {}, "Checking again")}>
+            <RotateCcw size={14} aria-hidden /> Check again
+          </button>
+        )}
+        <a href={`/invoices/${invoice.id}/logs`} target="_blank" rel="noopener" className="btn btn-sm">
+          <ScrollText size={14} aria-hidden /> Open logs
+        </a>
+      </div>
     </section>
   );
 }
@@ -230,7 +243,7 @@ export function Workspace() {
   if (!invoice)
     return (
       <div className="p-5">
-        <h1 className="text-[20px] font-bold">{loaded ? "That invoice is not here" : "Loading"}</h1>
+        <h1 className="text-title font-bold">{loaded ? "That invoice is not here" : "Loading"}</h1>
         <div className="mt-3">
           <Back to="/" label="Inbox" />
         </div>
@@ -243,14 +256,14 @@ export function Workspace() {
     <div className="px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Back to="/" label="Inbox" />
-        <h1 className="min-w-0 truncate text-[20px] font-bold">
+        <h1 className="min-w-0 truncate text-title font-bold">
           {invoice.vendor} {invoice.number ?? ""}
         </h1>
-        <span className="money font-display text-[20px]">{invoice.amount ? money(invoice.amount) : ""}</span>
+        <span className="money font-display text-title">{invoice.amount ? money(invoice.amount) : ""}</span>
         <StatusPill status={shownStatus(invoice)} />
         <div className="ml-auto flex items-center gap-1">
           {list.length > 1 && (
-            <span className="money mr-1 text-[12px] text-slate">
+            <span className="money mr-1 text-meta text-slate">
               {index + 1} of {list.length}
             </span>
           )}
@@ -271,48 +284,59 @@ export function Workspace() {
         <div className="min-w-0 space-y-3 max-lg:order-1">
           <DecisionCard invoice={invoice} />
           {invoice.status === "review" && <ConfirmValues key={invoice.id} invoice={invoice} />}
-          {settled && (invoice.po ? [invoice.po] : invoice.candidates).map((po) => <PoCovers key={po} po={po} from={invoice.id} />)}
+          {settled &&
+            (invoice.po ? [invoice.po] : invoice.candidates).map((po) => (
+              <PoCovers key={po} po={po} from={invoice.id} balance={invoice.balance?.po === po ? invoice.balance : null} />
+            ))}
           {settled && invoice.allocation.length > 0 && (
             <WhyThisPo allocation={invoice.allocation} chosen={invoice.po} byPerson={invoice.poMethod === "confirmed"} from={invoice.id} />
           )}
-          {settled && invoice.balance && <PoBalance balance={invoice.balance} from={invoice.id} />}
 
-          {invoice.status !== "review" && invoice.fields.length > 0 && (
-            <section aria-labelledby="values" className="panel p-4">
-              <h2 id="values" className="text-[14px] font-bold">
-                Values read
+          {/* Everything read off the page, in one place. */}
+          {(invoice.lines.length > 0 || (invoice.status !== "review" && invoice.fields.length > 0)) && (
+            <section aria-labelledby="read" className="panel p-4">
+              <h2 id="read" className="text-section font-bold">
+                Read from the invoice
               </h2>
-              <dl className="mt-1.5 text-[13px]">
-                {invoice.fields.map((field) => (
-                  <div key={field.key} className="grid grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-2 border-b border-rule py-1.5 last:border-b-0">
-                    <dt className="text-slate">{field.label}</dt>
-                    <dd className="money truncate font-medium">{field.value ?? <span className="font-normal text-slate">Not on the page</span>}</dd>
-                    <dd className="money text-[12px] text-slate">{field.value && field.confidence ? `${field.confidence}%` : ""}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-
-          {invoice.lines.length > 0 && (
-            <section aria-labelledby="charges" className="panel p-4">
-              <h2 id="charges" className="text-[14px] font-bold">
-                Charges
-              </h2>
-              <ul className="mt-1.5 divide-y divide-rule">
-                {invoice.lines.map((line, i) => (
-                  <li key={i} className="flex items-start justify-between gap-3 py-2 text-[13px]">
-                    <span className="min-w-0">
-                      <span className="block">{line.description}</span>
-                      <span className="text-[12px] text-slate">{line.type.replaceAll("_", " ")}</span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span className="money block font-medium">{money(line.amount)}</span>
-                      {line.onPo && <span className={`text-[12px] ${ON_PO[line.onPo].tone}`}>{ON_PO[line.onPo].word}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {invoice.status !== "review" && invoice.fields.length > 0 && (
+                <>
+                  <p className="mt-2 flex justify-between border-b border-edge pb-1 text-meta text-slate">
+                    <span>Details</span>
+                    <span>Confidence</span>
+                  </p>
+                  <dl className="text-body">
+                    {invoice.fields.map((field) => (
+                      <div key={field.key} className="grid grid-cols-[132px_minmax(0,1fr)_auto] items-center gap-2 border-b border-rule py-1.5 last:border-b-0">
+                        <dt className="text-slate">{field.label}</dt>
+                        <dd className="money truncate font-medium">{field.value ?? <span className="font-normal text-slate">Not on the page</span>}</dd>
+                        <dd className="money text-meta text-slate">{field.value && field.confidence ? `${field.confidence}%` : ""}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )}
+              {invoice.lines.length > 0 && (
+                <>
+                  <p className="mt-4 flex justify-between border-b border-edge pb-1 text-meta text-slate">
+                    <span>Charges</span>
+                    <span>Amount</span>
+                  </p>
+                  <ul className="divide-y divide-rule">
+                    {invoice.lines.map((line, i) => (
+                      <li key={i} className="flex items-start justify-between gap-3 py-2 text-body">
+                        <span className="min-w-0">
+                          <span className="block">{line.description}</span>
+                          <span className="block text-meta text-slate first-letter:uppercase">{line.type.replaceAll("_", " ")}</span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="money block font-medium">{money(line.amount)}</span>
+                          {line.onPo && <span className={`text-meta ${ON_PO[line.onPo].tone}`}>{ON_PO[line.onPo].word}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </section>
           )}
         </div>

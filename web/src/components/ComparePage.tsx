@@ -32,9 +32,9 @@ export function ComparePage({ invoice, group, side }: { invoice: Invoice; group:
   );
 
   return (
-    <article className="h-full border border-rule bg-paper p-4 text-[12px] sm:p-5" aria-label={`Page of ${invoice.number}`}>
+    <article className="h-full border border-rule bg-paper p-4 text-meta sm:p-5" aria-label={`Page of ${invoice.number}`}>
       <header className="border-b-2 border-ink pb-3">
-        <p className="font-display text-[16px] font-extrabold">{mark("vendor")}</p>
+        <p className="font-display text-section font-extrabold">{mark("vendor")}</p>
         <p className="text-slate">Bill to: Meridian Foods</p>
         <dl className="mt-2 grid grid-cols-[88px_minmax(0,1fr)] gap-y-0.5">
           <dt className="text-slate">Invoice no.</dt>
@@ -70,7 +70,7 @@ export function ComparePage({ invoice, group, side }: { invoice: Invoice; group:
                 <td className="py-2 pl-1 pr-2">
                   {line.description}
                   {extra && (
-                    <span className="ml-1.5 whitespace-nowrap rounded-full border border-need px-1.5 text-[11px] font-semibold text-need">
+                    <span className="ml-1.5 whitespace-nowrap rounded-full border border-need px-1.5 text-micro font-semibold text-need">
                       Only on this one
                     </span>
                   )}
@@ -83,7 +83,7 @@ export function ComparePage({ invoice, group, side }: { invoice: Invoice; group:
       </table>
       <p className="money mt-3 flex items-baseline justify-end gap-4">
         <span className="text-slate">Total</span>
-        <span className="font-display text-[16px] font-bold">{mark("total")}</span>
+        <span className="font-display text-section font-bold">{mark("total")}</span>
       </p>
     </article>
   );

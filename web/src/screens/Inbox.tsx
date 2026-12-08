@@ -33,7 +33,7 @@ const VIEWS: { key: string; label: string; match: (s: Status) => boolean }[] = [
 ];
 
 const GRID =
-  "xl:grid xl:grid-cols-[28px_88px_minmax(120px,1.3fr)_88px_92px_76px_136px_minmax(110px,1.4fr)_88px] xl:items-center xl:gap-x-3";
+  "xl:grid xl:grid-cols-[24px_116px_minmax(108px,1.3fr)_92px_92px_88px_144px_minmax(108px,1.4fr)_104px] xl:items-center xl:gap-x-2.5";
 
 export function matches(invoice: Invoice, query: string) {
   const text = [invoice.vendor, invoice.number, invoice.po, invoice.amount, invoice.file, money(invoice.amount)]
@@ -76,6 +76,7 @@ export function Inbox({ queue }: { queue: Queue }) {
       NEEDS_YOU.includes(i.status) &&
       (!i.group || invoices.findIndex((o) => o.group === i.group && o.status === "held") === n),
   );
+  const needing = invoices.filter((i) => NEEDS_YOU.includes(i.status)).length;
   const runnable = invoices.filter((i) => i.status === "ready");
   const picked = rows.filter((i) => selected.has(i.id));
   const pickedReady = picked.filter((i) => i.status === "ready" || i.status === "failed");
@@ -111,14 +112,15 @@ export function Inbox({ queue }: { queue: Queue }) {
 
   return (
     <div className="px-3 py-4 sm:px-5 sm:py-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 className="text-[28px] font-bold leading-tight">{title}</h1>
+          <h1 className="text-page font-bold leading-tight">{title}</h1>
           {queue === "inbox" && (
             <p className="mt-0.5 text-slate">
               {waiting.length ? (
                 <>
-                  <strong className="money font-semibold text-ink">{waiting.length}</strong> need you, worth{" "}
+                  <strong className="money font-semibold text-ink">{needing}</strong> {needing === 1 ? "invoice needs" : "invoices need"} you
+                  {needing > waiting.length && `, in ${waiting.length} ${waiting.length === 1 ? "decision" : "decisions"}`}, worth{" "}
                   <strong className="money font-semibold text-ink">{money(sumMoney(waiting.map((i) => i.amount)))}</strong>
                 </>
               ) : (
@@ -127,14 +129,17 @@ export function Inbox({ queue }: { queue: Queue }) {
             </p>
           )}
         </div>
-        {queue === "inbox" && runnable.length > 0 && (
-          <button className="btn" onClick={() => process(runnable)}>
-            <Play size={15} aria-hidden /> Process all ready ({runnable.length})
-          </button>
+        {queue === "inbox" && (
+          <div className="flex min-w-0 flex-wrap items-center gap-4">
+            <MailStatus />
+            {runnable.length > 0 && (
+              <button className="btn" onClick={() => process(runnable)}>
+                <Play size={15} aria-hidden /> Process all ready ({runnable.length})
+              </button>
+            )}
+          </div>
         )}
       </div>
-
-      {queue === "inbox" && <MailStatus />}
 
       {queue === "inbox" && (
         <div className="mt-4 flex gap-1 overflow-x-auto" role="group" aria-label="Filter">
@@ -143,7 +148,7 @@ export function Inbox({ queue }: { queue: Queue }) {
               key={v.key}
               aria-pressed={view === v.key}
               onClick={() => setView(v.key)}
-              className={`relative h-8 whitespace-nowrap rounded-control px-3 text-[13px] pointer-coarse:h-11 ${
+              className={`relative h-8 whitespace-nowrap rounded-control px-3 text-body pointer-coarse:h-11 ${
                 view === v.key ? "font-semibold text-ink" : "text-slate hover:bg-paper"
               }`}
             >
@@ -159,7 +164,7 @@ export function Inbox({ queue }: { queue: Queue }) {
       )}
 
       <div className="panel mt-3 overflow-hidden">
-        <div className={`hidden border-b border-rule px-4 py-2 text-[12px] text-slate ${GRID}`} aria-hidden>
+        <div className={`hidden border-b border-rule px-4 py-2 text-meta text-slate ${GRID}`} aria-hidden>
           <span />
           <span>Received</span>
           <span>Vendor</span>
@@ -210,14 +215,18 @@ export function Inbox({ queue }: { queue: Queue }) {
                           className="size-4 accent-interstate"
                         />
                       </label>
-                      <span className="money text-[12px] text-slate max-xl:order-4 max-xl:col-start-2">{when(invoice.received)}</span>
-                      <span className="min-w-0 max-xl:order-1">
-                        <span className="block truncate font-medium">{invoice.vendor}</span>
-                        <span className="block truncate text-[12px] text-slate">{invoice.channel === "email" ? "Emailed by" : "Uploaded by"} {invoice.uploadedBy}</span>
+                      <span className="text-meta text-slate max-xl:order-4 max-xl:col-start-2">
+                        <span className="money block max-xl:inline">{when(invoice.received)}</span>
+                        <span className="block max-xl:inline max-xl:before:content-[',_']">
+                          {invoice.channel === "email" ? "Emailed by" : "Uploaded by"} {invoice.uploadedBy}
+                        </span>
                       </span>
-                      <span className="truncate text-[13px] max-xl:hidden">{invoice.number ?? <span className="text-slate">Missing</span>}</span>
+                      <span className="min-w-0 max-xl:order-1">
+                        <span className="line-clamp-2 font-medium">{invoice.vendor}</span>
+                      </span>
+                      <span className="line-clamp-2 break-words text-body max-xl:hidden">{invoice.number ?? <span className="text-slate">Missing</span>}</span>
                       <span className="money text-right font-medium max-xl:order-2">{money(invoice.amount)}</span>
-                      <span className="text-[13px] max-xl:hidden">
+                      <span className="text-body max-xl:hidden">
                         {invoice.po ? (
                           <PoLink po={invoice.po} from={invoice.id} />
                         ) : invoice.candidates.length ? (
@@ -229,13 +238,13 @@ export function Inbox({ queue }: { queue: Queue }) {
                         ) : (
                           <span className="text-slate">—</span>
                         )}
-                        {invoice.poMethod === "inferred" && <span className="block text-[12px] text-slate">inferred</span>}
+                        {invoice.poMethod === "inferred" && <span className="block text-meta text-slate">not printed</span>}
                       </span>
                       <span className="max-xl:order-3 max-xl:col-start-2">
                         <StatusPill status={shownStatus(invoice)} />
                         {invoice.status === "processing" && <Progress invoice={invoice} />}
                       </span>
-                      <span className="min-w-0 text-[13px] leading-snug text-slate xl:line-clamp-2 max-xl:order-5 max-xl:col-span-2 max-xl:col-start-2" title={invoice.reason}>
+                      <span className="min-w-0 text-body leading-snug text-slate xl:line-clamp-2 max-xl:order-5 max-xl:col-span-2 max-xl:col-start-2" title={invoice.reason}>
                         <span className="xl:hidden">{label}: </span>
                         {invoice.reason}
                       </span>
@@ -265,7 +274,7 @@ export function Inbox({ queue }: { queue: Queue }) {
         )}
       </div>
 
-      <p className="mt-3 hidden text-[12px] text-slate lg:block">
+      <p className="mt-3 hidden text-meta text-slate lg:block">
         Keys: <kbd>J</kbd> and <kbd>K</kbd> move through invoices, <kbd>Enter</kbd> opens, <kbd>U</kbd> uploads, <kbd>/</kbd> searches. In an invoice, <kbd>A</kbd> approves and <kbd>R</kbd> rejects.
       </p>
 
@@ -277,7 +286,7 @@ export function Inbox({ queue }: { queue: Queue }) {
             exit={{ opacity: 0, y: 16 }}
             className="sticky bottom-3 mx-auto mt-3 flex w-fit flex-wrap items-center gap-3 rounded-panel bg-paper px-4 py-2.5 shadow-float"
           >
-            <span className="text-[13px]">
+            <span className="text-body">
               <strong className="money font-semibold">{picked.length}</strong> selected,{" "}
               <span className="money">{money(sumMoney(picked.map((i) => i.amount)))}</span>
             </span>

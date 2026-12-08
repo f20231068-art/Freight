@@ -20,7 +20,7 @@ export function StatusPill({ status }: { status: Status }) {
   const { word, Icon, tone } = STATUS[status];
   return (
     <span
-      className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12px] font-medium transition-colors ${tone}`}
+      className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-meta font-medium transition-colors ${tone}`}
     >
       <Icon size={13} strokeWidth={2} className={status === "processing" ? "animate-spin" : ""} aria-hidden />
       {word}

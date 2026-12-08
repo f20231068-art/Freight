@@ -4,7 +4,10 @@ import { Link } from "react-router-dom";
 import { interval, when } from "../format";
 import { useStore } from "../store";
 
-/** Whether invoices are arriving by email, and a way to look now. */
+/** Today needs only the time. */
+const short = (iso: string) => (new Date(iso).toDateString() === new Date().toDateString() ? when(iso).split(", ")[1] : when(iso));
+
+/** Whether invoices are arriving by email, and a way to look now. Sits beside a page title. */
 export function MailStatus({ settingsLink = true }: { settingsLink?: boolean }) {
   const { mail, send, notify } = useStore();
   const [checking, setChecking] = useState(false);
@@ -20,43 +23,43 @@ export function MailStatus({ settingsLink = true }: { settingsLink?: boolean }) 
     notify(added ? `${added} ${added === 1 ? "invoice" : "invoices"} arrived by email` : "No new invoices in the inbox");
   };
 
+  if (mail.state === "not_connected")
+    return (
+      <p className="flex items-center gap-2 text-body text-slate">
+        <Mail size={16} aria-hidden /> Email is not connected. Run <code>python tasks.py gmail</code>.
+      </p>
+    );
+
   const problem = mail.state === "error";
   return (
-    <div
-      className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control border px-3 py-1.5 text-[13px] ${
-        problem ? "border-need/40 bg-need-tint text-need" : "border-rule bg-paper text-slate"
-      }`}
-      role={problem ? "alert" : undefined}
-    >
-      {problem ? <MailWarning size={15} aria-hidden /> : <Mail size={15} aria-hidden />}
-      <span className="min-w-0 flex-1 break-words">
-        {mail.state === "not_connected" ? (
-          <>
-            Email is not connected. To connect, run <code>python tasks.py gmail</code>.
-          </>
-        ) : (
-          <>
-            {problem ? `${mail.error} ` : "Reading invoices sent to "}
-            {!problem && <strong className="font-medium text-ink">{mail.address}</strong>}
-            {!problem && mail.everyMinutes && ` every ${interval(mail.everyMinutes)}`}
-            {mail.checkedAt && !problem && `. Last checked ${when(mail.checkedAt)}`}
-            {mail.nextAt && !problem && `, next ${when(mail.nextAt)}`}
-            {!problem && Boolean(mail.leftOut?.length) && (
-              <span className="block text-[12px]">Left out, not invoices: {mail.leftOut!.join(", ")}</span>
-            )}
-          </>
-        )}
-      </span>
-      {settingsLink && mail.state !== "not_connected" && (
-        <Link to="/settings" className="text-interstate underline-offset-2 hover:underline">
-          Change schedule
-        </Link>
-      )}
-      {mail.state !== "not_connected" && (
-        <button className="btn btn-sm" onClick={check} disabled={checking}>
-          <RefreshCw size={13} className={checking ? "animate-spin" : ""} aria-hidden /> Check now
-        </button>
-      )}
+    <div className={`flex min-w-0 items-center gap-3 text-body ${problem ? "text-need" : "text-slate"}`} role={problem ? "alert" : undefined}>
+      {problem ? <MailWarning size={18} className="shrink-0" aria-hidden /> : <Mail size={18} className="shrink-0" aria-hidden />}
+      <div className="min-w-0">
+        <p className="truncate font-medium text-ink">{problem ? "Email needs attention" : mail.address}</p>
+        <p className="break-words">
+          {problem ? (
+            mail.error
+          ) : (
+            <>
+              Checked every {mail.everyMinutes === 60 ? "hour" : interval(mail.everyMinutes ?? 60)}
+              {mail.checkedAt && `, last at ${short(mail.checkedAt)}`}
+              {mail.nextAt && `, next at ${short(mail.nextAt)}`}
+              {settingsLink && (
+                <>
+                  {". "}
+                  <Link to="/settings" className="text-interstate underline-offset-2 hover:underline">
+                    Change
+                  </Link>
+                </>
+              )}
+            </>
+          )}
+        </p>
+        {!problem && Boolean(mail.leftOut?.length) && <p className="break-words text-meta">Not invoices, left out: {mail.leftOut!.join(", ")}</p>}
+      </div>
+      <button className="btn btn-sm shrink-0" onClick={check} disabled={checking}>
+        <RefreshCw size={14} className={checking ? "animate-spin" : ""} aria-hidden /> Check now
+      </button>
     </div>
   );
 }

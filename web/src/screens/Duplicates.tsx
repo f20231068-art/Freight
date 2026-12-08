@@ -21,7 +21,7 @@ export function Duplicates() {
 
   return (
     <div className="px-3 py-4 sm:px-5 sm:py-5">
-      <h1 className="text-[28px] font-bold leading-tight">Duplicates</h1>
+      <h1 className="text-page font-bold leading-tight">Duplicates</h1>
       <p className="mt-0.5 text-slate">
         {list.length
           ? "Each group is held until you choose which invoice to keep."
@@ -39,9 +39,9 @@ export function Duplicates() {
                 <Copy size={18} strokeWidth={1.75} className="text-stop" aria-hidden />
                 <div className="min-w-60 flex-1">
                   <p className="font-semibold">{group.vendor}</p>
-                  <p className="text-[13px] text-slate">{group.note}</p>
+                  <p className="text-body text-slate">{group.note}</p>
                 </div>
-                <dl className="money grid grid-cols-[auto_auto] gap-x-3 text-[13px]">
+                <dl className="money grid grid-cols-[auto_auto] gap-x-3 text-body">
                   {pair.map((invoice, index) => (
                     <div key={invoice.id} className="contents">
                       <dt className="text-slate">
@@ -51,12 +51,12 @@ export function Duplicates() {
                     </div>
                   ))}
                 </dl>
-                <div className="w-40 text-[13px]">
+                <div className="w-40 text-body">
                   <p className="font-semibold text-stop">{LABEL[group.label]}</p>
                   <p className="money text-slate">{group.score} out of 100</p>
                 </div>
                 {group.decision && (
-                  <p className="flex w-48 items-center gap-1.5 text-[13px] text-slate">
+                  <p className="flex w-48 items-center gap-1.5 text-body text-slate">
                     <UserCheck size={15} aria-hidden /> Waiting for approval
                   </p>
                 )}

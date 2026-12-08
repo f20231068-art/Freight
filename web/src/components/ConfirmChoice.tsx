@@ -77,7 +77,7 @@ export function ConfirmChoice({
           }}
         >
           <div className="flex items-start justify-between gap-3 px-5 pt-4">
-            <h2 id="confirm-title" className="text-[20px] font-bold leading-snug">
+            <h2 id="confirm-title" className="text-title font-bold leading-snug">
               {text.title}
             </h2>
             <button type="button" className="btn btn-sm px-2" aria-label="Close" onClick={onClose}>
@@ -94,7 +94,7 @@ export function ConfirmChoice({
               ))}
             </ul>
             {needsSecond && (
-              <p className="flex gap-2 rounded-control bg-need-tint p-3 text-[13px] text-need">
+              <p className="flex gap-2 rounded-control bg-need-tint p-3 text-body text-need">
                 <UserCheck size={16} className="mt-0.5 shrink-0" aria-hidden />
                 <span>
                   A second person has to approve this. {option.secondApprover.join(". ")}. Nothing changes until they
@@ -103,12 +103,12 @@ export function ConfirmChoice({
               </p>
             )}
             <fieldset>
-              <legend className="mb-1.5 text-[13px] font-semibold">Why?</legend>
+              <legend className="mb-1.5 text-body font-semibold">Why?</legend>
               <div className="flex flex-wrap gap-2">
                 {text.reasons.map((r) => (
                   <label
                     key={r}
-                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-[13px] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-interstate pointer-coarse:py-3 ${
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-body transition-colors has-focus-visible:outline-2 has-focus-visible:outline-interstate pointer-coarse:py-3 ${
                       reason === r ? "border-interstate bg-interstate-tint font-medium" : "border-edge hover:bg-dock"
                     }`}
                   >
@@ -119,19 +119,19 @@ export function ConfirmChoice({
               </div>
             </fieldset>
             <label className="block">
-              <span className="mb-1 block text-[13px] font-semibold">
+              <span className="mb-1 block text-body font-semibold">
                 Note <span className="font-normal text-slate">(optional)</span>
               </span>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
-                className="w-full rounded-control border border-edge px-3 py-2 text-[13px]"
+                className="w-full rounded-control border border-edge px-3 py-2 text-body"
               />
             </label>
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-rule px-5 py-3">
-            {!reason && <span className="mr-auto text-[12px] text-slate">Pick a reason to continue</span>}
+            {!reason && <span className="mr-auto text-meta text-slate">Pick a reason to continue</span>}
             <button type="button" className="btn" onClick={onClose}>
               Cancel
             </button>

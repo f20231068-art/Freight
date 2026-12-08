@@ -52,7 +52,7 @@ const show = (value: string) => (/^\d{4}-\d\d-\d\dT/.test(value) ? when(value) :
 
 function Detail({ step }: { step: Step }) {
   return (
-    <div className="space-y-3 pb-3 text-[13px]">
+    <div className="space-y-3 pb-3 text-body">
       <p className="text-slate">{step.about}</p>
       {step.rules.length > 0 && (
         <div className="rounded-control bg-need-tint p-3">
@@ -61,7 +61,7 @@ function Detail({ step }: { step: Step }) {
             {step.rules.map((rule) => (
               <li key={rule.id + rule.text} className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span>{rule.text}</span>
-                <span className="text-[11px] text-slate">{rule.id}</span>
+                <span className="text-micro text-slate">{rule.id}</span>
               </li>
             ))}
           </ul>
@@ -83,7 +83,7 @@ function Detail({ step }: { step: Step }) {
           {table.title && <p className="mb-1 font-semibold">{table.title}</p>}
           <table className="money w-full text-left">
             <thead>
-              <tr className="border-b border-edge text-[12px] text-slate">
+              <tr className="border-b border-edge text-meta text-slate">
                 {table.head.map((h) => (
                   <th key={h} className="py-1 pr-3 font-medium">
                     {h}
@@ -154,7 +154,7 @@ export function Logs() {
     <div className="mx-auto max-w-4xl px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-3">
         <Back to={`/invoices/${log.id}`} label="Invoice" />
-        <h1 className="min-w-0 truncate text-[20px] font-bold">Log: {log.number ?? log.file}</h1>
+        <h1 className="min-w-0 truncate text-title font-bold">Log: {log.number ?? log.file}</h1>
         <span className="money">{money(log.amount)}</span>
         <StatusPill status={log.status === "approved" && log.paidAt ? "paid" : log.status} />
         <button className="btn btn-sm ml-auto" onClick={() => void load()}>
@@ -163,12 +163,12 @@ export function Logs() {
       </div>
 
       <section className="panel mt-3 p-4">
-        <h2 className="text-[16px] font-bold">{log.headline}</h2>
-        {log.why && <p className="mt-0.5 text-[13px]">{log.why}</p>}
+        <h2 className="text-section font-bold">{log.headline}</h2>
+        {log.why && <p className="mt-0.5 text-body">{log.why}</p>}
       </section>
 
       <div className="mt-4 flex items-center justify-between">
-        <h2 className="text-[16px] font-bold">Step by step</h2>
+        <h2 className="text-section font-bold">Step by step</h2>
         <button className="btn btn-sm" onClick={() => setOpen(all ? new Set() : new Set(log.steps.map((_, i) => i)))}>
           {all ? "Close all" : "Open all"}
         </button>
@@ -191,9 +191,9 @@ export function Logs() {
                   <span className="block font-medium">
                     {index + 1}. {step.name} <span className="sr-only">{word}</span>
                   </span>
-                  <span className={`block text-[12px] ${step.state === "flagged" ? "text-need" : "text-slate"}`}>{step.found ?? word}</span>
+                  <span className={`block text-meta ${step.state === "flagged" ? "text-need" : "text-slate"}`}>{step.found ?? word}</span>
                 </span>
-                <span className="money shrink-0 text-[12px] text-slate">{step.ms ? duration(step.ms) : ""}</span>
+                <span className="money shrink-0 text-meta text-slate">{step.ms ? duration(step.ms) : ""}</span>
                 <ChevronDown size={15} className={`shrink-0 text-slate transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden />
               </button>
               <AnimatePresence initial={false}>
@@ -210,14 +210,14 @@ export function Logs() {
         })}
       </ol>
 
-      <h2 className="mt-4 text-[16px] font-bold">Timeline</h2>
+      <h2 className="mt-4 text-section font-bold">Timeline</h2>
       <ul className="panel mt-2 divide-y divide-rule">
         {log.events.map((event, i) => (
-          <li key={i} className="grid gap-x-4 px-4 py-2 text-[13px] sm:grid-cols-[110px_minmax(0,1fr)]">
+          <li key={i} className="grid gap-x-4 px-4 py-2 text-body sm:grid-cols-[110px_minmax(0,1fr)]">
             <span className="money text-slate">{when(event.at)}</span>
             <span>
               <span className="font-medium">{event.what}</span> by {event.who}
-              {event.detail && <span className="block text-[12px] text-slate">{event.detail}</span>}
+              {event.detail && <span className="block text-meta text-slate">{event.detail}</span>}
             </span>
           </li>
         ))}

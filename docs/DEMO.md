@@ -24,7 +24,7 @@ Open http://127.0.0.1:8000. The scanned file needs the Sarvam key and credit.
 
 | File | What happens | Say |
 | --- | --- | --- |
-| 1-clean-LSD-2231 | Approved without review | Nobody had to touch it |
+| 1-clean-LSD-2231 | Approved automatically | Nobody had to touch it |
 | 2-resend-of-paid-INV-1032 | Held as a duplicate | Same invoice, written `INV 1032` |
 | 3-scanned-CF-7781 | Data review | Unsure of the number and date, so it asks |
 | 4-wrong-rate-GL-0101 | Exception | Rate differs from the PO |

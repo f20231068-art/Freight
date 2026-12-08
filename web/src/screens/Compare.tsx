@@ -66,7 +66,7 @@ function Member({
           {primary ? <CircleCheck size={16} aria-hidden /> : null}
           {label}
         </button>
-        <p className="mt-1 text-center text-[12px] text-slate">
+        <p className="mt-1 text-center text-meta text-slate">
           {suggested === action && <strong className="font-semibold text-ink">Suggested. </strong>}
           {hint}
         </p>
@@ -82,8 +82,8 @@ function Member({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[12px] text-slate">{index === 0 ? "Earlier" : "Newer"}</p>
-          <h2 className="truncate text-[16px] font-bold">
+          <p className="text-meta text-slate">{index === 0 ? "Earlier" : "Newer"}</p>
+          <h2 className="truncate text-section font-bold">
             <Link to={`/invoices/${invoice.id}`} className="underline-offset-2 hover:underline">
               {invoice.number}
             </Link>
@@ -91,7 +91,7 @@ function Member({
         </div>
         {fate ? (
           <span
-            className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold ${
+            className={`inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-meta font-semibold ${
               fate.keeps ? "bg-interstate-tint text-interstate" : "bg-idle-tint text-idle"
             }`}
           >
@@ -103,8 +103,8 @@ function Member({
         )}
       </div>
 
-      <p className="money font-display text-[28px] font-bold leading-none">{money(invoice.amount)}</p>
-      <dl className="grid grid-cols-[76px_minmax(0,1fr)] gap-y-0.5 text-[12px]">
+      <p className="money font-display text-page font-bold leading-none">{money(invoice.amount)}</p>
+      <dl className="grid grid-cols-[76px_minmax(0,1fr)] gap-y-0.5 text-meta">
         <dt className="text-slate">Received</dt>
         <dd className="money">{when(invoice.received)}</dd>
         <dt className="text-slate">{group.decision ? "Before" : "Now"}</dt>
@@ -122,7 +122,7 @@ function Member({
       {!group.decision && (
         <div className="mt-auto space-y-2">
           {member.locked && (
-            <p className="flex h-11 items-center justify-center gap-2 rounded-control bg-idle-tint text-[13px] text-idle">
+            <p className="flex h-11 items-center justify-center gap-2 rounded-control bg-idle-tint text-body text-idle">
               <Lock size={15} aria-hidden /> Already paid, so it cannot be removed
             </p>
           )}
@@ -151,21 +151,21 @@ function Evidence({ group }: { group: Group }) {
   return (
     <div className="space-y-3">
       <section aria-labelledby="different" className="panel p-4">
-        <h2 id="different" className="text-[14px] font-bold">
+        <h2 id="different" className="text-section font-bold">
           What is different
         </h2>
         {changes.length === 0 ? (
-          <p className="mt-1 text-[13px]">Nothing. All {same} charges and the total are the same.</p>
+          <p className="mt-1 text-body">Nothing. All {same} charges and the total are the same.</p>
         ) : (
           <>
-            <ul className="money mt-2 space-y-1.5 text-[13px]">
+            <ul className="money mt-2 space-y-1.5 text-body">
               {changes.map((r) => (
                 <li key={r.description} className="rounded-control bg-need-tint px-2.5 py-1.5">
                   <span className="flex justify-between gap-3">
                     <span className="font-medium">{r.description}</span>
                     <span className="font-semibold">{money(r.newer ?? r.older)}</span>
                   </span>
-                  <span className="text-[12px] text-need">
+                  <span className="text-meta text-need">
                     {r.status === "added" && "Added on the newer one"}
                     {r.status === "removed" && "Missing from the newer one"}
                     {r.status === "changed" && `Was ${money(r.older)} on the earlier one`}
@@ -173,11 +173,11 @@ function Evidence({ group }: { group: Group }) {
                 </li>
               ))}
             </ul>
-            <p className="money mt-2 flex justify-between border-t border-rule pt-2 text-[13px] font-semibold">
+            <p className="money mt-2 flex justify-between border-t border-rule pt-2 text-body font-semibold">
               <span>Total difference</span>
               <span>{money(group.difference)}</span>
             </p>
-            <p className="mt-1 text-[12px] text-slate">
+            <p className="mt-1 text-meta text-slate">
               {same} other {same === 1 ? "charge is" : "charges are"} the same.
             </p>
           </>
@@ -185,10 +185,10 @@ function Evidence({ group }: { group: Group }) {
       </section>
 
       <section aria-labelledby="why" className="panel p-4">
-        <h2 id="why" className="text-[14px] font-bold">
+        <h2 id="why" className="text-section font-bold">
           Why they were flagged
         </h2>
-        <p className="money mt-0.5 text-[12px] text-slate">
+        <p className="money mt-0.5 text-meta text-slate">
           {group.score} out of 100. 60 or more holds both. {group.rules.join(", ")}
         </p>
         <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-dock" aria-hidden>
@@ -201,7 +201,7 @@ function Evidence({ group }: { group: Group }) {
         </span>
         <ul className="mt-3 space-y-2">
           {group.signals.map((s) => (
-            <li key={s.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 text-[12px]">
+            <li key={s.key} className="grid grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 text-meta">
               <span className="pt-0.5">
                 {!s.available ? (
                   <CircleDashed size={14} className="text-slate" aria-label="Not available" />
@@ -220,7 +220,7 @@ function Evidence({ group }: { group: Group }) {
           ))}
         </ul>
         {group.signals.reduce((sum, s) => sum + s.earned, 0) > 100 && (
-          <p className="mt-2 text-[12px] text-slate">The score stops at 100.</p>
+          <p className="mt-2 text-meta text-slate">The score stops at 100.</p>
         )}
       </section>
     </div>
@@ -238,7 +238,7 @@ export function Compare() {
   if (!group)
     return (
       <div className="p-5">
-        <h1 className="text-[20px] font-bold">{loaded ? "That group is not here" : "Loading"}</h1>
+        <h1 className="text-title font-bold">{loaded ? "That group is not here" : "Loading"}</h1>
         <div className="mt-3">
           <Back to="/duplicates" label="Duplicates" />
         </div>
@@ -256,11 +256,11 @@ export function Compare() {
     <div className="px-3 py-4 sm:px-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Back to="/duplicates" label="Duplicates" />
-        <h1 className="text-[20px] font-bold">{group.vendor}: same invoice twice?</h1>
-        <span className="rounded-full bg-stop-tint px-2.5 py-0.5 text-[12px] font-semibold text-stop">
+        <h1 className="text-title font-bold">{group.vendor}: same invoice twice?</h1>
+        <span className="rounded-full bg-stop-tint px-2.5 py-0.5 text-meta font-semibold text-stop">
           {LABEL[group.label]}
         </span>
-        <span className="money text-[12px] text-slate">Group {group.id}</span>
+        <span className="money text-meta text-slate">Group {group.id}</span>
       </div>
 
       {done ? (
@@ -290,7 +290,7 @@ export function Compare() {
               {done.by === me ? "Withdraw" : "Send back"}
             </button>
           )}
-          {done.waiting && done.by === me && <span className="w-full text-[12px]">Switch the name at the top right to a different person to approve.</span>}
+          {done.waiting && done.by === me && <span className="w-full text-meta">Switch the name at the top right to a different person to approve.</span>}
           {next && (
             <Link to={`/duplicates/${next.id}`} replace className="btn btn-sm">
               Next group
@@ -299,8 +299,8 @@ export function Compare() {
         </motion.div>
       ) : (
         <div className="panel mt-3 px-4 py-3">
-          <p className="max-w-[90ch] text-[16px] leading-snug">{group.note}</p>
-          <p className="mt-1.5 text-[13px] text-slate">
+          <p className="max-w-[90ch] text-section leading-snug">{group.note}</p>
+          <p className="mt-1.5 text-body text-slate">
             <strong className="font-semibold text-ink">
               {group.suggestion.action
                 ? `Suggested: ${group.suggestion.action === "keep_older" && group.members[0].locked ? "remove the new copy" : CHOICE[group.suggestion.action].confirm.toLowerCase()}.`
@@ -328,7 +328,7 @@ export function Compare() {
           </div>
 
           {!done && others.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-body">
               <span className="text-slate">Neither button fits?</span>
               {others.map((action) => (
                 <button
@@ -347,7 +347,7 @@ export function Compare() {
           )}
 
           <div className="mb-1.5 mt-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[14px] font-bold">The two documents</h2>
+            <h2 className="text-section font-bold">The two documents</h2>
             <div className="flex gap-1" role="group" aria-label="How to show them">
               {(["original", "values"] as const).map((v) => (
                 <button key={v} aria-pressed={shown === v} className={`btn btn-sm ${shown === v ? "btn-primary" : ""}`} onClick={() => setShown(v)}>
@@ -357,7 +357,7 @@ export function Compare() {
             </div>
           </div>
           {shown === "values" && (
-            <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate">
+            <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-meta text-slate">
               <span className="flex items-center gap-1.5">
                 <span className="size-3 rounded-[3px] bg-interstate-tint ring-1 ring-interstate/40" /> Same on both
               </span>

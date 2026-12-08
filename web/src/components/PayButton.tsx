@@ -47,13 +47,13 @@ export function PayButton({ invoice, small }: { invoice: Invoice; small?: boolea
             else setWrong(true);
           }}
         >
-          <h2 className="flex items-center gap-2 text-[18px] font-bold">
+          <h2 className="flex items-center gap-2 text-title font-bold">
             <Lock size={17} aria-hidden /> Mark as paid
           </h2>
-          <p className="money mt-1 text-[13px] text-slate">
+          <p className="money mt-1 text-body text-slate">
             {invoice.vendor}, {name}, {money(invoice.approvedAmount ?? invoice.amount)}
           </p>
-          <label className="mt-3 block text-[13px] font-medium">
+          <label className="mt-3 block text-body font-medium">
             Payment password
             <input
               type="password"
@@ -69,7 +69,7 @@ export function PayButton({ invoice, small }: { invoice: Invoice; small?: boolea
               className={`input mt-1 w-full ${wrong ? "border-stop" : ""}`}
             />
           </label>
-          <p role="alert" className="mt-1 min-h-5 text-[12px] text-stop">
+          <p role="alert" className="mt-1 min-h-5 text-meta text-stop">
             {wrong ? "Not marked as paid. Check the password." : ""}
           </p>
           <div className="mt-2 flex justify-end gap-2">

@@ -31,7 +31,10 @@ Status colours carry status and nothing else (U6), always with an icon and a wor
 - **Overpass** for page titles, decision headlines and large amounts. It descends from US highway
   signage, which suits a freight product.
 - **IBM Plex Sans** for everything else, with tabular figures in every money column.
-- Scale: 12 / 13 / 14 (body) / 16 / 20 / 28. Sentence case everywhere.
+- One scale, as tokens: `meta` 13 (secondary), `body` 14, `section` 16, `title` 20, `page` 24, and
+  `micro` 12 for key hints and rule codes only. Sentence case everywhere.
+- Say each thing once on a screen. Group by what it is about: one card per PO, one for what was read,
+  decisions apart from tools.
 
 ## Layout
 

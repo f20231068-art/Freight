@@ -29,7 +29,9 @@ import type { Status } from "../types";
 import { FilterMenu } from "./FilterMenu";
 import { UploadPanel } from "./UploadPanel";
 
-const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inbox; count?: Status }[] }[] = [
+type Item = { to: string; label: string; Icon: typeof Inbox; count?: Status; later?: boolean };
+
+const NAV: { group: string; items: Item[] }[] = [
   {
     group: "Work",
     items: [
@@ -42,21 +44,21 @@ const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inb
   {
     group: "Records",
     items: [
-      { to: "/approved", label: "Approved", Icon: CircleCheck, count: "approved" },
-      { to: "/rejected", label: "Rejected", Icon: CircleX, count: "rejected" },
+      { to: "/approved", label: "Approved", Icon: CircleCheck },
+      { to: "/rejected", label: "Rejected", Icon: CircleX },
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
-      { to: "/vendors", label: "Vendors", Icon: Building2 },
+      { to: "/vendors", label: "Vendors", Icon: Building2, later: true },
     ],
   },
   {
     group: "Insight",
     items: [
-      { to: "/overview", label: "Overview", Icon: ChartColumn },
-      { to: "/rules", label: "Rules and audit", Icon: ScrollText },
-      { to: "/settings", label: "Settings", Icon: Settings },
+      { to: "/overview", label: "Overview", Icon: ChartColumn, later: true },
+      { to: "/rules", label: "Rules and audit", Icon: ScrollText, later: true },
     ],
   },
+  { group: "", items: [{ to: "/settings", label: "Settings", Icon: Settings }] },
 ];
 
 const LISTS = ["/", "/data-review", "/exceptions", "/duplicates", "/approved", "/rejected", "/invoices", "/purchase-orders"];
@@ -76,13 +78,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <circle cx="17.5" cy="7" r="2.2" fill="white" />
           </svg>
         </span>
-        <span className="font-display text-[16px] font-bold leading-tight">Freight AP</span>
+        <span className="font-display text-section font-bold leading-tight">Freight AP</span>
       </div>
       {NAV.map(({ group, items }) => (
-        <div key={group}>
-          <p className="mb-1 px-2 text-[12px] text-slate">{group}</p>
+        <div key={group} className={group ? "" : "mt-auto border-t border-rule pt-3"}>
+          {group && <p className="mb-1 px-2 text-meta text-slate">{group}</p>}
           <ul>
-            {items.map(({ to, label, Icon, count }) => {
+            {items.map(({ to, label, Icon, count, later }) => {
               const waiting =
                 count === "held" ? openGroups : count ? invoices.filter((i) => i.status === count).length : 0;
               return (
@@ -92,15 +94,16 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     end={to === "/" || to === "/invoices"}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `group flex h-9 items-center gap-2.5 rounded-control px-2 text-[13px] transition-colors pointer-coarse:h-11 ${
-                        isActive ? "bg-interstate-tint font-semibold text-interstate" : "hover:bg-dock"
+                      `group flex h-9 items-center gap-2.5 rounded-control px-2 text-body transition-colors pointer-coarse:h-11 ${
+                        isActive ? "bg-interstate-tint font-semibold text-interstate" : later ? "text-slate hover:bg-dock" : "hover:bg-dock"
                       }`
                     }
                   >
                     <Icon size={18} strokeWidth={1.75} aria-hidden />
                     <span className="flex-1">{label}</span>
+                    {later && <span className="text-meta text-slate">Later</span>}
                     {waiting > 0 && (
-                      <span className="money min-w-5 rounded-full bg-idle-tint px-1.5 text-center text-[12px] font-medium text-idle">
+                      <span className="money min-w-5 rounded-full bg-idle-tint px-1.5 text-center text-meta font-medium text-idle">
                         {waiting}
                       </span>
                     )}
@@ -203,13 +206,13 @@ export function Shell() {
               id="search"
               value={query}
               onChange={(e) => search(e.target.value)}
-              placeholder="Invoice, vendor, PO or amount"
-              className="h-9 w-full rounded-control border border-rule bg-dock pl-9 pr-8 text-[13px] outline-offset-0 transition-colors placeholder:text-slate focus:bg-paper pointer-coarse:h-11"
+              placeholder="Search"
+              className="h-9 w-full rounded-control border border-rule bg-dock pl-9 pr-8 text-body outline-offset-0 transition-colors placeholder:text-slate focus:bg-paper pointer-coarse:h-11"
             />
-            <kbd className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-edge bg-paper px-1.5 text-[11px] text-slate sm:block">/</kbd>
+            <kbd className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-edge bg-paper px-1.5 text-micro text-slate sm:block">/</kbd>
           </label>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-            <p className="hidden items-center gap-1.5 text-[13px] text-slate md:flex" aria-live="polite">
+            <p className="hidden items-center gap-1.5 text-body text-slate md:flex" aria-live="polite">
               {running > 0 && (
                 <>
                   <LoaderCircle size={15} className="animate-spin" aria-hidden />
@@ -224,7 +227,7 @@ export function Shell() {
             </button>
             <label className="flex items-center">
               <span className="sr-only">Working as</span>
-              <select className="input w-32 max-sm:w-16" value={me} onChange={(e) => setMe(e.target.value)} title="Working as">
+              <select className="input w-36 max-sm:w-22" value={me} onChange={(e) => setMe(e.target.value)} title="Working as">
                 {users.map((u) => (
                   <option key={u.name} value={u.name}>
                     {u.name}, {u.role}
@@ -235,7 +238,7 @@ export function Shell() {
           </div>
         </header>
         {offline && (
-          <p role="alert" className="flex items-center gap-2 bg-stop-tint px-5 py-2 text-[13px] text-stop">
+          <p role="alert" className="flex items-center gap-2 bg-stop-tint px-5 py-2 text-body text-stop">
             <WifiOff size={15} aria-hidden /> The server cannot be reached. What you see may be out of date.
           </p>
         )}
@@ -254,7 +257,7 @@ export function Shell() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              className="pointer-events-auto flex items-center gap-3 rounded-panel bg-ink py-2 pl-4 pr-2 text-[13px] text-white shadow-float"
+              className="pointer-events-auto flex items-center gap-3 rounded-panel bg-ink py-2 pl-4 pr-2 text-body text-white shadow-float"
             >
               {toast.bad ? <TriangleAlert size={16} className="shrink-0 text-[#ffb4ad]" aria-hidden /> : <Check size={16} className="shrink-0" aria-hidden />}
               <span>{toast.text}</span>

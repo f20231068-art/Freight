@@ -62,12 +62,12 @@ export function ReasonButton({
             exit={{ opacity: 0, y: -4 }}
             className="absolute left-0 top-full z-20 mt-1.5 w-60 origin-top-left rounded-panel bg-paper p-1.5 shadow-float"
           >
-            <p className="px-2 py-1 text-[12px] text-slate">Why?</p>
+            <p className="px-2 py-1 text-meta text-slate">Why?</p>
             {reasons.map((reason) => (
               <button
                 key={reason}
                 data-reason
-                className="block w-full rounded-control px-2 py-1.5 text-left text-[13px] hover:bg-dock pointer-coarse:py-3"
+                className="block w-full rounded-control px-2 py-1.5 text-left text-body hover:bg-dock pointer-coarse:py-3"
                 onClick={() => {
                   setOpen(false);
                   onChoose(reason);
