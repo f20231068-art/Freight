@@ -1,6 +1,6 @@
 """Send every sample PDF to Sarvam and compare what comes back with what is printed.
 
-    uv run python scripts/check_sarvam.py
+    uv run python -m scripts.check_sarvam
 
 Real, paid calls for any file not already cached in var/call_cache. The samples are generated and
 fictional. Documents a person added to the app are not sent.
@@ -92,11 +92,7 @@ with tempfile.TemporaryDirectory() as folder:
             continue
         wrong = check(sheet, found)
         bad += bool(wrong)
-        scores = {
-            key: found.get(key).confidence
-            for key in THRESHOLD_FIELDS
-            if found.get(key).text
-        }
+        scores = {key: found.get(key).confidence for key in THRESHOLD_FIELDS if found.get(key).text}
         for key, score in {**scores, "lines": found.line_confidence}.items():
             lowest.setdefault(key, []).append(score)
         shown = " ".join(f"{k}={v:.2f}" for k, v in scores.items())

@@ -22,7 +22,10 @@ HEADER_FIELDS = {
     "vendor_name": "Name of the company that issued the invoice (the seller, not the bill-to)",
     "invoice_number": "The invoice number exactly as printed",
     "invoice_date": "Date of issue exactly as printed",
-    "po_number": "Purchase order number as printed, if any",
+    "po_number": (
+        "Purchase order number the buyer issued, from the invoice itself, not from an attached "
+        "receipt. Leave empty if none, blank or zero"
+    ),
     "currency": "Three letter currency code, for example USD",
     "subtotal": "Subtotal before tax, digits and decimal point only",
     "tax_total": "Total tax amount, digits and decimal point only",

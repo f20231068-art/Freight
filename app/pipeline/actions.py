@@ -8,6 +8,7 @@ import hashlib
 import re
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,6 +29,7 @@ from app.models import (
     PurchaseOrderLine,
     User,
     Vendor,
+    VendorAlias,
 )
 from app.pipeline import data, groups
 from app.pipeline.engine import APPROVAL_LIMIT
@@ -115,6 +117,57 @@ def upload(
     return invoice.id
 
 
+def split_off(
+    session: Session, storage: Path, filename: str, content: bytes, parent: Invoice
+) -> int:
+    """One invoice cut out of a file that held several. It keeps where the file came from."""
+    digest = hashlib.sha256(content).hexdigest()
+    file = session.scalars(select(File).where(File.file_hash == digest)).first()
+    if file is None:
+        path = storage / f"{digest}.pdf"
+        path.write_bytes(content)
+        file = File(
+            message_id=parent.message_id,
+            file_hash=digest,
+            storage_path=str(path),
+            mime="application/pdf",
+            size_bytes=len(content),
+        )
+        session.add(file)
+        session.flush()
+    name = re.sub(r"[^\w .()#-]", "_", filename)[:150]
+    invoice = Invoice(
+        file_id=file.id,
+        message_id=parent.message_id,
+        filename=name,
+        status=InvoiceStatus.RECEIVED,
+    )
+    session.add(invoice)
+    session.flush()
+    system = SimpleNamespace(name="System", id=None)
+    audit(session, system, "split", "invoice", invoice.id, f"from {parent.filename}", file=name)
+    return invoice.id
+
+
+def same_vendor(session, invoice_id: int, user: User, name: str, reason: str) -> list[int]:
+    """A person says the name on the page is a company we already have."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
+    vendor = find_vendor(session, name)
+    read = data.current_fields(session, invoice.id).get("vendor_name")
+    if vendor is None or read is None or not read.text:
+        raise Refused("Choose a vendor from the list.")
+    alias = read.text[:200]
+    known = select(VendorAlias.id).where(
+        VendorAlias.vendor_id == vendor.id, VendorAlias.alias == alias
+    )
+    if session.scalars(known).first() is None:
+        session.add(VendorAlias(vendor_id=vendor.id, alias=alias, source="person"))
+        session.flush()
+    audit(session, user, "same_vendor", "vendor", vendor.id, reason, alias=alias)
+    return [invoice.id]
+
+
 def approve(session, invoice_id: int, user: User, reason: str, note: str = "") -> list[int]:
     _need_reason(reason)
     invoice = _invoice(session, invoice_id, InvoiceStatus.EXCEPTION)
@@ -196,10 +249,15 @@ def reject(session, invoice_id: int, user: User, reason: str, note: str = "") ->
     return []
 
 
+SEEN_SIGNATURE = "I can see the signature or stamp"
+
+
 def reopen(session, invoice_id: int, user: User, reason: str) -> list[int]:
     _need_reason(reason)
     invoice = _invoice(session, invoice_id, InvoiceStatus.REJECTED)
     invoice.status, invoice.vendor_draft = InvoiceStatus.QUEUED, None
+    if reason == SEEN_SIGNATURE:  # the person's eyes over the model's, on the record
+        invoice.overrides = [*(invoice.overrides or []), {"signed": True, "by": user.name}]
     audit(session, user, "reopen", "invoice", invoice.id, reason)
     return [invoice.id]
 

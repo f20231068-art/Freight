@@ -15,6 +15,24 @@ _SENTENCES: dict[str, tuple[str, str]] = {
     "MISSING_INVOICE_NO": ("No invoice number on the page", "number"),
     "MISSING_INVOICE_DATE": ("No invoice date on the page", "date"),
     "MISSING_VENDOR": ("No vendor name could be read", "vendor"),
+    "UNREAD_INVOICE_NO": ("Type the invoice number: it is on the page but was not read", "number"),
+    "UNREAD_INVOICE_DATE": ("Type the invoice date: it is on the page but was not read", "date"),
+    "DOC_TYPE_DISPUTED": (
+        "Titled like a {doc_type}, but Jev reads it as a bill to pay: check before paying",
+        "number",
+    ),
+    "DOC_SPLIT_UNCHECKED": (
+        "Could not check whether this file holds more than one invoice",
+        "file",
+    ),
+    "MISSING_SIGNATURE": ("No signature or stamp on any page", "file"),
+    "SIGNATURE_UNCLEAR": ("Check the page for a signature or stamp: could not tell", "file"),
+    "SIGNATURE_UNCHECKED": (
+        "The signature check did not run: look for a signature or stamp",
+        "file",
+    ),
+    "JEV_REVIEW": ("Jev's second look: check the page before paying", "total"),
+    "JEV_NOT_PAYABLE": ("Jev's second look: the page may not ask for payment", "total"),
     "MISSING_TOTAL": ("No total could be read", "total"),
     "LOW_CONF_VENDOR": ("Check the vendor name: read with {pct}% confidence", "vendor"),
     "LOW_CONF_INVOICE_NO": ("Check the invoice number: read with {pct}% confidence", "number"),
@@ -64,6 +82,8 @@ _SENTENCES: dict[str, tuple[str, str]] = {
 _MONEY = {"over", "available", "amount", "total", "cap", "lines_sum", "subtotal", "tax", "limit"}
 
 VENDOR_REQUESTS = {
+    "MISSING_SIGNATURE": "Invoice {no} for {total} has no signature or company stamp. "
+    "Please resend it signed or stamped by an authorised person.",
     "MISSING_INVOICE_NO": "Your invoice dated {date} for {total} has no invoice number. "
     "Please resend it with an invoice number.",
     "MISSING_INVOICE_DATE": "Invoice {no} for {total} has no invoice date. "
@@ -78,12 +98,19 @@ VENDOR_REQUESTS = {
 }
 
 
+def _some(items: list, show: int = 3, width: int = 70) -> str:
+    """The first few, shortened: a message is read, not scrolled."""
+    short = [s if len(s) <= width else f"{s[: width - 1].rstrip()}…" for s in map(str, items)]
+    more = f" and {len(short) - show} more" if len(short) > show else ""
+    return "; ".join(short[:show]) + more
+
+
 def finding(rule_id: str, kind: str = "exception", **params) -> dict:
     sentence, field = _SENTENCES.get(rule_id, (rule_id.replace("_", " ").capitalize(), "total"))
     shown = {}
     for key, value in params.items():
         if isinstance(value, list):
-            value = ", ".join(map(str, value))
+            value = _some(value)
         elif key in _MONEY and value is not None:
             value = money(Decimal(str(value)))
         shown[key] = value

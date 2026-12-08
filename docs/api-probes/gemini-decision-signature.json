@@ -1,0 +1,49 @@
+{
+  "checked": "2026-12-08",
+  "request": {
+    "model": "google/gemini-decision-1",
+    "provider": {
+      "data_collection": "deny"
+    },
+    "state": [
+      "One page of a document sent for payment.",
+      {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,<page>",
+          "detail": "high"
+        }
+      }
+    ],
+    "questions": {
+      "marked": {
+        "type": "noul",
+        "instructions": "<question>"
+      }
+    }
+  },
+  "response": {
+    "model": "google/gemini-decision-1-20261111",
+    "provider": "Google AI Studio",
+    "answers": {
+      "marked": {
+        "type": "noul",
+        "noul": 0.118,
+        "confidence": 0.882
+      }
+    },
+    "usage": {
+      "input_tokens": 1218,
+      "output_tokens": 0,
+      "cost": 0.0001218
+    }
+  },
+  "zero_data_retention": {
+    "request_provider": {
+      "data_collection": "deny",
+      "zdr": true
+    },
+    "status": 404,
+    "message": "No endpoints found matching your data policy (Zero data retention)."
+  }
+}

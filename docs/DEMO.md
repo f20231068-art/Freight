@@ -10,7 +10,8 @@ python tasks.py start
 ```
 
 Open http://127.0.0.1:8000. Sarvam reads every file, so both commands need the Sarvam key and
-credit.
+credit. **Check the credit balance first**: the demo files carry today's dates, so each new day they
+are read and paid for again.
 
 ## 1. Purchase orders (1 min)
 
@@ -30,8 +31,9 @@ credit.
 | 3-scanned-CF-7781 | Data review | Unsure of the number and date, so it asks |
 | 4-wrong-rate-GL-0101 | Exception | Rate differs from the PO |
 | 5-unknown-vendor-SH-14 | Exception | Vendor not on file |
-| 6-quote-not-an-invoice | Rejected | A quote is not an invoice |
+| 6-quote-not-an-invoice | Rejected | A quote is not an invoice; Jev agreed before it was rejected |
 | 7-does-not-add-up-BR-310 | Exception | Lines do not make the total |
+| 8-not-signed-LSD-2240 | Rejected | No signature or stamp on any page |
 
 ### Optional: by email
 
@@ -53,7 +55,8 @@ is rightly held as a duplicate.
 
 - **Approved:** switch the name at the top right to **Asha** (lead), mark one as paid (password
   `zampcasestudy`), then show it move from *not cleared* to *cleared* on its PO.
-- **Rejected:** the reason and a note ready to send to the vendor.
+- **Rejected:** the reason and a note ready to send to the vendor. Open LSD-2240: **Reopen** has
+  *I can see the signature or stamp*, for when a person disagrees with the check.
 
 ## If something goes wrong
 

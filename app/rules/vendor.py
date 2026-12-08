@@ -10,7 +10,19 @@ from difflib import SequenceMatcher
 
 FUZZY_MIN = 0.90
 _SUFFIXES = frozenset(
-    {"llc", "inc", "co", "corp", "ltd", "company", "incorporated", "limited", "lp", "llp"}
+    {
+        "llc",
+        "inc",
+        "co",
+        "corp",
+        "corporation",
+        "ltd",
+        "company",
+        "incorporated",
+        "limited",
+        "lp",
+        "llp",
+    }
 )
 
 

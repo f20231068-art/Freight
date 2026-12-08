@@ -1,5 +1,7 @@
 """Match invoice lines to PO lines (docs/PO_MATCHING.md section 4)."""
 
+from dataclasses import replace
+
 from app.rules import charge_types as ct
 from app.rules.types import PO, Invoice, InvoiceLine, LineCheck, LineJudge, POLine
 
@@ -100,6 +102,8 @@ def match_line(
     except Exception:  # a model failure must never decide anything
         return unverified
     if answer.answer == "unsure" or answer.confidence < JUDGE_MIN_CONFIDENCE:
+        if answer.answer in {c.line_no for c in candidates}:
+            return replace(unverified, guess=answer.answer, sure=answer.confidence)
         return unverified
     if answer.answer == "none":
         return unmatched("judge")

@@ -73,7 +73,7 @@ def save_extraction(session: Session, invoice: Invoice, extraction: Extraction) 
     number = 0
     for row in extraction.lines:
         amount = n.money(row.get("amount"))
-        if amount is None:  # headings and notes carry no amount: not charges
+        if amount is None or amount == 0:  # headings, notes and zero rows are not charges
             continue
         number += 1
         session.add(

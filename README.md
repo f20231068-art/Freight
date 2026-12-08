@@ -1,8 +1,8 @@
 # Invoice-to-Decision Agent (freight AP)
 
 Takes an uploaded or emailed freight invoice to a decision (Approved, Exception, Rejected, Duplicate) with
-the reasoning visible at every step. Rules decide; models only read documents or answer closed
-questions.
+the reasoning visible at every step. Rules in code decide. Models read the page and answer closed
+questions; they can hold an invoice or stop a rejection, never approve one that a check failed.
 
 ## Run it
 
@@ -15,10 +15,17 @@ python tasks.py demo       # load demo purchase orders and history (wipes the lo
 python tasks.py start      # build the UI and serve everything on http://127.0.0.1:8000
 ```
 
-`demo` and `start` make real, paid calls: **Sarvam reads every PDF**, and Jev (through OpenRouter)
-answers closed questions about invoice lines. Each whole PDF is sent to Sarvam, including any bank
-details printed on it; only the last four digits are stored. `start` and `demo` override `EXTERNAL_CALLS` in `.env`; set it in your
-shell to change that. Stop the server before running `demo` again.
+`demo` and `start` make real, paid calls. `start` and `demo` override `EXTERNAL_CALLS` in `.env`;
+set it in your shell to change that. Stop the server before running `demo` again.
+
+| Service | What it does | What it receives |
+| --- | --- | --- |
+| Sarvam | Reads every PDF. Splits a file with several pages into its invoices, and gets the page text when Jev or the signature check needs it | The whole PDF, including any bank details; only the last four digits are stored |
+| Jev, via OpenRouter | Matches differently worded lines; checks before a rejection; takes a second look before approval | Line descriptions, page text and PO lines, bank numbers masked; no-retention providers requested |
+| Gemini Decision 1, via OpenRouter | Looks for a signature or stamp | A picture of each page, bank details blacked out; no training, but **zero retention is not available** |
+
+**Every invoice needs a signature or stamp on some page, or it is rejected.** Many genuine
+invoices carry neither: set `REQUIRE_SIGNATURE=false` to turn the check off.
 
 Upload the files in `demo_invoices/` to see each outcome. [docs/DEMO.md](docs/DEMO.md) is a
 walkthrough.
@@ -69,7 +76,11 @@ ledger and the audit log are append-only.
 - **No sign-in.** The name at the top right is a switcher, so anyone who can reach the server can
   act as anyone. It listens on this computer only. Do not expose it.
 - PDF only, by upload or from one Gmail inbox. No draft replies or labels in Gmail.
-- Accuracy has not been measured on real invoices. The demo files are generated and fictional.
+- The signature check finds a mark. It cannot tell whose it is or whether they may sign.
+- Tax is proven from the totals only (added on top, included, or none). Tax rates are not checked,
+  and "prices include tax" with no amount is treated as no tax.
+- Real documents have been tried only in small numbers; no accuracy rate is claimed. The demo
+  files are generated and fictional.
 - Overview, and Rules and audit screens are not built. There is no vendor screen: a vendor is added
   when you save a purchase order for them.
 
@@ -88,7 +99,7 @@ The PO eval tests the rules on structured data, not on reading PDFs. Rules are w
 ## Environment
 
 Nothing is required for tests: external calls default to
-`replay`, which never touches the network. `uv run python scripts/check_sarvam.py` sends the 16
+`replay`, which never touches the network. `uv run python -m scripts.check_sarvam` sends the 17
 sample PDFs to Sarvam for real and compares each value with what was printed.
 
 | Variable | Needed for |
@@ -99,6 +110,7 @@ sample PDFs to Sarvam for real and compares each value with what was printed.
 | `OPENROUTER_API_KEY`, `JEV_MODEL`, `OPENROUTER_MODEL` | Jev decisions and other LLM tasks |
 | `GMAIL_CLIENT_SECRET_PATH`, `GMAIL_MAILBOX` | Email intake; both optional |
 | `GMAIL_DIR` | Where the sign-in files are kept; default `~/.freight-ap` |
+| `REQUIRE_SIGNATURE`, `SIGNATURE_MODEL` | Signature check; on by default |
 | `BANK_FINGERPRINT_KEY` | Comparing bank details without storing them |
 | `DATABASE_URL`, `STORAGE_DIR`, `CALL_CACHE_DIR` | Optional path overrides |
 
@@ -110,7 +122,7 @@ sample PDFs to Sarvam for real and compares each value with what was printed.
 | `app/rules/` | PO matching and allotment, line checks, tolerance, vendor matching, duplicates |
 | `app/gmail/` | Read-only email intake |
 | `app/extraction/` | Sarvam Document AI reads every PDF |
-| `app/llm/jev.py` | Jev client, checked against a live response in `docs/api-probes/` |
+| `app/llm/` | Jev's questions and the signature check; shapes recorded in `docs/api-probes/` |
 | `app/external/` | Cache by request hash, retries, bank-detail redaction |
 | `app/ledger.py`, `app/po_pdf.py` | PO money movements; the PO as a PDF |
 | `app/api/` | HTTP API and the screens' data |

@@ -30,11 +30,12 @@ ABOUT = (
     "The original file is stored unchanged, with where it came from.",
     "Is it a real PDF that is not empty, locked, damaged or too large?",
     "Has exactly this file been received before?",
-    "Is it an invoice, or a quote, statement, credit note or reminder?",
-    "Sarvam Document AI reads every value from the page.",
+    "Does the file hold more than one invoice? If so it is split, one each.",
+    "Sarvam Document AI reads every value from the page. Gemini looks at each page for a "
+    "signature or stamp. Jev checks anything that looks unpayable or missing.",
     "Dates, amounts, currency and references are put into one standard form.",
-    "Every required value must be present and read clearly: vendor 85%, invoice number 90%, "
-    "date 85%, total 90%, PO number 85%, charge lines 80%.",
+    "A signature or stamp on some page, and every required value read clearly: vendor 85%, "
+    "invoice number 90%, date 85%, total 90%, PO number 85%, charge lines 80%.",
     "Quantity times rate must give each amount, and the lines plus tax must give the total "
     "(within $1).",
     "The vendor must be on file and active, with unchanged bank details.",
@@ -44,13 +45,16 @@ ABOUT = (
     "Each charge against the PO's rates and allowed extras, and the amount against what is left.",
     f"Dates (not in the future, not older than {STALE_DAYS} days), tax, and the "
     f"{money(APPROVAL_LIMIT)} approval limit.",
-    "Approved automatically only when a PO matched and nothing was flagged.",
+    "Approved automatically only when a PO matched, nothing was flagged and Jev's second look "
+    "raised nothing.",
 )
 
 HOW = {
     "text_layer": "Text inside the PDF",  # invoices read before D-73
     "sarvam": "Sarvam Document AI",
     "sample": "Sample data",
+    "jev": "Jev",
+    "gemini": "Gemini",
     "person": "A person",
 }
 EVENTS = {
@@ -62,6 +66,7 @@ EVENTS = {
     "reopen": "Reopened",
     "reverse": "Approval reversed",
     "mark_paid": "Marked as paid",
+    "split": "Cut from a file holding several invoices",
     "mark_paid_refused": "Payment refused",
     "choose_po": "PO chosen",
     "confirm_values": "Values confirmed",

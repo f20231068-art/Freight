@@ -1,0 +1,132 @@
+{
+  "checked": "2026-12-08",
+  "note": "Shapes from live responses; text from the public documents used is replaced.",
+  "split": {
+    "job_id": "<text>",
+    "pagination": {
+      "has_more": false,
+      "next_cursor": null,
+      "total_count": 3
+    },
+    "result": {
+      "coverage": {
+        "complete": true,
+        "excluded_pages": [],
+        "unresolved_pages": []
+      },
+      "input_document_ref": "<text>",
+      "review_reasons": [],
+      "review_required": false,
+      "segments": [
+        {
+          "class_confidence": 1.0,
+          "classification_status": "<text>",
+          "document_ref": "<text>",
+          "id": "<text>",
+          "identifier": "<text>",
+          "pages": [
+            1
+          ],
+          "review_reasons": [],
+          "review_required": false,
+          "role": "<text>",
+          "segment_confidence": 1.0,
+          "type": "invoice"
+        },
+        {
+          "class_confidence": 1.0,
+          "classification_status": "<text>",
+          "document_ref": "<text>",
+          "id": "<text>",
+          "identifier": "<text>",
+          "pages": [
+            2
+          ],
+          "review_reasons": [],
+          "review_required": false,
+          "role": "<text>",
+          "segment_confidence": 1.0,
+          "type": "invoice"
+        }
+      ],
+      "summary": {
+        "documents": 3,
+        "excluded_pages": 0,
+        "needs_review": 0,
+        "ready": 3,
+        "unresolved_pages": 0
+      }
+    },
+    "result_revision": 1,
+    "status": "completed",
+    "type": "split",
+    "usage": {
+      "pages_processed": 3,
+      "pages_source": 3
+    }
+  },
+  "parse": {
+    "documents": [
+      {
+        "filename": "<text>",
+        "language": "<text>",
+        "page_count": 1,
+        "pages": [
+          {
+            "blocks": [
+              {
+                "bbox_norm": [
+                  0.08470588235294117,
+                  0.05634656164798546
+                ],
+                "block_id": "<text>",
+                "coordinates": {
+                  "x1": 216.0,
+                  "x2": 744.0,
+                  "y1": 186.0,
+                  "y2": 268.0
+                },
+                "layout_tag": "section-title",
+                "reading_order": 1,
+                "text": "<text>"
+              },
+              {
+                "bbox_norm": [
+                  0.08470588235294117,
+                  0.08451984247197819
+                ],
+                "block_id": "<text>",
+                "coordinates": {
+                  "x1": 216.0,
+                  "x2": 691.0,
+                  "y1": 279.0,
+                  "y2": 333.0
+                },
+                "layout_tag": "paragraph",
+                "reading_order": 2,
+                "text": "<text>"
+              }
+            ],
+            "image_height": 3301,
+            "image_width": 2550,
+            "page_num": 1,
+            "status": "completed"
+          }
+        ],
+        "partial": false,
+        "status": "completed",
+        "warnings": []
+      }
+    ],
+    "job_id": "<text>",
+    "status": "completed",
+    "type": "digitise",
+    "usage": {
+      "pages_discarded": 0,
+      "pages_failed": 0,
+      "pages_processed": 1,
+      "pages_succeeded": 1,
+      "pages_total": 1
+    }
+  }
+}

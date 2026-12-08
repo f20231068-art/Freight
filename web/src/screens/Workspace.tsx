@@ -98,6 +98,33 @@ function ChoosePo({ invoice }: { invoice: Invoice }) {
   );
 }
 
+function SameVendor({ invoice }: { invoice: Invoice }) {
+  const { pos, send } = useStore();
+  const [picked, setPicked] = useState<string | null>(null);
+  const vendor = picked ?? invoice.vendorGuess ?? "";
+  const vendors = [...new Set(pos.map((p) => p.vendor))].sort();
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-body">
+        <span className="text-slate">Same company as</span>
+        <select className="input w-56" value={vendor} onChange={(e) => setPicked(e.target.value)}>
+          <option value="">Choose</option>
+          {vendors.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      {vendor && (
+        <ReasonButton
+          label="Confirm"
+          reasons={["Short name or logo", "Trading name", "Checked with the vendor"]}
+          onChoose={(reason) => send(`/api/invoices/${invoice.id}/same-vendor`, { vendor, reason }, "Saved. Checking again.")}
+        />
+      )}
+    </div>
+  );
+}
+
 function DecisionCard({ invoice }: { invoice: Invoice }) {
   const { send, notify } = useStore();
   const { Icon, tone } = STATUS[shownStatus(invoice)];
@@ -141,6 +168,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
 
       <div className="flex flex-wrap gap-2 px-4 pb-3 empty:hidden">
         {invoice.status === "exception" && <ChoosePo invoice={invoice} />}
+        {invoice.status === "exception" && invoice.rules.some((r) => r.id === "VENDOR_UNKNOWN") && <SameVendor invoice={invoice} />}
         {(invoice.status === "ready" || invoice.status === "failed") && (
           <button className="btn btn-primary" onClick={() => send("/api/invoices/process", { ids: [invoice.id] })}>
             <Play size={15} aria-hidden /> {invoice.status === "failed" ? "Try again" : "Process"}
@@ -164,7 +192,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
           </>
         )}
         {invoice.status === "rejected" && (
-          <ReasonButton label="Reopen" reasons={["Rejected in error", "Vendor explained it"]} onChoose={(reason) => send(`${url}/reopen`, { reason }, "Reopened")} />
+          <ReasonButton label="Reopen" reasons={[...(invoice.rules?.some((r) => r.id === "MISSING_SIGNATURE") ? ["I can see the signature or stamp"] : []), "Rejected in error", "Vendor explained it"]} onChoose={(reason) => send(`${url}/reopen`, { reason }, "Reopened")} />
         )}
         {invoice.group && (
           <Link to={`/duplicates/${invoice.group}`} className={`btn ${invoice.status === "held" ? "btn-primary" : ""}`}>

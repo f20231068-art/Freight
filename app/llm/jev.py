@@ -4,8 +4,9 @@ Request and response shapes follow https://openrouter.ai/docs/guides/features/de
 (read 2026-12-07; the API is marked alpha). Checked against one live response the same day:
 docs/api-probes/openrouter-jev.json.
 
-Jev only ever answers a closed question. Rules decide what the answer means, and only line
-descriptions are sent: no amounts, names or bank details.
+Jev only ever answers a closed question. Rules decide what the answer means. Line matching
+sends line descriptions only. The checks in app/llm/checks.py also send the page text and the
+purchase order, with bank numbers removed, to providers that neither keep nor train on it.
 """
 
 from collections.abc import Callable
@@ -19,6 +20,8 @@ from app.settings import Settings
 URL = "https://openrouter.ai/api/alpha/decisions"
 TIMEOUT_SECONDS = 10.0  # LOGIC doc section 2
 UNSURE = JudgeAnswer("unsure")
+# Only providers that keep nothing and train on nothing.
+PROVIDER = {"data_collection": "deny", "zdr": True}
 
 
 def line_question(model: str, description: str, candidates: tuple[POLine, ...]) -> dict:
@@ -26,6 +29,7 @@ def line_question(model: str, description: str, candidates: tuple[POLine, ...]) 
     criteria["none"] = "None of the purchase order lines is the same charge"
     return {
         "model": model,
+        "provider": PROVIDER,
         "state": {"invoice_line": description},
         "questions": {
             "match": {
@@ -95,3 +99,29 @@ class JevJudge:
     ) -> JudgeAnswer:
         response = self.decide(line_question(self._model, line.description, candidates))
         return read_choice(response, candidates)
+
+    def choose(self, state: dict, instructions: str, criteria: dict[str, str]) -> tuple[str, float]:
+        """One closed question about `state`: (the chosen key, confidence), or ("unsure", 0)."""
+        response = self.decide(
+            {
+                "model": self._model,
+                "provider": PROVIDER,
+                "state": state,
+                "questions": {
+                    "answer": {
+                        "type": "choice",
+                        "instructions": instructions,
+                        "criteria": criteria,
+                    }
+                },
+            }
+        )
+        try:
+            answer = response["answers"]["answer"]
+            choice = answer["choice"]
+            confidence = float(answer["probabilities"][choice])
+            if answer.get("confidence") is not None:
+                confidence = min(confidence, float(answer["confidence"]))
+        except (KeyError, TypeError, ValueError):
+            return "unsure", 0.0
+        return (choice, confidence) if choice in criteria else ("unsure", 0.0)

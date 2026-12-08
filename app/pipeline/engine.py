@@ -1,25 +1,32 @@
-"""The pipeline, S0 to S13. Each stage writes what it saw; rules decide, models only read.
+"""The pipeline, S0 to S13. Each stage writes what it saw. Sarvam reads, the rules decide, and
+Jev may hold an invoice or stop a rejection, never approve one (DECISIONS.md D-74).
 
 Stages 0-4 read the file (reused on a re-run). Stages 5-8 check the values. Stages 9-13 run
 inside one write transaction, so the duplicate and balance checks and the money movement cannot
 be separated by another invoice.
 """
 
+import io
+import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
+import pypdfium2
 from sqlalchemy import Engine, select
 
 from app import ledger
 from app.db import read_session, write_session
-from app.enums import InvoiceStatus, VendorStatus
+from app.enums import InvoiceStatus, JobStatus, VendorStatus
 from app.external import Redactor
+from app.extraction import normalise as n
 from app.extraction import reader
 from app.extraction.schema import Value
-from app.models import File, Invoice, PurchaseOrder, Run, RunStep, Vendor
+from app.llm import checks
+from app.models import File, Invoice, Job, PurchaseOrder, Run, RunStep, Vendor
 from app.pipeline import data, groups
 from app.pipeline.messages import VENDOR_REQUESTS, finding
 from app.rules.duplicates import money, normalise_invoice_no
@@ -86,6 +93,7 @@ class Pipeline:
     redactor: Redactor
     document_ai: object | None = None
     judge: object | None = None
+    signer: object | None = None
     today: Callable[[], date] = date.today
 
     # --- bookkeeping -----------------------------------------------------------------------
@@ -132,6 +140,17 @@ class Pipeline:
                 started = time.perf_counter()
                 with write_session(self.engine) as session:
                     self._step(session, run_id, stage, "running")
+                if stage == 3:
+                    found, split = self._split(invoice_id)
+                    with write_session(self.engine) as session:
+                        self._step(
+                            session, run_id, stage, "flagged" if split else "done", found, started
+                        )
+                        if split:
+                            self._finish(session, run_id, "stopped")
+                    if split:
+                        return
+                    continue
                 if stage == 4:
                     found = self._read(invoice_id)  # slow and remote: no lock held
                     with write_session(self.engine) as session:
@@ -142,6 +161,7 @@ class Pipeline:
                         return
             stage = 9
             context["judge"] = self._warm_judge(invoice_id)
+            self._ask_jev(invoice_id, context)
             with write_session(self.engine) as session:
                 for stage in range(9, 14):
                     if not self._run_stage(session, run_id, invoice_id, stage, context):
@@ -203,6 +223,128 @@ class Pipeline:
             invoice.decision = stop.status.value
         elif stop.view:
             invoice.view = {"suggested": None, "rules": [], **stop.view}
+
+    # --- one file, several invoices -----------------------------------------------------------
+
+    def _split(self, invoice_id: int) -> tuple[str, bool]:
+        """(what was found, True when the file was divided into one invoice each)."""
+        with read_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            file = session.get(File, invoice.file_id)
+        if (file.pages or 1) < 2 or not hasattr(self.document_ai, "segments"):
+            return "One document", False
+        try:
+            segments = self.document_ai.segments(file.storage_path)
+        except Exception as error:
+            # Kept on the invoice, so a later re-check cannot forget it.
+            with write_session(self.engine) as session:
+                data.set_field(session, invoice_id, "split_unchecked", Value("yes", 1.0, "system"))
+            return self.redactor(f"Could not check for several invoices: {error}")[:300], False
+        parts = _invoices_in(segments, file.pages)
+        if len(parts) < 2:
+            return "One invoice", False
+
+        pdf = pypdfium2.PdfDocument(file.storage_path)
+        try:
+            pieces = [(number, _pages(pdf, pages), pages) for number, pages in parts]
+        finally:
+            pdf.close()
+        numbers = ", ".join(number for number, _ in parts)
+        from app.pipeline import actions  # it imports this module
+
+        with write_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            stem = Path(invoice.filename).stem
+            for number, content, _ in pieces:
+                child = actions.split_off(
+                    session,
+                    Path(file.storage_path).parent,
+                    f"{stem} ({number}).pdf",
+                    content,
+                    invoice,
+                )
+                session.get(Invoice, child).status = InvoiceStatus.QUEUED
+                session.add(Job(kind="process", invoice_id=child, status=JobStatus.PENDING))
+            words = f"Split into {len(pieces)} invoices: {numbers}"
+            invoice.status = InvoiceStatus.SUPERSEDED
+            invoice.decision = "superseded"
+            invoice.view = {
+                "headline": f"This file held {len(pieces)} invoices",
+                "why": f"{words}. Each is checked on its own; this file is not paid.",
+                "reason": words,
+                "suggested": None,
+                "rules": [],
+            }
+        return words, True
+
+    # --- Jev, asked outside any lock ------------------------------------------------------------
+
+    def _can_ask(self) -> bool:
+        return hasattr(self.judge, "choose") and hasattr(self.document_ai, "text")
+
+    def _ask_about_reading(self, path, extraction) -> None:
+        """Before anything is rejected: is it really not a bill, or was something just not read?"""
+        questions = []
+        kind = (extraction.get("document_type").text or "").strip().lower()
+        if kind not in ("", "invoice"):
+            questions.append(("jev_kind", lambda text: checks.kind_of(self.judge, text)))
+        for name, field, thing in (
+            ("jev_has_number", "invoice_number", "an invoice number"),
+            ("jev_has_date", "invoice_date", "a date of issue"),
+        ):
+            if not extraction.get(field).text:
+                questions.append(
+                    (name, lambda text, t=thing: checks.is_printed(self.judge, text, t))
+                )
+        if not questions or not self._can_ask():
+            return
+        for name, question in questions:
+            try:
+                choice, sure = question(self.document_ai.text(path))
+            except Exception:  # no answer is "unsure": a person looks, nothing is rejected
+                choice, sure = "unsure", 0.0
+            extraction.fields[name] = Value(choice, sure, "jev")
+
+    def _ask_jev(self, invoice_id: int, context: dict) -> None:
+        """A second look at what may be approved, and a guess at an unknown vendor."""
+        if not self._can_ask():
+            return
+        with read_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            file = session.get(File, invoice.file_id)
+            fields = data.current_fields(session, invoice.id)
+            read = {
+                "vendor": fields["vendor_name"].text,
+                "invoice_number": invoice.invoice_no,
+                "total": str(invoice.total),
+                "tax": str(invoice.tax) if invoice.tax else None,
+                "charges": [
+                    {"description": x.description, "amount": str(x.amount)}
+                    for x in data.lines_of(session, invoice.id)
+                ],
+            }
+            vendors = [v.name for v in data.known_vendors(session)]
+            orders = [
+                {
+                    "number": po.po_no,
+                    "covers": [x.description for x in data.po_lines_of(session, po.id)],
+                    "also_allowed": po.allowed_charge_types,
+                }
+                for po in session.scalars(
+                    select(PurchaseOrder).where(PurchaseOrder.vendor_id == invoice.vendor_id)
+                )
+            ]
+            vendor_known = invoice.vendor_id is not None
+        try:
+            text = self.document_ai.text(file.storage_path)
+            if vendor_known:
+                context["opinion"] = checks.second_opinion(self.judge, text, read, orders)
+            elif vendors:
+                context["vendor_guess"] = checks.same_company(
+                    self.judge, read["vendor"], text, vendors
+                )
+        except Exception:
+            context["notes"].append("Jev was not available for a second look")
 
     # --- reading the file ---------------------------------------------------------------------
 
@@ -282,10 +424,7 @@ class Pipeline:
         session.flush()
         self._hold(session, invoice, earlier, groups.compare_pair(session, earlier, invoice))
 
-    def _s3(self, session, invoice, context):
-        return "Sarvam names the type when it reads the page"
-
-    def _check_type(self, invoice, kind: str) -> None:
+    def _check_type(self, invoice, kind: str, second, context: dict) -> None:
         kind = kind.strip().lower().replace(" ", "_")
         words = {
             "quote": "quote",
@@ -301,6 +440,14 @@ class Pipeline:
         }.get(kind)
         if words is None:
             return
+        if second is not None:
+            sure = second.confidence >= checks.SURE
+            if sure and second.text == "bill":
+                context["findings"].append(finding("DOC_TYPE_DISPUTED", doc_type=words))
+                context["flag"] = True
+                return
+            if words == "quote" and not (sure and second.text == "quote"):
+                words = "quote, though Jev is not sure"
         if words == "quote":
             raise self._rejected(invoice, "DOC_NOT_INVOICE", "A quote", doc_type=words)
         item = finding("DOC_NOT_INVOICE", doc_type=words)
@@ -320,17 +467,70 @@ class Pipeline:
             file = session.get(File, invoice.file_id)
         info = reader.inspect(file.storage_path)
         extraction, how = reader.read(file.storage_path, info, self.document_ai)
+        how += self._without_attachments(file.storage_path, info, extraction)
+        self._ask_about_reading(file.storage_path, extraction)
+        how += self._check_signature(file.storage_path, extraction)
         with write_session(self.engine) as session:
             data.save_extraction(session, session.get(Invoice, invoice_id), extraction)
         return how
+
+    def _check_signature(self, path, extraction) -> str:
+        """Any page may carry it. If the check cannot run, a person looks: nothing is rejected."""
+        if self.signer is None:
+            return ""
+        try:
+            # Bank details are blacked out first; if they cannot be located, nothing is sent.
+            hide = self.document_ai.private_areas(path)
+            mark = self.signer.look(path, hide)
+        except Exception as error:
+            extraction.fields["signature"] = Value("unchecked", 0.0, "gemini")
+            return self.redactor(f". Signature check did not run: {error}")[:300]
+        extraction.fields["signature"] = Value(mark.verdict, mark.score, "gemini")
+        words = {
+            "present": f"found on page {mark.page}",
+            "absent": "none on any page",
+            "unclear": "could not tell",
+        }[mark.verdict]
+        return f". Signature or stamp: {words} (score {mark.score:.2f})"
+
+    def _without_attachments(self, path, info, extraction) -> str:
+        """Receipts and backup pages can repeat the money. If the charges do not add up but those
+        on page 1 alone do, for the same invoice and total, use page 1's charges."""
+        if info.pages < 2 or _adds_up(extraction):
+            return ""
+        pdf = pypdfium2.PdfDocument(path)
+        try:
+            content = _pages(pdf, [1])
+        finally:
+            pdf.close()
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                first = Path(folder) / "page1.pdf"
+                first.write_bytes(content)
+                page = self.document_ai.extract(first)
+        except Exception:
+            return ""
+        same = (
+            n.money(page.get("total_amount").text) == n.money(extraction.get("total_amount").text)
+            and page.get("invoice_number").text == extraction.get("invoice_number").text
+        )
+        if not (same and page.lines and _adds_up(page)):
+            return ""
+        extraction.lines, extraction.line_confidence = page.lines, page.line_confidence
+        for name in ("subtotal", "tax_total", "po_number"):
+            extraction.fields.pop(name, None)
+            if name in page.fields:
+                extraction.fields[name] = page.fields[name]
+        return ". Charges taken from page 1: later pages repeat them or add receipts"
 
     # --- checking the values ------------------------------------------------------------------
 
     def _s5(self, session, invoice, context):
         data.apply_values(session, invoice)
-        kind = data.current_fields(session, invoice.id).get("document_type")
+        fields = data.current_fields(session, invoice.id)
+        kind = fields.get("document_type")
         if kind and kind.text:
-            self._check_type(invoice, kind.text)
+            self._check_type(invoice, kind.text, fields.get("jev_kind"), context)
         count = len(data.lines_of(session, invoice.id))
         return f"{count} charge line{'s' if count != 1 else ''}, {invoice.currency}"
 
@@ -342,13 +542,31 @@ class Pipeline:
         def get(name) -> Value:
             return fields.get(name, Value(None))
 
-        # Only the vendor can supply these (D-08).
-        if not get("invoice_number").text:
-            raise self._rejected(invoice, "MISSING_INVOICE_NO", "No invoice number")
-        if not get("invoice_date").text:
-            raise self._rejected(invoice, "MISSING_INVOICE_DATE", "No invoice date")
+        signature = get("signature").text
+        if any(o.get("signed") for o in invoice.overrides or []):
+            context["notes"].append("Signature or stamp confirmed by a person")
+            signature = None
+        if signature == "absent":
+            raise self._rejected(invoice, "MISSING_SIGNATURE", "No signature or stamp")
+        held = {"unclear": "SIGNATURE_UNCLEAR", "unchecked": "SIGNATURE_UNCHECKED"}
+        split = "DOC_SPLIT_UNCHECKED" if get("split_unchecked").text else None
+        for rule in (held.get(signature), split):
+            if rule:  # not a value to correct, so it holds the invoice at the end
+                context["findings"].append(finding(rule))
+                context["flag"] = True
 
         problems = []
+        # Only the vendor can supply these (D-08), unless Jev sees one that was not read.
+        for name, asked, rule, found in (
+            ("invoice_number", "jev_has_number", "INVOICE_NO", "No invoice number"),
+            ("invoice_date", "jev_has_date", "INVOICE_DATE", "No invoice date"),
+        ):
+            if get(name).text:
+                continue
+            second = fields.get(asked)
+            if second is None or (second.text == "absent" and second.confidence >= checks.SURE):
+                raise self._rejected(invoice, f"MISSING_{rule}", found)
+            problems.append(finding(f"UNREAD_{rule}", "review"))
         for name, rule, limit in (
             ("vendor_name", "VENDOR", 0.85),
             ("invoice_number", "INVOICE_NO", 0.90),
@@ -380,8 +598,7 @@ class Pipeline:
                 InvoiceStatus.DATA_REVIEW,
                 problems[0]["text"],
                 headline="Check what was read",
-                why="Compare these values with the page, correct any that are wrong, "
-                "then confirm.",
+                why="Compare these values with the page, correct any that are wrong, then confirm.",
                 reason=problems[0]["text"],
                 rules=problems,
             )
@@ -575,6 +792,8 @@ class Pipeline:
         context["notes"] += [
             r.rule_id.replace("_", " ").capitalize() for r in result.results if r.outcome == "note"
         ]
+        if po is not None:
+            _add_guesses(session, invoice, po, result, context["findings"])
         context["flag"] = bool(result.rules - {"PO_CONFIRM_INFERRED"})
         if po is None:
             ledger.release_all(session, invoice, "pipeline")
@@ -620,7 +839,18 @@ class Pipeline:
     def _s13(self, session, invoice, context):
         findings = context["findings"]
         result, po = context["result"], context["po"]
+        opinion = context.get("opinion")
+        if po is not None and not findings and opinion:
+            choice, sure = opinion
+            if choice == "accept":
+                context["notes"].append(f"Jev agrees ({sure:.0%} sure)")
+            elif choice in ("review", "reject") and sure >= 0.5:
+                rule = "JEV_REVIEW" if choice == "review" else "JEV_NOT_PAYABLE"
+                findings.append(finding(rule))
+            else:
+                context["notes"].append("Jev's second look was inconclusive")
         view = {
+            "vendorGuess": context.get("vendor_guess"),
             "balance": context.get("balance"),
             "notes": context["notes"],
             "candidates": list(result.candidates) if result else [],
@@ -658,15 +888,17 @@ class Pipeline:
             headline=findings[0]["text"],
             why=". ".join(f["text"] for f in findings) + ".",
             reason=findings[0]["text"],
-            suggested=_suggestion(findings, result),
+            suggested=_suggestion(findings, result, context.get("vendor_guess")),
             rules=findings,
         )
         invoice.view = view
         return "Held for a person"
 
 
-def _suggestion(findings, result) -> str:
+def _suggestion(findings, result, vendor_guess=None) -> str:
     ids = {f["id"] for f in findings}
+    if "VENDOR_UNKNOWN" in ids and vendor_guess:
+        return f"This looks like {vendor_guess}. Confirm it is the same company."
     if "VENDOR_UNKNOWN" in ids:
         return "Add the vendor (and a PO for them), then check again."
     if ids & {"PO_AMBIGUOUS", "PO_NOT_FOUND"}:
@@ -698,3 +930,62 @@ def _allocation(result) -> list[dict]:
         }
         for a in result.allocation
     ]
+
+
+def _add_guesses(session, invoice, po, result, findings) -> None:
+    """Almost the same wording: name the PO line it looks like, for a person to confirm."""
+    rows = data.lines_of(session, invoice.id)
+    po_lines = {x.line_no: x.description for x in data.po_lines_of(session, po.id)}
+    hints = [
+        f"“{rows[c.line_index].description[:60]}” looks like "
+        f"“{po_lines[c.guess]}” ({c.sure:.0%} sure)"
+        for c in result.line_checks
+        if c.guess in po_lines and c.line_index < len(rows)
+    ]
+    for item in findings:
+        if item["id"] == "PO_LINE_UNVERIFIED" and hints:
+            more = f" and {len(hints) - 3} more" if len(hints) > 3 else ""
+            item["text"] = f"Check against {po.po_no}: {'; '.join(hints[:3])}{more}"
+
+
+def _adds_up(extraction) -> bool:
+    total = n.money(extraction.get("total_amount").text)
+    amounts = [n.money(x.get("amount")) for x in extraction.lines]
+    if total is None or not amounts:
+        return True  # nothing to compare: the completeness checks deal with it
+    summed = sum((a for a in amounts if a is not None), Decimal(0))
+    tax = n.money(extraction.get("tax_total").text) or Decimal(0)
+    return abs(summed + tax - total) <= 1 or abs(summed - total) <= 1
+
+
+def _invoices_in(segments: list[dict], pages: int) -> list[tuple[str, list[int]]]:
+    """[(invoice number, pages)] for each invoice in the file. Pages that are not an invoice of
+    their own go with the one before them."""
+    starts: dict[int, str] = {}
+    seen: set[str] = set()
+    for segment in segments:
+        number = str(segment.get("identifier") or "").strip()
+        key = normalise_invoice_no(number)[0]
+        if segment.get("type") == "invoice" and key and key not in seen and segment.get("pages"):
+            seen.add(key)
+            starts[min(segment["pages"])] = number
+    if len(starts) < 2:
+        return []
+    parts: list[tuple[str, list[int]]] = []
+    for page in range(1, pages + 1):
+        if page in starts:
+            parts.append((starts[page], []))
+        if parts:
+            parts[-1][1].append(page)
+    parts[0][1][:0] = range(1, min(starts))  # cover pages belong to the first
+    return parts
+
+
+def _pages(pdf, pages: list[int]) -> bytes:
+    """Those pages as a PDF of their own."""
+    new = pypdfium2.PdfDocument.new()
+    new.import_pages(pdf, [p - 1 for p in pages])
+    out = io.BytesIO()
+    new.save(out)
+    new.close()
+    return out.getvalue()

@@ -21,6 +21,7 @@ from app.db import read_session, write_session
 from app.enums import Channel
 from app.extraction import reader
 from app.gmail import mailbox
+from app.llm import checks
 from app.models import Message
 from app.pipeline import actions
 from app.settings import Settings
@@ -61,7 +62,7 @@ def attachments(part: dict) -> list[dict]:
     return found
 
 
-def not_an_invoice(name: str, content: bytes, document_ai) -> str | None:
+def not_an_invoice(name: str, content: bytes, document_ai, judge=None) -> str | None:
     """What the attachment is instead, or None to import it.
 
     Sarvam says what the document is; the same reading is reused when it is processed. Only a
@@ -77,15 +78,21 @@ def not_an_invoice(name: str, content: bytes, document_ai) -> str | None:
             path.write_bytes(content)
             reader.inspect(path)  # locked, damaged or too long: nothing to send
             found = document_ai.extract(path)
+            kind = (found.get("document_type").text or "").strip().lower().replace(" ", "_")
+            if kind in NOT_BILLS:
+                other = NOT_BILLS[kind]
+            # Anything else with an amount due may well be a bill.
+            elif kind not in ("", "invoice") and not found.get("total_amount").text:
+                other = "not an invoice"
+            else:
+                return None
+            if hasattr(judge, "choose") and hasattr(document_ai, "text"):
+                choice, sure = checks.kind_of(judge, document_ai.text(path))
+                if choice == "bill" or sure < checks.SURE:
+                    return None  # it may be a bill: import it and let the checks hold it
     except Exception:
         return None
-    kind = (found.get("document_type").text or "").strip().lower().replace(" ", "_")
-    if kind in NOT_BILLS:
-        return NOT_BILLS[kind]
-    # Anything else with an amount due may well be a bill.
-    if kind not in ("", "invoice") and not found.get("total_amount").text:
-        return "not an invoice"
-    return None
+    return other
 
 
 class MailIntake:
@@ -218,7 +225,8 @@ class MailIntake:
                 problems.append(f"{name} is larger than 20 MB and was not imported.")
                 continue
             content = box.attachment(message_id, part["body"])
-            other = not_an_invoice(name, content, self.worker.pipeline.document_ai)
+            pipeline = self.worker.pipeline
+            other = not_an_invoice(name, content, pipeline.document_ai, pipeline.judge)
             if other:
                 left_out.append((name, other))
             else:

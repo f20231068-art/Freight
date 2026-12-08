@@ -8,6 +8,7 @@ Also writes PDFs to demo_invoices/ for uploading by hand.
 
 import shutil
 import sys
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -197,6 +198,7 @@ def sheets(today: date) -> tuple[dict, dict]:
                 Line("Fuel surcharge", "250.00"),
             ),
             po="PO-5710",
+            mark="stamp",
         ),
         "5-unknown-vendor-SH-14": Sheet(
             "Summit Haulers",
@@ -222,6 +224,7 @@ def sheets(today: date) -> tuple[dict, dict]:
             po="PO-5850",
             total="2020.00",
         ),
+        "8-not-signed-LSD-2240": replace(drayage("LSD-2240", ago(1), "1"), mark=None),
     }
     return history, uploads
 
@@ -245,6 +248,7 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
     # Sarvam reads the history too when calls are live; otherwise the stand-in does.
     if settings.external_calls == "replay" or pipeline.document_ai is None:
         pipeline.document_ai = SampleReader(today)
+        pipeline.signer = None  # nothing is looked at offline
     pipeline.today = lambda: today
     worker = Worker(pipeline)
 

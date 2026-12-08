@@ -92,6 +92,8 @@ export interface Invoice {
   headline: string;
   why: string;
   suggested: string | null;
+  /** Jev's guess at which known vendor an unknown name is. */
+  vendorGuess: string | null;
   rules: Rule[];
   balance: Balance | null;
   lines: Line[];

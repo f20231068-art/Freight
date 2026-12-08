@@ -114,6 +114,8 @@ class LineCheck:
     status: Literal["matched", "type_allowed", "uncovered", "unverified"]
     po_line_no: int | None = None
     method: str | None = None  # "text" or "judge"
+    guess: int | None = None  # the PO line the judge leaned to, when not sure enough
+    sure: float = 0.0
 
     @property
     def covered(self) -> bool:

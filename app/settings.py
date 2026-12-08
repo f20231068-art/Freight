@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     jev_model: str = "typesafe/jev-1.14"  # closed decisions; pinned for repeatable runs
     openrouter_model: str = "openai/gpt-6-luna"  # any free-text task
     openrouter_fallback_model: str | None = None
+    # A signature or stamp on some page, checked from a picture of it. Unsigned is rejected.
+    require_signature: bool = True
+    signature_model: str = "google/gemini-decision-1"
     # Sign-in files for the inbox. Outside the project, so they are never committed.
     gmail_dir: Path = Path.home() / ".freight-ap"
     gmail_client_secret_path: Path | None = None

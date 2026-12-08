@@ -158,6 +158,7 @@ def invoice_view(session, invoice: Invoice) -> dict:
         "headline": headline,
         "why": why,
         "suggested": view.get("suggested"),
+        "vendorGuess": view.get("vendorGuess"),
         "rules": [{"id": r["id"], "text": r["text"], "field": r["field"]} for r in rules],
         "balance": view.get("balance"),
         "lines": [

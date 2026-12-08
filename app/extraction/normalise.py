@@ -14,6 +14,7 @@ _DATE_FORMATS = (
     "%b %d, %Y",
     "%B %d, %Y",
     "%m/%d/%y",
+    "%m-%d-%y",
     "%d-%b-%Y",
 )
 

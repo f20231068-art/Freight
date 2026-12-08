@@ -27,6 +27,7 @@ from app.external import Redactor
 from app.extraction.sarvam import SarvamExtractor
 from app.gmail.intake import MailIntake
 from app.llm.jev import JevJudge
+from app.llm.signature import SignatureCheck
 from app.models import File, Invoice, PurchaseOrder, User
 from app.pipeline import actions
 from app.pipeline.engine import Pipeline
@@ -60,6 +61,9 @@ def build_pipeline(settings: Settings, engine) -> Pipeline:
         redactor=Redactor(settings.bank_fingerprint_key.get_secret_value()),
         document_ai=SarvamExtractor(settings) if settings.sarvam_api_key else None,
         judge=JevJudge(settings) if settings.openrouter_api_key else None,
+        signer=SignatureCheck(settings)
+        if settings.openrouter_api_key and settings.require_signature
+        else None,
     )
 
 
@@ -175,6 +179,9 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
                 s, invoice_id, u, dict(body.get("values") or {}), reason
             ),
             "recheck": lambda s, u: actions.recheck(s, invoice_id, u),
+            "same-vendor": lambda s, u: actions.same_vendor(
+                s, invoice_id, u, str(body.get("vendor", "")), reason
+            ),
         }
         if action not in handlers:
             raise HTTPException(404, "No such action.")
