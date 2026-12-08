@@ -17,6 +17,7 @@ import { NotBuilt } from "./screens/NotBuilt";
 import { PoForm } from "./screens/PoForm";
 import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
 import { Rejected } from "./screens/Rejected";
+import { Settings } from "./screens/Settings";
 import { Workspace } from "./screens/Workspace";
 import { StoreProvider } from "./store";
 
@@ -43,6 +44,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="vendors" element={<NotBuilt title="Vendors" />} />
               <Route path="overview" element={<NotBuilt title="Overview" />} />
               <Route path="rules" element={<NotBuilt title="Rules and audit" />} />
+              <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

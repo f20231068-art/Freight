@@ -216,4 +216,7 @@ export interface Mail {
   error: string | null;
   /** Recent attachments that were not invoices. */
   leftOut?: string[];
+  everyMinutes?: number;
+  choices?: number[];
+  nextAt?: string | null;
 }

@@ -214,6 +214,27 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
             out.getvalue(), media_type="image/png", headers={"Cache-Control": "max-age=3600"}
         )
 
+    @app.put("/api/mail/schedule")
+    def mail_schedule(body: dict = Body(...), x_user: str | None = Header(None)):
+        with write_session(engine) as session:
+            me = user(session, x_user)
+            minutes, before = body.get("everyMinutes"), mail.every_minutes
+            try:
+                mail.set_every(minutes)
+            except ValueError as error:
+                raise actions.Refused(str(error)) from None
+            actions.audit(
+                session,
+                me,
+                "change_mail_schedule",
+                "settings",
+                "mail",
+                "changed in settings",
+                before=before,
+                after=minutes,
+            )
+        return {"mail": mail.status()}
+
     # --- duplicate groups -----------------------------------------------------------------------
 
     def group_number(label: str) -> int:

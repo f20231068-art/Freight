@@ -49,3 +49,10 @@ export function when(iso: string): string {
 }
 
 export const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
+
+/** 60 -> "hour", 15 -> "15 minutes": reads after "every". */
+export function interval(minutes: number): string {
+  if (minutes < 60) return `${minutes} minutes`;
+  if (minutes === 60) return "hour";
+  return minutes === 1440 ? "24 hours" : `${minutes / 60} hours`;
+}

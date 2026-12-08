@@ -69,6 +69,7 @@ and pays less automatically.
 | D-60 | 2026-12-08 | LOGIC asks for Gmail access that can label mail and create drafts but not send. Google has no such scope: `gmail.modify` and `gmail.compose` both allow sending. | `gmail.readonly` only. No labels and no drafts; the vendor note is copied from the app. | "No permission to send" is the safety rule; the other two are conveniences. |
 | D-61 | 2026-12-08 | Owner asked for email intake before submission (it was v2). LOGIC wants push notifications with a poll as backup. | Poll every 30 s, plus a Check mail button. Mail from before connecting is never imported. The body is not stored. | Push needs a public address. Old mail may be private. |
 | D-62 | 2026-12-08 | LOGIC imports every attachment (E02 rejects non-PDFs, E06 attaches supporting documents). The owner wants only the invoice from each mail. | Attachments that are clearly not invoices are not imported; they are written to the audit log and named on the Inbox. Scans and unreadable PDFs are imported. Uploads are unchanged. | Owner's decision. No vendor note is produced for a Word or Excel invoice sent by mail. |
+| D-63 | 2026-12-08 | LOGIC polls every minute as a backup to push; D-61 chose 30 s. | Owner: hourly by default, changeable on the Settings screen, with Check now for an immediate read. Replaces the interval in D-61. | Owner's decision. |
 
 ## Assumed values (not given by any source)
 

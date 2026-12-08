@@ -31,8 +31,8 @@ walkthrough.
 3. Put the inbox address in `.env` as `GMAIL_MAILBOX` (optional; it stops a wrong sign-in).
 4. Run `python tasks.py gmail "<path to the downloaded JSON>"` and sign in as the inbox.
 
-The app then checks the inbox every 30 seconds while `start` is running, and there is a
-**Check mail** button on the Inbox. Mail from any sender is accepted. Each invoice attached to it
+While `start` is running, the app reads the inbox when it starts and then **every hour**. Change the
+interval (5 minutes to 24 hours) on the **Settings** screen, or press **Check now** to read it at once. Mail from any sender is accepted. Each invoice attached to it
 is imported and processed; other attachments are left out and named on the Inbox.
 
 - Access is **read-only**: the app cannot send, label or delete mail.

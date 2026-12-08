@@ -1,10 +1,11 @@
 import { Mail, MailWarning, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { when } from "../format";
+import { Link } from "react-router-dom";
+import { interval, when } from "../format";
 import { useStore } from "../store";
 
 /** Whether invoices are arriving by email, and a way to look now. */
-export function MailStatus() {
+export function MailStatus({ settingsLink = true }: { settingsLink?: boolean }) {
   const { mail, send, notify } = useStore();
   const [checking, setChecking] = useState(false);
   // A server started before email intake existed sends no mail status.
@@ -37,16 +38,23 @@ export function MailStatus() {
           <>
             {problem ? `${mail.error} ` : "Reading invoices sent to "}
             {!problem && <strong className="font-medium text-ink">{mail.address}</strong>}
-            {mail.checkedAt && !problem && `, checked ${when(mail.checkedAt)}`}
+            {!problem && mail.everyMinutes && ` every ${interval(mail.everyMinutes)}`}
+            {mail.checkedAt && !problem && `. Last checked ${when(mail.checkedAt)}`}
+            {mail.nextAt && !problem && `, next ${when(mail.nextAt)}`}
             {!problem && Boolean(mail.leftOut?.length) && (
               <span className="block text-[12px]">Left out, not invoices: {mail.leftOut!.join(", ")}</span>
             )}
           </>
         )}
       </span>
+      {settingsLink && mail.state !== "not_connected" && (
+        <Link to="/settings" className="text-interstate underline-offset-2 hover:underline">
+          Change schedule
+        </Link>
+      )}
       {mail.state !== "not_connected" && (
         <button className="btn btn-sm" onClick={check} disabled={checking}>
-          <RefreshCw size={13} className={checking ? "animate-spin" : ""} aria-hidden /> Check mail
+          <RefreshCw size={13} className={checking ? "animate-spin" : ""} aria-hidden /> Check now
         </button>
       )}
     </div>

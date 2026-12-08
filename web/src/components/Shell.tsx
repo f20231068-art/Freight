@@ -15,6 +15,7 @@ import {
   ScanSearch,
   ScrollText,
   Search,
+  Settings,
   Upload,
   Wallet,
   X,
@@ -51,6 +52,7 @@ const NAV: { group: string; items: { to: string; label: string; Icon: typeof Inb
     items: [
       { to: "/overview", label: "Overview", Icon: ChartColumn },
       { to: "/rules", label: "Rules and audit", Icon: ScrollText },
+      { to: "/settings", label: "Settings", Icon: Settings },
     ],
   },
 ];

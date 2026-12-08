@@ -190,3 +190,29 @@ def test_both_kinds_of_client_file_are_accepted(tmp_path, kind):
     secret = tmp_path / "client.json"
     secret.write_text(f'{{"{kind}": {{}}}}', encoding="utf-8")
     assert connect.client_kind(secret) == kind
+
+
+def test_the_inbox_is_read_hourly_unless_changed(world):
+    _box, intake, app, client = world
+    assert intake.status()["everyMinutes"] == 60
+    assert intake.seconds_until_due() == 0  # once at start-up
+    intake.check()
+    assert 3590 < intake.seconds_until_due() <= 3600
+    assert intake.status()["nextAt"]
+
+    response = client.put(
+        "/api/mail/schedule", json={"everyMinutes": 15}, headers={"X-User": "Priya"}
+    )
+    assert response.json()["mail"]["everyMinutes"] == 15
+    # Another instance, as after a restart, reads the same choice.
+    assert app.state.mail.every_minutes == 15
+    assert 890 < intake.seconds_until_due() <= 900
+
+
+def test_only_listed_intervals_are_accepted(world):
+    _box, intake, _app, client = world
+    for body in ({"everyMinutes": 1}, {"everyMinutes": "60"}, {}):
+        response = client.put("/api/mail/schedule", json=body, headers={"X-User": "Priya"})
+        assert response.status_code == 409
+    assert client.put("/api/mail/schedule", json={"everyMinutes": 30}).status_code == 401
+    assert intake.every_minutes == 60
