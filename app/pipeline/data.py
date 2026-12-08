@@ -1,5 +1,6 @@
 """Read and write the rows the stages work on, and turn them into the rules' snapshots."""
 
+import json
 from decimal import Decimal
 
 from sqlalchemy import delete, select
@@ -23,6 +24,7 @@ from app.models import (
 from app.rules.duplicates import DupDoc, normalise_invoice_no
 from app.rules.types import PO, InvoiceLine, POLine
 from app.rules.vendor import KnownVendor
+from app.rules.vendor_facts import PageFacts, VendorRecord, learnable
 
 
 def current_fields(session: Session, invoice_id: int) -> dict[str, Value]:
@@ -130,6 +132,58 @@ def known_vendors(session: Session) -> tuple[KnownVendor, ...]:
         KnownVendor(str(v.id), v.name, tuple(aliases.get(v.id, ())), v.mc_number, v.usdot_number)
         for v in session.scalars(select(Vendor))
     )
+
+
+def vendor_records(session: Session) -> list[VendorRecord]:
+    known = {int(k.id): k for k in known_vendors(session)}
+    return [
+        VendorRecord(
+            v.id,
+            v.name,
+            known[v.id].aliases,
+            v.bank_hash,
+            v.mc_number,
+            v.usdot_number,
+            v.ein,
+            v.web_domain,
+        )
+        for v in session.scalars(select(Vendor))
+    ]
+
+
+def page_facts(session: Session, invoice_id: int) -> PageFacts:
+    found = current_fields(session, invoice_id).get("page_facts")
+    return PageFacts.from_json(json.loads(found.text) if found and found.text else None)
+
+
+_COLUMNS = {
+    "bank": "bank_hash",
+    "mc": "mc_number",
+    "usdot": "usdot_number",
+    "ein": "ein",
+    "domain": "web_domain",
+}
+
+
+def learn_vendor_facts(session: Session, invoice: Invoice) -> list[str]:
+    """D-78: an approved bill fills in what we do not yet hold about its vendor. Never overwrites:
+    a changed bank or registration number is a check for a person, not something to learn."""
+    if invoice.vendor_id is None:
+        return []
+    vendor = session.get(Vendor, invoice.vendor_id)
+    bank = current_fields(session, invoice.id).get("bank_fingerprint")
+    learned = []
+    page = page_facts(session, invoice.id)
+    for kind, value in learnable(page, bank and bank.text, vendor.name).items():
+        column = _COLUMNS[kind]
+        if not getattr(vendor, column):
+            setattr(vendor, column, value[:253])
+            learned.append(kind)
+    if learned and "bank" in learned and bank:
+        last4 = current_fields(session, invoice.id).get("bank_last4")
+        vendor.bank_last4 = last4.text if last4 else None
+    session.flush()
+    return learned
 
 
 def po_lines_of(session: Session, po_id: int) -> list[PurchaseOrderLine]:

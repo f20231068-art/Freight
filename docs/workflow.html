@@ -302,7 +302,8 @@
       <tr><td>No invoice number, and Jev is at least 70% sure none is printed</td><td><strong>Rejected</strong></td></tr>
       <tr><td>No invoice date, and Jev is at least 70% sure none is printed</td><td><strong>Rejected</strong></td></tr>
       <tr><td>Number or date missing, but Jev sees one, or is unsure</td><td>Data review: type it in</td></tr>
-      <tr><td>No vendor name or no total read</td><td>Data review</td></tr>
+      <tr><td>No vendor name read, and step 8's rules cannot identify the vendor from the page</td><td>Data review, showing Jev's suggestion if it has one</td></tr>
+      <tr><td>No total read</td><td>Data review</td></tr>
       <tr><td>Vendor name below 85% confidence</td><td>Data review</td></tr>
       <tr><td>Invoice number below 90%</td><td>Data review</td></tr>
       <tr><td>Invoice date below 85%</td><td>Data review</td></tr>
@@ -313,7 +314,7 @@
       <tr><td>Invoice number equal to the PO number</td><td>Data review</td></tr>
     </tbody>
   </table></div>
-  <p class="note">A vendor name or PO number that matches our own records exactly counts as certain, whatever Sarvam's confidence. In Data review the person corrects or confirms the values; what they confirm is treated as certain, and the invoice is checked again from step 5.</p>
+  <p class="note">Step 8's vendor question is asked here, before completeness, so that a bill with only a logo can still be identified. A vendor name or PO number that matches our own records exactly counts as certain, whatever Sarvam's confidence. In Data review the person corrects or confirms the values; what they confirm is treated as certain, and the invoice is checked again from step 5.</p>
 </section>
 
 <section class="step" id="s7">
@@ -356,14 +357,31 @@
   <p class="label">Step 8</p>
   <h2>Vendor</h2>
   <div class="can"><span class="chip hold">Can hold</span></div>
-  <p>The name read is matched with the vendors on file, in this order: MC number, USDOT number, exact name (ignoring punctuation and endings such as LLC, Inc, Corporation), a known alias, then a name at least 90% similar. Two companies matching equally is no match: it never guesses.</p>
-  <p>So "Starbucks Inc.", "STARBUCKS, INC" and "Starbucks Corporation" all match a vendor stored as "Starbucks". "Starbucks Coffee Company" is only 72% similar, so it is held, Jev suggests Starbucks, and once a person confirms, that name is saved as an alias and matches from then on.</p>
+  <h3>1. By name, in code</h3>
+  <p>The name read is matched with the vendors on file: exact name (ignoring punctuation and endings such as LLC, Inc, Corporation), then a known alias, then a name at least 90% similar. Two companies matching equally is no match: it never guesses.</p>
+  <p>So "Starbucks Inc.", "STARBUCKS, INC" and "Starbucks Corporation" all match a vendor stored as "Starbucks". "Starbucks Coffee Company" is only 72% similar, so it goes to the next part.</p>
+  <h3>2. When the name matches no vendor, or no name was read</h3>
+  <p>For a logo, a short name or a trading name. The page text is searched for facts that identify a company: MC number, USDOT number, tax ID (EIN), and email or web domain; the bank details come from the reading. Jev is shown the page and the 20 vendors most likely to have sent it (those whose facts or name are on the page first, then the closest names), and says which one issued it and how sure it is. Code decides:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Jev's answer</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>At least 70% sure, <strong>and</strong> a fact on the page matches that vendor's earlier bills</td><td><span class="chip pass">Identified</span> checking continues; the log says what matched</td></tr>
+      <tr><td>At least 70% sure, nothing else confirms it</td><td><span class="chip hold">Held</span> "This looks like X": a person confirms</td></tr>
+      <tr><td>50% to 70% sure</td><td><span class="chip hold">Held</span> "Possibly X": a person checks and confirms</td></tr>
+      <tr><td>Under 50%, or none</td><td><span class="chip hold">Held, never rejected</span> it may be a new vendor to add. If one vendor's fact is on the page, it is offered</td></tr>
+    </tbody>
+  </table></div>
+  <p>A fact that two of our vendors share (a factoring company's bank, a broker's MC number, our own domain) proves nothing and is not used. When a person confirms with <strong>Same company as</strong>, the name read is saved as an alias and matches by name from then on.</p>
+  <p class="note"><strong>Where the facts come from.</strong> Each vendor's facts are learned from its approved bills and only fill what is empty; they are never overwritten. A number is learned only when the page shows one value for it, and a domain only when it looks like the vendor's name, so ours beside it is not taken. A vendor with no approved bill yet has no facts, so Jev's guess is always confirmed by a person.</p>
+  <h3>Checks on a known vendor</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Finding</th><th>Result</th></tr></thead>
     <tbody>
-      <tr><td>Not on file</td><td>Held. Jev suggests which known vendor it may be (for a logo or a short name); a person confirms with <strong>Same company as</strong>, which saves the alias. Without a vendor, the PO is not matched</td></tr>
       <tr><td>Vendor blocked or inactive</td><td>Held</td></tr>
       <tr><td>Bank details differ from the vendor's record</td><td>Held: verify by phone</td></tr>
+      <tr><td>MC, USDOT or tax ID on the page differs from the vendor's earlier bills</td><td>Held: verify the vendor</td></tr>
+      <tr><td>The page shows another of our vendors' MC, USDOT, tax ID or bank</td><td>Held: check which company sent it</td></tr>
+      <tr><td>Not on file</td><td>Without a vendor, the PO is not matched, and approval is not allowed until it is fixed</td></tr>
     </tbody>
   </table></div>
 </section>

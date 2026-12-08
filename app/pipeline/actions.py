@@ -191,6 +191,7 @@ def approve(session, invoice_id: int, user: User, reason: str, note: str = "") -
     amount = invoice.total if po.amount_basis == "gross" else invoice.net_amount
     ledger.bill(session, invoice, po.id, amount, user.name)
     ledger.refresh_status(session, po)
+    data.learn_vendor_facts(session, invoice)  # D-78
     invoice.approved_at, invoice.approved_by = utcnow(), user.name
     invoice.decision = "approved"
     invoice.overrides = [*(invoice.overrides or []), {"approved": sorted(fired), "by": user.name}]

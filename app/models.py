@@ -246,6 +246,7 @@ class Vendor(Base):
     bank_last4: Mapped[str | None] = mapped_column(String(4))
     remit_to: Mapped[str | None] = mapped_column(Text)
     email: Mapped[str | None] = mapped_column(String(320))
+    web_domain: Mapped[str | None] = mapped_column(String(253))  # D-78, learned
     ein: Mapped[str | None] = mapped_column(String(20))
     mc_number: Mapped[str | None] = mapped_column(String(20))  # C1
     usdot_number: Mapped[str | None] = mapped_column(String(20))  # C1

@@ -47,6 +47,14 @@ _SENTENCES: dict[str, tuple[str, str]] = {
     "MATH_TOTAL": ("Lines {lines_sum} plus tax {tax} do not make the total {total}", "total"),
     "VENDOR_UNKNOWN": ("{name} is not in the vendor list", "vendor"),
     "VENDOR_BLOCKED": ("{name} is {status}", "vendor"),
+    "VENDOR_ID_CHANGED": (
+        "The {what} on the page differs from this vendor's earlier bills: verify the vendor",
+        "vendor",
+    ),
+    "VENDOR_FACTS_OTHER": (
+        "The {what} on the page belongs to {other}: check which company sent this",
+        "vendor",
+    ),
     "VENDOR_BANK_CHANGED": (
         "Bank details differ from the vendor record: verify by phone",
         "vendor",

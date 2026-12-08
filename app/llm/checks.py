@@ -52,14 +52,20 @@ def second_opinion(judge, text: str, values: dict, orders: list[dict]) -> tuple[
     )
 
 
-def same_company(judge, name: str, text: str, vendors: list[str]) -> str | None:
-    """Which known vendor issued this, if Jev is sure it is one of them."""
-    criteria = {f"v{i}": v for i, v in enumerate(vendors[:20])}
+def same_company(
+    judge, name: str | None, text: str, vendors: list[str]
+) -> tuple[str | None, float]:
+    """Which of these known vendors issued this, and how sure Jev is; None when none did.
+
+    The pipeline decides what the answer is worth (D-78)."""
+    criteria = {f"v{i}": v for i, v in enumerate(vendors)}
     criteria["none"] = "None of these companies issued the document"
     choice, sure = judge.choose(
-        {"name_read": name, "document": text[:MAX_TEXT]},
-        "Which of these companies issued this document? The name read may be a logo, a short "
-        "form or a trading name. Answer none unless it is clearly the same company.",
+        {"name_read": name or "(no company name could be read)", "document": text[:MAX_TEXT]},
+        "Which of these companies issued this document? The issuer is the seller asking to be "
+        "paid, not the company billed. The name read may be a logo, a short form or a trading "
+        "name; when it is missing, use the letterhead, remit-to address, email or web domain, and "
+        "MC or USDOT number. Answer none unless it is clearly the same company.",
         criteria,
     )
-    return criteria[choice] if choice.startswith("v") and sure >= SURE else None
+    return (criteria[choice] if choice in criteria and choice != "none" else None), sure

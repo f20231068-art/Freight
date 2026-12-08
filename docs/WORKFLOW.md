@@ -133,7 +133,8 @@ saved. Then the document type decides:
 | No invoice number, and Jev is at least 70% sure none is printed | **Rejected** |
 | No invoice date, and Jev is at least 70% sure none is printed | **Rejected** |
 | Number or date missing, but Jev sees one, or is unsure | Data review: type it in |
-| No vendor name or no total read | Data review |
+| No vendor name read, and step 8's rules cannot identify the vendor from the page | Data review, showing Jev's suggestion if it has one |
+| No total read | Data review |
 | Vendor name below 85% confidence | Data review |
 | Invoice number below 90% | Data review |
 | Invoice date below 85% | Data review |
@@ -143,7 +144,8 @@ saved. Then the document type decides:
 | Date that cannot be understood | Data review |
 | Invoice number equal to the PO number | Data review |
 
-A vendor name or PO number that matches our own records exactly counts as certain, whatever
+Step 8's vendor question is asked here, before completeness, so that a bill with only a logo can
+still be identified. A vendor name or PO number that matches our own records exactly counts as certain, whatever
 Sarvam's confidence. In Data review the person corrects or confirms the values; what they confirm is
 treated as certain and the invoice is checked again from step 5.
 
@@ -190,19 +192,42 @@ again. `CHECK_TAX=false` turns this off.
 
 ## Step 8. Vendor
 
-The name read is matched with the vendors on file, in this order: MC number, USDOT number, exact name
-(ignoring punctuation and endings such as LLC, Inc, Corporation), a known alias, then a name at least
-90% similar. Two companies matching equally is no match: it never guesses.
+**1. By name, in code.** The name read is matched with the vendors on file: exact name (ignoring
+punctuation and endings such as LLC, Inc, Corporation), then a known alias, then a name at least 90%
+similar. Two companies matching equally is no match: it never guesses.
 
 So "Starbucks Inc.", "STARBUCKS, INC" and "Starbucks Corporation" all match a vendor stored as
-"Starbucks". "Starbucks Coffee Company" is only 72% similar, so it is held, Jev suggests Starbucks,
-and once a person confirms, that name is saved as an alias and matches from then on.
+"Starbucks". "Starbucks Coffee Company" is only 72% similar, so it goes to the next part.
 
-| Finding | Result |
+**2. When the name matches no vendor, or no name was read** (a logo, a short or trading name).
+The page text is searched for facts that identify a company: MC number, USDOT number, tax ID (EIN)
+and email or web domain; the bank details come from the reading. Jev is then shown the page and the
+20 vendors most likely to have sent it (those whose facts or name are on the page first, then the
+closest names) and asked which one issued it, and how sure it is. Code decides:
+
+| Jev's answer | Result |
 | --- | --- |
-| Not on file | Held. Jev suggests which known vendor it may be (for a logo or short name); a person confirms with **Same company as**, which saves the alias. Without a vendor, the PO is not matched |
+| At least 70% sure, **and** a fact on the page matches that vendor's earlier bills | Identified: checking continues, and the log says what matched |
+| At least 70% sure, nothing else confirms it | Held: "This looks like X", a person confirms |
+| 50% to 70% sure | Held: "Possibly X", a person checks and confirms |
+| Under 50%, or none | Held, never rejected: it may be a new vendor to add. If one vendor's fact is on the page, it is offered |
+
+A fact that two of our vendors share (a factoring company's bank, a broker's MC number, our own
+domain) proves nothing and is not used. When a person confirms with **Same company as**, the name read
+is saved as an alias and matches by name from then on.
+
+**Where the facts come from.** Each vendor's facts are learned from its approved bills (automatic or by
+a person), and only fill what is empty: never overwritten. A number is learned only when the page shows
+one value for it; a domain only when it looks like the vendor's name, so ours beside it is not taken.
+A vendor with no approved bill yet has no facts, so Jev's guess is always confirmed by a person.
+
+| Finding on a known vendor | Result |
+| --- | --- |
 | Vendor blocked or inactive | Held |
 | Bank details differ from the vendor's record | Held: verify by phone |
+| MC, USDOT or tax ID on the page differs from the vendor's earlier bills | Held: verify the vendor |
+| The page shows another of our vendors' MC, USDOT, tax ID or bank | Held: check which company sent it |
+| Not on file | Without a vendor, the PO is not matched, and approval is not allowed until it is fixed |
 
 ## Step 9. Look-alike check: duplicates
 

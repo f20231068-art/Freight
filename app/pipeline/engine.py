@@ -7,6 +7,7 @@ be separated by another invoice.
 """
 
 import io
+import json
 import tempfile
 import time
 from collections.abc import Callable
@@ -36,6 +37,7 @@ from app.rules.po_match import check_po, normalise_po_no
 from app.rules.types import Invoice as RuleInvoice
 from app.rules.types import Vendor as RuleVendor
 from app.rules.vendor import match_vendor, normalise_name
+from app.rules.vendor_facts import LABELS, agreeing, differing, facts_in, shortlist
 from app.types import utcnow
 
 STAGES = (
@@ -63,6 +65,7 @@ TAX_CASES = {
     5: "tax likely included in the prices",
 }
 APPROVAL_LIMIT = Decimal("25000.00")  # D-33
+VENDOR_POSSIBLE = 0.5  # D-78: below this Jev's guess is not shown
 STALE_DAYS = 180
 
 
@@ -165,6 +168,8 @@ class Pipeline:
                     with write_session(self.engine) as session:
                         self._step(session, run_id, stage, "done", found, started)
                     continue
+                if stage == 6:
+                    context["vendor"] = self._identify_vendor(invoice_id)  # remote: no lock held
                 if stage == 7:
                     context["tax"] = self._ask_tax(invoice_id)  # slow and remote: no lock held
                 with write_session(self.engine) as session:
@@ -325,7 +330,9 @@ class Pipeline:
             file = session.get(File, invoice.file_id)
             fields = data.current_fields(session, invoice.id)
             read = {
-                "vendor": fields["vendor_name"].text,
+                "vendor": fields["vendor_name"].text
+                if "vendor_name" in fields
+                else session.get(Vendor, invoice.vendor_id).name,
                 "invoice_number": invoice.invoice_no,
                 "total": str(invoice.total),
                 "tax": str(invoice.tax) if invoice.tax else None,
@@ -334,7 +341,6 @@ class Pipeline:
                     for x in data.lines_of(session, invoice.id)
                 ],
             }
-            vendors = [v.name for v in data.known_vendors(session)]
             orders = [
                 {
                     "number": po.po_no,
@@ -345,17 +351,72 @@ class Pipeline:
                     select(PurchaseOrder).where(PurchaseOrder.vendor_id == invoice.vendor_id)
                 )
             ]
-            vendor_known = invoice.vendor_id is not None
+            if invoice.vendor_id is None:
+                return  # held anyway; who sent it was asked before the vendor check
         try:
             text = self.document_ai.text(file.storage_path)
-            if vendor_known:
-                context["opinion"] = checks.second_opinion(self.judge, text, read, orders)
-            elif vendors:
-                context["vendor_guess"] = checks.same_company(
-                    self.judge, read["vendor"], text, vendors
-                )
+            context["opinion"] = checks.second_opinion(self.judge, text, read, orders)
         except Exception:
             context["notes"].append("Jev was not available for a second look")
+
+    def _identify_vendor(self, invoice_id: int) -> dict:
+        """D-78. The facts on the page, and, when the name read matches no vendor, Jev's choice
+        among the 20 likeliest with how sure it is and which facts agree. Rules apply it at S6
+        and S8; nothing here decides."""
+        with read_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            file = session.get(File, invoice.file_id)
+            fields = data.current_fields(session, invoice_id)
+            name = fields["vendor_name"].text if "vendor_name" in fields else None
+            bank = fields["bank_fingerprint"].text if "bank_fingerprint" in fields else None
+            records = data.vendor_records(session)
+            matched = match_vendor(data.known_vendors(session), name) is not None
+        found: dict = {"guess": None, "note": None}
+        if not hasattr(self.document_ai, "text"):
+            return found
+        try:
+            text = self.document_ai.text(file.storage_path)
+        except Exception:
+            found["note"] = "The page text could not be read to identify the vendor"
+            return found
+        page = facts_in(text)
+        with write_session(self.engine) as session:
+            data.set_field(
+                session, invoice_id, "page_facts", Value(json.dumps(page.to_json()), 1.0, "rules")
+            )
+        if matched or not records:
+            return found
+
+        short = shortlist(records, name, text, page, bank)
+        record, sure = None, 0.0
+        if hasattr(self.judge, "choose"):
+            try:
+                chosen, sure = checks.same_company(self.judge, name, text, [r.name for r in short])
+                record = next((r for r in short if r.name == chosen), None)
+            except Exception:
+                found["note"] = "Jev was not available to suggest the vendor"
+        if record is None or sure < VENDOR_POSSIBLE:
+            # Without a usable answer, a fact that only one vendor holds is still worth showing.
+            backed = [r for r in records if agreeing(r, page, bank, records)]
+            if len(backed) == 1:
+                record, sure = backed[0], None
+            else:
+                return found
+        facts = agreeing(record, page, bank, records)
+        if sure is None:
+            tier = "facts"
+        elif sure >= checks.SURE:
+            tier = "auto" if facts else "likely"
+        else:
+            tier = "possible"
+        found["guess"] = {
+            "id": record.id,
+            "name": record.name,
+            "sure": sure,
+            "facts": facts,
+            "tier": tier,
+        }
+        return found
 
     def _ask_tax(self, invoice_id: int):
         """Gemini's reading of the tax rules and the pages: a TaxVerdict, the words of a failure,
@@ -617,6 +678,8 @@ class Pipeline:
         ):
             value = get(name)
             if not value.text:
+                if rule == "VENDOR" and _vendor_guess(context, "auto"):
+                    continue  # identified another way at S8
                 if rule in ("VENDOR", "TOTAL"):
                     problems.append(finding(f"MISSING_{rule}", "review"))
             elif value.confidence < limit:
@@ -635,6 +698,8 @@ class Pipeline:
             problems.append(finding("INVOICE_NO_IS_PO", "review"))
 
         if problems:
+            guess = _vendor_guess(context)
+            missing = any(p["id"] == "MISSING_VENDOR" for p in problems)
             raise Stop(
                 InvoiceStatus.DATA_REVIEW,
                 problems[0]["text"],
@@ -642,6 +707,8 @@ class Pipeline:
                 why="Compare these values with the page, correct any that are wrong, then confirm.",
                 reason=problems[0]["text"],
                 rules=problems,
+                suggested=_vendor_words(guess) if missing and guess else None,
+                vendorGuess=guess["name"] if missing and guess else None,
             )
         return "Every required value is present and clear"
 
@@ -761,15 +828,34 @@ class Pipeline:
 
     def _s8(self, session, invoice, context):
         fields = data.current_fields(session, invoice.id)
-        name = fields["vendor_name"].text
+        name = fields["vendor_name"].text if "vendor_name" in fields else None
         match = match_vendor(data.known_vendors(session), name)
-        if match is None:
+        lookup = context.get("vendor") or {}
+        if lookup.get("note"):
+            context["notes"].append(lookup["note"])
+        guess = _vendor_guess(context)
+        auto = _vendor_guess(context, "auto")
+        if match is None and auto is None:
             invoice.vendor_id = None
-            context["findings"].append(finding("VENDOR_UNKNOWN", name=name))
+            shown = name or "The vendor"
+            context["findings"].append(finding("VENDOR_UNKNOWN", name=shown))
             context["flag"] = True
-            return f"{name} is not in the vendor list"
-        vendor = session.get(Vendor, int(match.vendor_id))
+            if guess:
+                context["notes"].append(_vendor_words(guess))
+            return f"{shown} is not in the vendor list"
+        if match is not None:
+            vendor = session.get(Vendor, int(match.vendor_id))
+            how = {"name": "exact name", "alias": "known alias", "similar_name": "similar name"}
+            found = f"{vendor.name}, {how.get(match.method, match.method)}"
+        else:
+            vendor = session.get(Vendor, auto["id"])
+            found = (
+                f"{vendor.name}: Jev is {auto['sure']:.0%} sure and the "
+                f"{_joined(auto['facts'])} on the page match earlier bills"
+            )
+            context["notes"].append(f"Vendor identified as {found}")
         invoice.vendor_id = vendor.id
+        self._compare_facts(session, invoice, vendor, fields, context)
         if vendor.status != VendorStatus.ACTIVE:
             context["findings"].append(
                 finding("VENDOR_BLOCKED", name=vendor.name, status=vendor.status.value)
@@ -779,8 +865,31 @@ class Pipeline:
         if vendor.bank_hash and printed and printed.text != vendor.bank_hash:
             context["findings"].append(finding("VENDOR_BANK_CHANGED"))
             context["flag"] = True
-        how = {"name": "exact name", "alias": "known alias", "similar_name": "similar name"}
-        return f"{vendor.name}, {how.get(match.method, match.method)}"
+        return found
+
+    def _compare_facts(self, session, invoice, vendor, fields, context) -> None:
+        """D-78: registration numbers that differ from this vendor's earlier bills, or that belong
+        to another of our vendors, hold the invoice. Bank changes have their own rule."""
+        page = data.page_facts(session, invoice.id)
+        bank = fields["bank_fingerprint"].text if "bank_fingerprint" in fields else None
+        records = data.vendor_records(session)
+        own = next((r for r in records if r.id == vendor.id), None)
+        if own is not None:
+            changed = differing(own, page)
+            if changed:
+                context["findings"].append(finding("VENDOR_ID_CHANGED", what=_joined(changed)))
+                context["flag"] = True
+        for other in records:
+            if other.id == vendor.id:
+                continue
+            # A domain can be ours or a shared portal: only numbers and bank details count here.
+            theirs = [f for f in agreeing(other, page, bank, records) if f != "email domain"]
+            if theirs:
+                context["findings"].append(
+                    finding("VENDOR_FACTS_OTHER", what=_joined(theirs), other=other.name)
+                )
+                context["flag"] = True
+                break
 
     # --- money, under one lock ----------------------------------------------------------------
 
@@ -961,7 +1070,9 @@ class Pipeline:
             else:
                 context["notes"].append("Jev's second look was inconclusive")
         view = {
-            "vendorGuess": context.get("vendor_guess"),
+            "vendorGuess": (_vendor_guess(context) or {}).get("name")
+            if invoice.vendor_id is None
+            else None,
             "balance": context.get("balance"),
             "notes": context["notes"],
             "candidates": list(result.candidates) if result else [],
@@ -972,6 +1083,9 @@ class Pipeline:
         }
         if po is not None and not findings:
             ledger.bill(session, invoice, po.id, context["amount"], "pipeline")
+            learned = data.learn_vendor_facts(session, invoice)
+            if learned:
+                context["notes"].append(f"Kept the vendor's {_joined(learned, labels=True)}")
             invoice.approved_at, invoice.approved_by = utcnow(), "Automatic"
             invoice.decision = "approved"
             ledger.refresh_status(session, po)
@@ -999,17 +1113,44 @@ class Pipeline:
             headline=findings[0]["text"],
             why=". ".join(f["text"] for f in findings) + ".",
             reason=findings[0]["text"],
-            suggested=_suggestion(findings, result, context.get("vendor_guess")),
+            suggested=_suggestion(findings, result, _vendor_guess(context)),
             rules=findings,
         )
         invoice.view = view
         return "Held for a person"
 
 
+def _vendor_guess(context: dict, tier: str | None = None) -> dict | None:
+    """Jev's suggested vendor from S6 (D-78), only if it has this tier when one is given."""
+    guess = (context.get("vendor") or {}).get("guess")
+    if guess is None or (tier and guess["tier"] != tier):
+        return None
+    return guess
+
+
+def _joined(items, labels: bool = False) -> str:
+    words = [LABELS[i] for i in items] if labels else list(items)
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
+
+
+def _vendor_words(guess: dict) -> str:
+    """What a person is told about a suggested vendor, by how much backs it."""
+    name, facts = guess["name"], guess["facts"]
+    if guess["tier"] == "facts":
+        return f"The {_joined(facts)} on the page match {name}'s earlier bills. Confirm it is them."
+    sure = f"{guess['sure']:.0%}"
+    if guess["tier"] == "possible":
+        return f"Possibly {name} (Jev is {sure} sure). Check the page, then confirm or add it."
+    return (
+        f"This looks like {name} (Jev is {sure} sure), but nothing else on the page confirms it. "
+        "Confirm it is the same company."
+    )
+
+
 def _suggestion(findings, result, vendor_guess=None) -> str:
     ids = {f["id"] for f in findings}
     if "VENDOR_UNKNOWN" in ids and vendor_guess:
-        return f"This looks like {vendor_guess}. Confirm it is the same company."
+        return _vendor_words(vendor_guess)
     if "VENDOR_UNKNOWN" in ids:
         return "Add the vendor (and a PO for them), then check again."
     if ids & {"PO_AMBIGUOUS", "PO_NOT_FOUND"}:
