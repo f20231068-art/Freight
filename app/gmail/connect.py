@@ -15,7 +15,6 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from app.gmail import mailbox
 from app.settings import get_settings
 
-
 # A web client only accepts redirect addresses registered for it, so the port is fixed.
 WEB_PORT = 8765
 WEB_REDIRECT = f"http://localhost:{WEB_PORT}/"
