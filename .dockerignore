@@ -1,0 +1,15 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.hypothesis
+.env
+client_secret*.json
+token*.json
+var
+demo_invoices
+evals/real
+evals/datasets/raw
+web/node_modules
+web/dist

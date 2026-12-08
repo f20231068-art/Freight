@@ -1,0 +1,21 @@
+# Render blueprint: one free web service (DECISIONS.md D-82).
+services:
+  - type: web
+    name: freight-ap
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Typed in by you on Render when the blueprint is created; never committed.
+      - key: SITE_PASSWORD
+        sync: false
+      - key: PAYMENT_PASSWORD
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: BANK_FINGERPRINT_KEY
+        generateValue: true

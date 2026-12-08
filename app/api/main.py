@@ -4,6 +4,7 @@ Changes require the X-User header, which a page on another site cannot send with
 grant that is never given.
 """
 
+import base64
 import hmac
 import io
 import threading
@@ -46,6 +47,18 @@ def migrate(database_url: str) -> None:
     config.set_main_option("script_location", str(ROOT / "migrations"))
     config.set_main_option("sqlalchemy.url", database_url)
     command.upgrade(config, "head")
+
+
+def _password_ok(header: str | None, wanted: bytes) -> bool:
+    """Basic sign-in with any user name and the site password."""
+    scheme, _, encoded = (header or "").partition(" ")
+    if scheme.lower() != "basic":
+        return False
+    try:
+        given = base64.b64decode(encoded, validate=True).partition(b":")[2]
+    except ValueError:
+        return False
+    return hmac.compare_digest(given, wanted)
 
 
 def ensure_users(engine) -> None:
@@ -103,6 +116,22 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
                 worker.enqueue(session, invoice_id, trigger=trigger)
         worker.wake()
         return {"ok": True}
+
+    if settings.site_password:
+        wanted = settings.site_password.get_secret_value().encode()
+
+        @app.middleware("http")
+        async def password_gate(request, call_next):
+            # The host's health check gets in without it; it shows nothing.
+            if request.url.path == "/api/health" or _password_ok(
+                request.headers.get("authorization"), wanted
+            ):
+                return await call_next(request)
+            return Response(
+                "Password needed.",
+                status_code=401,
+                headers={"WWW-Authenticate": 'Basic realm="Freight AP", charset="UTF-8"'},
+            )
 
     @app.exception_handler(actions.Refused)
     def refused(_request, error: actions.Refused):

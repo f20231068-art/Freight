@@ -39,6 +39,8 @@ class Settings(BaseSettings):
 
     # Asked for before an invoice is marked as paid. A shared demo password, not a sign-in.
     payment_password: SecretStr = SecretStr("zampcasestudy")
+    # When set, every page and call needs this password (browser sign-in box). For hosting.
+    site_password: SecretStr | None = None
     bank_fingerprint_key: SecretStr = SecretStr("dev-only-change-me")
 
 
