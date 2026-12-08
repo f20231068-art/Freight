@@ -24,23 +24,29 @@ walkthrough.
 
 ## Invoices by email (optional)
 
-1. In Google Cloud Console, enable the **Gmail API**, create an OAuth client of type
-   **Desktop app** and download its JSON.
-2. While the consent screen is in *Testing*, add the inbox address under **Test users**.
+1. In Google Cloud Console, enable the **Gmail API**, create an OAuth client and download its
+   JSON. A **Desktop app** client needs nothing more. A **Web application** client also needs
+   `http://localhost:8765/` under **Authorised redirect URIs**.
+2. Either publish the app (below), or add the inbox address under **Test users**.
 3. Put the inbox address in `.env` as `GMAIL_MAILBOX` (optional; it stops a wrong sign-in).
 4. Run `python tasks.py gmail "<path to the downloaded JSON>"` and sign in as the inbox.
 
 The app then checks the inbox every 30 seconds while `start` is running, and there is a
-**Check mail** button on the Inbox. Each PDF attachment becomes an invoice and is processed.
+**Check mail** button on the Inbox. Mail from any sender is accepted. Each invoice attached to it
+is imported and processed; other attachments are left out and named on the Inbox.
 
 - Access is **read-only**: the app cannot send, label or delete mail.
 - Only mail that arrives after you connect is imported. `demo` resets that point to now.
-- Word and Excel files are imported and rejected with a reason. Images, ZIP files and invoices
-  written in the email body are not picked up. Mail in Spam is not seen.
+- Left out: quotes, statements, credit notes, reminders, bills of lading, delivery and rate
+  documents, and anything that is not a PDF, including an invoice sent as Word or Excel. A scan
+  cannot be judged before it is read, so every scanned PDF is imported.
+- Images, invoices written in the email body and mail in Spam are not picked up.
 - **The sender is not verified.** An emailed invoice that passes every check is approved like an
   uploaded one. Use a dedicated inbox.
-- The JSON is copied to, and the sign-in token kept in, `~/.freight-ap/`. In *Testing*, Google
-  expires the sign-in after 7 days; run the command again.
+- The JSON is copied to, and the sign-in token kept in, `~/.freight-ap/`.
+- While the consent screen is in *Testing*, Google expires the sign-in after 7 days. Publishing
+  the app (Google Auth Platform, Audience, **Publish app**) removes the test-user list; sign-in
+  then shows an "unverified app" warning you can continue past.
 
 ## What it does
 

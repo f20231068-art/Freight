@@ -21,7 +21,7 @@ interface Store extends State {
   upload: (files: File[], process: boolean) => Promise<boolean>;
 }
 
-const EMPTY: State = { invoices: [], groups: [], pos: [], vendors: [], users: [], me: "Priya", nextPo: "PO-1", busy: false, mail: { state: "off", address: null, checkedAt: null, error: null } };
+const EMPTY: State = { invoices: [], groups: [], pos: [], vendors: [], users: [], me: "Priya", nextPo: "PO-1", busy: false, mail: { state: "off", address: null, checkedAt: null, error: null, leftOut: [] } };
 const Context = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {

@@ -38,6 +38,9 @@ export function MailStatus() {
             {problem ? `${mail.error} ` : "Reading invoices sent to "}
             {!problem && <strong className="font-medium text-ink">{mail.address}</strong>}
             {mail.checkedAt && !problem && `, checked ${when(mail.checkedAt)}`}
+            {!problem && Boolean(mail.leftOut?.length) && (
+              <span className="block text-[12px]">Left out, not invoices: {mail.leftOut!.join(", ")}</span>
+            )}
           </>
         )}
       </span>

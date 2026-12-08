@@ -1,6 +1,7 @@
 """Sign in to the invoice inbox once: python tasks.py gmail [path to the client secret JSON].
 
 Opens Google's sign-in page in your browser and saves the read-only token in ~/.freight-ap.
+Takes a "Desktop app" client, or a "Web application" client that lists WEB_REDIRECT.
 """
 
 import json
@@ -15,6 +16,18 @@ from app.gmail import mailbox
 from app.settings import get_settings
 
 
+# A web client only accepts redirect addresses registered for it, so the port is fixed.
+WEB_PORT = 8765
+WEB_REDIRECT = f"http://localhost:{WEB_PORT}/"
+
+
+def client_kind(secret: Path) -> str:
+    found = set(json.loads(secret.read_text(encoding="utf-8"))) & {"installed", "web"}
+    if not found:
+        raise SystemExit("That is not an OAuth client file. Download it from Google Cloud Console.")
+    return found.pop()
+
+
 def find_secret(settings, given: str | None) -> Path | None:
     """A path given now is copied to the app's folder, so it is only needed once."""
     kept = settings.gmail_dir / "client_secret.json"
@@ -22,8 +35,7 @@ def find_secret(settings, given: str | None) -> Path | None:
         source = Path(given.strip().strip('"')).expanduser()
         if not source.is_file():
             return None
-        if "installed" not in json.loads(source.read_text(encoding="utf-8")):
-            raise SystemExit("That is not a Desktop app client. Create one of type 'Desktop app'.")
+        client_kind(source)
         settings.gmail_dir.mkdir(parents=True, exist_ok=True)
         if source.resolve() != kept.resolve():
             shutil.copyfile(source, kept)
@@ -41,8 +53,13 @@ def main(argv: list[str]) -> int:
 
     flow = InstalledAppFlow.from_client_secrets_file(str(secret), mailbox.SCOPES)
     wanted = (settings.gmail_mailbox or "").strip().lower()
+    web = client_kind(secret) == "web"
+    if web:
+        print(f"Web client: {WEB_REDIRECT} must be one of its Authorised redirect URIs.")
     credentials = flow.run_local_server(
-        port=0, timeout_seconds=300, **({"login_hint": wanted} if wanted else {})
+        port=WEB_PORT if web else 0,
+        timeout_seconds=300,
+        **({"login_hint": wanted} if wanted else {}),
     )
     address = mailbox.Mailbox(credentials).address()
     if wanted and address.lower() != wanted:

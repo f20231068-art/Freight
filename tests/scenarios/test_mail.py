@@ -8,10 +8,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.main import create_app
-from app.demo.invoice_pdf import render
+from app.demo.invoice_pdf import render, scanned
 from app.demo.seed import seed, sheets
-from app.gmail import mailbox
-from app.gmail.intake import MailIntake
+from app.gmail import connect, mailbox
+from app.gmail.intake import MailIntake, not_an_invoice
 from app.settings import Settings
 
 TODAY = date(2026, 12, 7)
@@ -105,6 +105,36 @@ def test_each_message_is_imported_once(world):
     assert len(emailed(client)) == 1
 
 
+def test_only_the_invoice_is_taken_from_a_mail(world):
+    box, intake, app, client = world
+    quote = render(sheets(TODAY)[1]["6-quote-not-an-invoice"])
+    box.send(
+        "m1",
+        "anyone@anywhere.example",
+        [("quote.pdf", quote), ("rates.xlsx", b"PK.."), ("invoice.pdf", clean_pdf())],
+    )
+    assert intake.check() == 1
+    (invoice,) = emailed(client)
+    assert invoice["file"] == "invoice.pdf"
+    assert intake.status()["leftOut"] == ["quote.pdf (a quote)", "rates.xlsx (not a PDF)"]
+
+
+def test_a_mail_with_no_invoice_is_handled_once_and_leaves_nothing(world):
+    box, intake, app, client = world
+    box.send("m1", "a@example.com", [("rates.xlsx", b"PK..")])
+    assert intake.check() == 0
+    intake.left_out = []
+    assert intake.check() == 0
+    assert intake.status()["leftOut"] == []
+    assert emailed(client) == []
+
+
+def test_a_scan_or_a_damaged_pdf_is_still_taken():
+    scan = scanned(clean_pdf())
+    assert not_an_invoice("scan.pdf", scan) is None
+    assert not_an_invoice("broken.pdf", b"%PDF-1.4 nonsense") is None
+
+
 def test_only_documents_are_taken_and_old_mail_is_left(world):
     box, intake, _app, client = world
     box.send("logo", "a@example.com", [("signature.png", b"\x89PNG....")])
@@ -153,3 +183,10 @@ def test_the_attachment_data_is_url_safe_base64():
     data = base64.urlsafe_b64encode(raw).decode().rstrip("=")
     box = mailbox.Mailbox(credentials=None)
     assert box.attachment("m", {"data": data}) == raw
+
+
+@pytest.mark.parametrize("kind", ["installed", "web"])
+def test_both_kinds_of_client_file_are_accepted(tmp_path, kind):
+    secret = tmp_path / "client.json"
+    secret.write_text(f'{{"{kind}": {{}}}}', encoding="utf-8")
+    assert connect.client_kind(secret) == kind

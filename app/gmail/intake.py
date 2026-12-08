@@ -1,20 +1,25 @@
-"""Turn new mail into invoices: one per document attachment, processed like an upload.
+"""Turn new mail into invoices: one per invoice attachment, processed like an upload.
 
-A message is recorded in the same transaction as its invoices, under Gmail's message ID, so it
-is imported exactly once. Only sender, subject, time and attachments are kept; not the body.
+Any sender is accepted. Attachments that are clearly something else are left out, noted in the
+audit log and shown on the Inbox. A message is recorded under Gmail's message ID in the same
+transaction as its invoices, so it is handled exactly once. The body is never read.
 """
 
+import io
 import logging
+import re
 import threading
 from datetime import UTC, datetime
 from email.utils import parseaddr
 from pathlib import Path
 from types import SimpleNamespace
 
+import pdfplumber
 from sqlalchemy import select
 
 from app.db import read_session, write_session
 from app.enums import Channel
+from app.extraction.text_layer import document_type
 from app.gmail import mailbox
 from app.models import Message
 from app.pipeline import actions
@@ -23,9 +28,17 @@ from app.settings import Settings
 log = logging.getLogger(__name__)
 
 EVERY = 30.0  # seconds
-# Images are left out: they are mostly signature logos. Office files are taken so that the
-# pipeline can reject them with a reason.
-DOCUMENTS = (".pdf", ".doc", ".docx", ".xls", ".xlsx")
+# Worth naming when left out. Images are not: they are mostly signature logos.
+DOCUMENTS = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".zip")
+SUPPORTING = (
+    "bill of lading",
+    "proof of delivery",
+    "delivery receipt",
+    "rate confirmation",
+    "packing list",
+    "purchase order",
+)
+BILL_WORDS = re.compile(r"invoice|freight bill|amount due|total due|balance due", re.I)
 MAX_SIZE = 20 * 1024 * 1024
 MAX_FILES = 20
 ACTOR = SimpleNamespace(name="Gmail", id=None)
@@ -37,6 +50,32 @@ def attachments(part: dict) -> list[dict]:
     for child in part.get("parts", []):
         found += attachments(child)
     return found
+
+
+def not_an_invoice(name: str, content: bytes) -> str | None:
+    """What the attachment is instead, or None to import it.
+
+    Only a clear answer leaves a file out. A scan has no text to judge by, and a locked or
+    damaged PDF may well be an invoice, so both are imported for the pipeline to deal with.
+    """
+    if not name.lower().endswith(".pdf"):
+        return "not a PDF"
+    try:
+        with pdfplumber.open(io.BytesIO(content)) as pdf:
+            text = "\n".join(page.extract_text() or "" for page in pdf.pages[:3])
+    except Exception:
+        return None
+    if len(text.strip()) < 40:
+        return None
+    heading = " ".join(text.strip().splitlines()[:3]).lower()
+    if "invoice" not in heading:
+        for title in SUPPORTING:
+            if title in heading:
+                return f"a {title}"
+    kind = document_type(text)
+    if kind not in ("invoice", "other"):
+        return f"a {kind.replace('_', ' ')}"
+    return None if BILL_WORDS.search(text) else "not an invoice"
 
 
 class MailIntake:
@@ -51,6 +90,7 @@ class MailIntake:
         self._skip: set[str] = set()  # nothing to import in these
         self.checked_at: datetime | None = None
         self.error: str | None = None
+        self.left_out: list[str] = []  # the latest few, since the server started
 
     @property
     def folder(self) -> Path:
@@ -69,6 +109,7 @@ class MailIntake:
             "address": connected["address"] if connected else None,
             "checkedAt": self.checked_at.isoformat() if self.checked_at else None,
             "error": self.error,
+            "leftOut": self.left_out,
         }
 
     def check(self) -> int:
@@ -125,33 +166,40 @@ class MailIntake:
             self._skip.add(message_id)
             return 0, []
 
-        files, problems = [], []
+        files, left_out, problems = [], [], []
         for part in parts:
+            name = part["filename"]
             if part.get("body", {}).get("size", 0) > MAX_SIZE:
-                problems.append(f"{part['filename']} is larger than 20 MB and was not imported.")
+                problems.append(f"{name} is larger than 20 MB and was not imported.")
                 continue
-            files.append((part["filename"], box.attachment(message_id, part["body"])))
-        if not files:
-            self._skip.add(message_id)
-            return 0, problems
+            content = box.attachment(message_id, part["body"])
+            other = not_an_invoice(name, content)
+            if other:
+                left_out.append((name, other))
+            else:
+                files.append((name, content))
 
         headers = {h["name"].lower(): h["value"] for h in payload.get("headers", [])}
         with write_session(self.engine) as session:
-            row = Message(
-                channel=Channel.EMAIL,
-                sender=parseaddr(headers.get("from", ""))[1][:320] or None,
-                subject=headers.get("subject", "")[:500],
-                received_at=datetime.fromtimestamp(received, UTC),
-                source_message_id=message_id,
-                thread_id=message.get("threadId"),
-            )
+            # Mail with no invoice in it: remember only that it was seen.
+            row = Message(channel=Channel.EMAIL, source_message_id=message_id)
+            if files:
+                row.sender = parseaddr(headers.get("from", ""))[1][:320] or None
+                row.subject = headers.get("subject", "")[:500]
+                row.thread_id = message.get("threadId")
+            row.received_at = datetime.fromtimestamp(received, UTC)
             session.add(row)
             session.flush()
+            for name, other in left_out:
+                actions.audit(
+                    session, ACTOR, "leave_out", "message", row.id, other, file=name[:150]
+                )
             for name, content in files:
                 invoice_id = actions.upload(
                     session, self.settings.storage_dir, name, content, ACTOR, message=row
                 )
                 self.worker.enqueue(session, invoice_id, trigger="email")
+        self.left_out = ([f"{n} ({o})" for n, o in left_out] + self.left_out)[:5]
         return len(files), problems
 
     def start(self) -> None:

@@ -214,4 +214,6 @@ export interface Mail {
   address: string | null;
   checkedAt: string | null;
   error: string | null;
+  /** Recent attachments that were not invoices. */
+  leftOut?: string[];
 }
