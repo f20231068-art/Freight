@@ -219,6 +219,9 @@ is saved as an alias and matches by name from then on.
 a person), and only fill what is empty: never overwritten. A number is learned only when the page shows
 one value for it; a domain only when it looks like the vendor's name, so ours beside it is not taken.
 A vendor with no approved bill yet has no facts, so Jev's guess is always confirmed by a person.
+When a person approves a bill held because the bank details or registration numbers changed (after
+verifying it by phone), the vendor's record takes the new values, recorded in the audit log, so later
+bills are not held for the same change.
 
 | Finding on a known vendor | Result |
 | --- | --- |

@@ -163,6 +163,19 @@ def test_jev_sees_the_twenty_likeliest_vendors(world):  # noqa: F811
     assert len(jev.lists[0]) == 20 and jev.lists[0][0] == LSD
 
 
+def test_approving_over_a_verified_change_updates_the_record(world):  # noqa: F811
+    set_vendor(world, mc_number="999999")
+    use(world, Page(), Sure(0.9))
+    got = world.upload(render(world.sheet(CLEAN)))
+    assert "VENDOR_ID_CHANGED" in ids(got)
+    world.post(f"/api/invoices/{got['id']}/approve", reason="Verified with the vendor by phone")
+    with read_session(world.engine) as session:
+        vendor = session.scalars(select(Vendor).where(Vendor.name == LSD)).one()
+        assert vendor.mc_number == "123456"
+    again = world.upload(render(world.sheet(CLEAN)))  # the next bill is not held for it
+    assert "VENDOR_ID_CHANGED" not in ids(again)
+
+
 # --- the rules on their own ----------------------------------------------------------------------
 
 

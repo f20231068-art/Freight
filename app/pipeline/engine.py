@@ -610,8 +610,8 @@ class Pipeline:
                 first = Path(folder) / "page1.pdf"
                 first.write_bytes(content)
                 page = self.document_ai.extract(first)
-        except Exception:
-            return ""
+        except Exception as error:  # no stage fails silently: the log says page 1 was not tried
+            return self.redactor(f". Could not read page 1 on its own: {error}")[:300]
         same = (
             n.money(page.get("total_amount").text) == n.money(extraction.get("total_amount").text)
             and page.get("invoice_number").text == extraction.get("invoice_number").text

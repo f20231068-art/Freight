@@ -191,7 +191,24 @@ def approve(session, invoice_id: int, user: User, reason: str, note: str = "") -
     amount = invoice.total if po.amount_basis == "gross" else invoice.net_amount
     ledger.bill(session, invoice, po.id, amount, user.name)
     ledger.refresh_status(session, po)
-    data.learn_vendor_facts(session, invoice)  # D-78
+    # D-78. Approving over a bank or registration change means the person verified it: the
+    # record takes the new values, or every later bill from this vendor would be held again.
+    verified = set()
+    if "VENDOR_BANK_CHANGED" in fired:
+        verified.add("bank")
+    if "VENDOR_ID_CHANGED" in fired:
+        verified |= {"mc", "usdot", "ein"}
+    updated = data.learn_vendor_facts(session, invoice, frozenset(verified))
+    if updated and verified & set(updated):
+        audit(
+            session,
+            user,
+            "update_vendor_facts",
+            "vendor",
+            invoice.vendor_id,
+            reason,
+            changed=sorted(verified & set(updated)),
+        )
     invoice.approved_at, invoice.approved_by = utcnow(), user.name
     invoice.decision = "approved"
     invoice.overrides = [*(invoice.overrides or []), {"approved": sorted(fired), "by": user.name}]
@@ -650,6 +667,12 @@ def save_po(session, form: dict, user: User, existing: str | None = None) -> str
     if existing is None:
         if clash:
             raise Refused(f"{number} already exists.")
+        # PO5521 beside PO-5521 would make every invoice naming either one ambiguous.
+        look_alike = session.scalars(
+            select(PurchaseOrder).where(PurchaseOrder.po_no_norm == normalise_po_no(number))
+        ).first()
+        if look_alike:
+            raise Refused(f"{look_alike.po_no} already exists; {number} would read the same.")
         vendor = add_vendor(session, form.get("vendor", ""), user)
         po = PurchaseOrder(
             po_no=number,
@@ -677,9 +700,12 @@ def save_po(session, form: dict, user: User, existing: str | None = None) -> str
     po.amount_basis = "gross" if form.get("basis") == "gross" else "net"
     po.valid_from, po.valid_till = valid_from, valid_till
     pct = _number(form.get("tolerancePct"), "Tolerance %")
+    rate = _number(form.get("rateThreshold"), "Rate threshold %")
+    for value, label in ((pct, "Tolerance %"), (rate, "Rate threshold %")):
+        if value is not None and value > 100:
+            raise Refused(f"{label} cannot be more than 100.")
     po.tolerance_pct = None if pct is None else pct / 100
     po.tolerance_cap = _amount(form.get("toleranceCap"), "Tolerance cap")
-    rate = _number(form.get("rateThreshold"), "Rate threshold %")
     po.rate_tolerance_pct = None if rate is None else rate / 100
     po.rate_ceiling_only = bool(form.get("rateCeilingOnly"))
     po.requires_itemisation = bool(form.get("requiresItemisation"))

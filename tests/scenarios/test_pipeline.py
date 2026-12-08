@@ -302,6 +302,21 @@ def test_changes_need_a_user(world):
             actions.save_po(session, {"po": "PO-1", "approved": "-5"}, me)
 
 
+@pytest.mark.parametrize(
+    ("form", "words"),
+    [
+        ({"po": "PO5602"}, "would read the same"),  # PO-5602 exists
+        ({"po": "PO-7001", "tolerancePct": "150"}, "more than 100"),
+        ({"po": "PO-7002", "rateThreshold": "101"}, "more than 100"),
+    ],
+)
+def test_po_form_refuses_look_alikes_and_impossible_percentages(world, form, words):
+    with write_session(world.engine) as session:
+        me = session.scalars(select(User).where(User.name == "Priya")).one()
+        with pytest.raises(actions.Refused, match=words):
+            actions.save_po(session, {"vendor": "Lone Star Drayage", "approved": "100", **form}, me)
+
+
 def test_only_the_lead_marks_as_paid_and_only_with_the_password(world):
     one = world.invoice("LSD-2207")["id"]
     url = f"/api/invoices/{one}/paid"

@@ -165,9 +165,11 @@ _COLUMNS = {
 }
 
 
-def learn_vendor_facts(session: Session, invoice: Invoice) -> list[str]:
-    """D-78: an approved bill fills in what we do not yet hold about its vendor. Never overwrites:
-    a changed bank or registration number is a check for a person, not something to learn."""
+def learn_vendor_facts(
+    session: Session, invoice: Invoice, verified: frozenset[str] = frozenset()
+) -> list[str]:
+    """D-78: an approved bill fills in what we do not yet hold about its vendor. Overwrites only
+    the kinds in `verified`: a change a person checked (by phone) and approved over."""
     if invoice.vendor_id is None:
         return []
     vendor = session.get(Vendor, invoice.vendor_id)
@@ -176,7 +178,8 @@ def learn_vendor_facts(session: Session, invoice: Invoice) -> list[str]:
     page = page_facts(session, invoice.id)
     for kind, value in learnable(page, bank and bank.text, vendor.name).items():
         column = _COLUMNS[kind]
-        if not getattr(vendor, column):
+        current = getattr(vendor, column)
+        if not current or (kind in verified and current != value[:253]):
             setattr(vendor, column, value[:253])
             learned.append(kind)
     if learned and "bank" in learned and bank:
