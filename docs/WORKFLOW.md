@@ -194,6 +194,10 @@ The name read is matched with the vendors on file, in this order: MC number, USD
 (ignoring punctuation and endings such as LLC, Inc, Corporation), a known alias, then a name at least
 90% similar. Two companies matching equally is no match: it never guesses.
 
+So "Starbucks Inc.", "STARBUCKS, INC" and "Starbucks Corporation" all match a vendor stored as
+"Starbucks". "Starbucks Coffee Company" is only 72% similar, so it is held, Jev suggests Starbucks,
+and once a person confirms, that name is saved as an alias and matches from then on.
+
 | Finding | Result |
 | --- | --- |
 | Not on file | Held. Jev suggests which known vendor it may be (for a logo or short name); a person confirms with **Same company as**, which saves the alias. Without a vendor, the PO is not matched |

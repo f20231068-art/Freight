@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight AP: how an invoice goes from arrival to decision</title>
+<style>
+  :root {
+    --paper: #ffffff; --dock: #f4f6f8; --rule: #e2e7ed; --edge: #c9d2dd;
+    --ink: #152234; --slate: #566579; --interstate: #1f55c4; --interstate-tint: #eaf0fc;
+    --ok: #0f6b43; --ok-tint: #e5f4ec; --need: #8f4b00; --need-tint: #fdf0dc;
+    --stop: #b02e26; --stop-tint: #fceae8; --idle: #4c5c70; --idle-tint: #ecf0f4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--dock); color: var(--ink);
+    font: 15px/1.6 "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  h1, h2, h3 { font-family: "Overpass", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; line-height: 1.25; }
+  a { color: var(--interstate); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--interstate); outline-offset: 2px; border-radius: 4px; }
+  strong { font-weight: 600; }
+  code { font-size: 0.9em; background: var(--idle-tint); padding: 1px 5px; border-radius: 4px; }
+
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  nav.rail {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 24px; border-right: 1px solid var(--rule); background: var(--paper);
+  }
+  .rail .brand { font-family: "Overpass", system-ui, sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 20px; }
+  .rail ol { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .rail li a {
+    display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 5px 8px; border-radius: 6px;
+    color: var(--ink); text-decoration: none; font-size: 14px;
+  }
+  .rail li a:hover { background: var(--dock); }
+  .rail li a.active { background: var(--interstate-tint); color: var(--interstate); font-weight: 600; }
+  .rail .n { color: var(--slate); font-variant-numeric: tabular-nums; }
+  .rail .group { margin: 18px 8px 6px; font-size: 13px; color: var(--slate); }
+
+  main { padding: 40px 48px 80px; min-width: 0; }
+  header.top h1 { font-size: 34px; margin: 0 0 10px; max-width: 22ch; }
+  header.top p { max-width: 72ch; margin: 0 0 12px; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 26px 0 8px; padding: 0; list-style: none; }
+  .flow li a {
+    display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px;
+    background: var(--paper); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-size: 13px;
+  }
+  .flow li a:hover { border-color: var(--edge); }
+  .flow .num { font-weight: 700; color: var(--interstate); font-variant-numeric: tabular-nums; }
+  .flow .arrow { color: var(--edge); align-self: center; }
+
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 28px 0; }
+  .role { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .role h3 { margin: 0 0 4px; font-size: 15px; }
+  .role p { margin: 0; color: var(--slate); font-size: 14px; }
+  .role.code { border-color: var(--interstate); background: var(--interstate-tint); }
+  .role.code h3 { color: var(--interstate); }
+
+  section.step {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 12px;
+    padding: 24px 28px; margin: 18px 0; position: relative;
+  }
+  section.step::before {
+    content: ""; position: absolute; left: -1px; top: 22px; bottom: 22px; width: 3px; border-radius: 3px;
+    background: var(--interstate);
+  }
+  .step .label { font-size: 13px; color: var(--interstate); font-weight: 600; margin: 0; }
+  .step h2 { font-size: 22px; margin: 2px 0 10px; }
+  .step h3 { font-size: 16px; margin: 20px 0 6px; }
+  .step p, .step ul, .step ol { max-width: 78ch; }
+  .step ul, .step ol { padding-left: 22px; }
+  .step li { margin: 3px 0; }
+
+  .can { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .chip { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .reject { background: var(--stop-tint); color: var(--stop); }
+  .hold { background: var(--need-tint); color: var(--need); }
+  .review { background: var(--interstate-tint); color: var(--interstate); }
+  .dup { background: var(--idle-tint); color: var(--idle); }
+  .pass { background: var(--ok-tint); color: var(--ok); }
+
+  .table-wrap { overflow-x: auto; margin: 10px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; font-weight: 600; color: var(--slate); font-size: 13px; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--edge); }
+  td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .note { background: var(--dock); border-radius: 8px; padding: 12px 16px; margin: 14px 0 4px; font-size: 14px; max-width: 78ch; }
+
+  .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+  .case { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+  .case h3 { margin: 0 0 6px; font-size: 16px; }
+  .case ul { margin: 0; padding-left: 20px; font-size: 14px; }
+
+  h2.part { font-size: 24px; margin: 48px 0 4px; }
+  p.part-intro { color: var(--slate); margin: 0 0 8px; max-width: 72ch; }
+  footer { color: var(--slate); font-size: 13px; margin-top: 40px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.rail { display: none; }
+    main { padding: 24px 16px 60px; }
+    header.top h1 { font-size: 27px; }
+    section.step { padding: 20px 18px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; }
+    nav.rail { display: none; }
+    section.step { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="rail" aria-label="Steps">
+  <div class="brand">Freight AP workflow</div>
+  <ol>
+    <li><a href="#who"><span class="n"></span>Who decides</a></li>
+    <li><a href="#s0"><span class="n">0</span>The file arrives</a></li>
+    <li><a href="#s1"><span class="n">1</span>File checks</a></li>
+    <li><a href="#s2"><span class="n">2</span>Exact copy</a></li>
+    <li><a href="#s3"><span class="n">3</span>One invoice or several</a></li>
+    <li><a href="#s4"><span class="n">4</span>Reading and signature</a></li>
+    <li><a href="#s5"><span class="n">5</span>Document type</a></li>
+    <li><a href="#s6"><span class="n">6</span>Completeness</a></li>
+    <li><a href="#s7"><span class="n">7</span>Arithmetic and tax</a></li>
+    <li><a href="#s8"><span class="n">8</span>Vendor</a></li>
+    <li><a href="#s9"><span class="n">9</span>Duplicates</a></li>
+    <li><a href="#s10"><span class="n">10</span>PO match</a></li>
+    <li><a href="#s11"><span class="n">11</span>Lines and money</a></li>
+    <li><a href="#s12"><span class="n">12</span>Policy</a></li>
+    <li><a href="#s13"><span class="n">13</span>Decision</a></li>
+  </ol>
+  <div class="group">Afterwards</div>
+  <ol>
+    <li><a href="#after"><span class="n"></span>People's actions</a></li>
+    <li><a href="#failures"><span class="n"></span>When something fails</a></li>
+    <li><a href="#edge"><span class="n"></span>Edge cases</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <h1>How an invoice goes from arrival to decision</h1>
+  <p>Every freight invoice passes through the same 14 steps, in this order. A step either passes the invoice on, <strong>stops</strong> it (rejected, held as a duplicate, or sent to Data review), or <strong>adds a finding</strong> that holds it as an Exception at the end.</p>
+  <p>Every step writes what it saw to the invoice's log (<strong>Open logs</strong>). Nothing fails silently: if a step breaks, the invoice says so, with the reason, and offers <strong>Try again</strong>.</p>
+</header>
+
+<ol class="flow" aria-label="The 14 steps">
+  <li><a href="#s0"><span class="num">0</span>Arrival</a></li>
+  <li><a href="#s1"><span class="num">1</span>File checks</a></li>
+  <li><a href="#s2"><span class="num">2</span>Exact copy</a></li>
+  <li><a href="#s3"><span class="num">3</span>Split</a></li>
+  <li><a href="#s4"><span class="num">4</span>Reading</a></li>
+  <li><a href="#s5"><span class="num">5</span>Type</a></li>
+  <li><a href="#s6"><span class="num">6</span>Completeness</a></li>
+  <li><a href="#s7"><span class="num">7</span>Arithmetic and tax</a></li>
+  <li><a href="#s8"><span class="num">8</span>Vendor</a></li>
+  <li><a href="#s9"><span class="num">9</span>Duplicates</a></li>
+  <li><a href="#s10"><span class="num">10</span>PO match</a></li>
+  <li><a href="#s11"><span class="num">11</span>Lines and money</a></li>
+  <li><a href="#s12"><span class="num">12</span>Policy</a></li>
+  <li><a href="#s13"><span class="num">13</span>Decision</a></li>
+</ol>
+
+<h2 class="part" id="who">Who decides what</h2>
+<div class="roles">
+  <div class="role"><h3>Sarvam</h3><p>Reads the document: values, page text, which pages belong to which invoice, and where bank details are printed.</p></div>
+  <div class="role"><h3>Gemini Decision 1</h3><p>Looks at page pictures: is there a signature or stamp, and which tax case applies under the tax rules.</p></div>
+  <div class="role"><h3>Jev</h3><p>Answers narrow questions: is this a bill, is a missing value really missing, is this line the same as a PO line, which vendor is this, and a second look before approval.</p></div>
+  <div class="role code"><h3>Code decides</h3><p>A model's answer can hold an invoice or stop a rejection. It can never approve an invoice that a code check failed.</p></div>
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Result</th><th>Meaning</th><th>Where it appears</th></tr></thead>
+  <tbody>
+    <tr><td><span class="chip pass">Approved</span></td><td>Every check passed; the amount is billed to the PO</td><td>Approved</td></tr>
+    <tr><td><span class="chip hold">Exception</span></td><td>Held for a person: approve with a reason, reject, choose a PO, or fix and check again</td><td>Exceptions</td></tr>
+    <tr><td><span class="chip review">Data review</span></td><td>A value was hard to read: a person compares it with the page and confirms</td><td>Data review</td></tr>
+    <tr><td><span class="chip dup">Duplicate</span></td><td>Looks like another invoice: a person compares both side by side</td><td>Duplicates</td></tr>
+    <tr><td><span class="chip reject">Rejected</span></td><td>Cannot be paid as sent; a note for the vendor is prepared</td><td>Rejected</td></tr>
+    <tr><td><span class="chip dup">Superseded</span></td><td>A file that held several invoices, or the older of a replaced pair</td><td>Rejected, Superseded view</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="part">The 14 steps</h2>
+<p class="part-intro">The chips under each heading show what that step can do to an invoice.</p>
+
+<section class="step" id="s0">
+  <p class="label">Step 0</p>
+  <h2>The file arrives</h2>
+  <div class="can"><span class="chip dup">Leaves out what is not a bill (email)</span></div>
+  <h3>Uploaded</h3>
+  <p>Anyone drags PDFs onto <strong>Upload invoices</strong>: up to 50 at once, 20 MB each. They can be processed at once, or left in the Inbox for <strong>Process</strong>.</p>
+  <h3>By email</h3>
+  <p>One Gmail inbox is read, read-only: the app cannot send, label or delete mail. It is read when the server starts, then every hour by default (5 minutes to 24 hours on Settings), or at once with <strong>Check now</strong>.</p>
+  <ul>
+    <li>Only mail that arrives after the inbox was connected is imported, and each message only once.</li>
+    <li>Mail from any sender is accepted. The sender is not verified, so use a dedicated inbox.</li>
+    <li>Up to 20 attachments a message. Word, Excel and zip files are left out as "not a PDF". Images are ignored (mostly signature logos). Files over 20 MB are left out and named.</li>
+    <li>Each PDF is read by Sarvam first. If Sarvam says it is a quote, statement, credit note, reminder, rate confirmation, purchase order, bill of lading, proof of delivery, delivery receipt or packing list, or anything else with no amount due, <strong>Jev is asked</strong> whether it is in fact a bill. It is left out only if Jev is at least 70% sure it is not.</li>
+    <li>Left-out files are named on the Inbox and in the audit log. A PDF that cannot be read is imported anyway, so the failure is visible.</li>
+  </ul>
+  <p>Every arrival is written to the audit log: who uploaded it, or which email it came in.</p>
+</section>
+
+<section class="step" id="s1">
+  <p class="label">Step 1</p>
+  <h2>File checks</h2>
+  <div class="can"><span class="chip reject">Can reject</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Problem</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Empty file</td><td>Rejected</td></tr>
+      <tr><td>Not a PDF</td><td>Rejected</td></tr>
+      <tr><td>Larger than 20 MB, or more than 20 pages</td><td>Rejected</td></tr>
+      <tr><td>Password-protected</td><td>Rejected</td></tr>
+      <tr><td>Cannot be opened</td><td>Rejected</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each rejection prepares a note asking the vendor to resend. Otherwise the page count is recorded, and whether the PDF has text or is a scan.</p>
+</section>
+
+<section class="step" id="s2">
+  <p class="label">Step 2</p>
+  <h2>Exact copy</h2>
+  <div class="can"><span class="chip dup">Can hold as a duplicate</span></div>
+  <p>If the very same file (same bytes, by SHA-256) was received before, the earlier reading is reused, with no second paid call, and the two are <strong>held together as a certain duplicate</strong> (rule DUP-01). A pair a person has already said are not duplicates is never held again.</p>
+</section>
+
+<section class="step" id="s3">
+  <p class="label">Step 3</p>
+  <h2>One invoice or several?</h2>
+  <div class="can"><span class="chip dup">Can split the file</span><span class="chip hold">Can hold</span></div>
+  <p>For a file of two pages or more, Sarvam says which pages belong to which invoice. If it finds two or more different invoice numbers, the file is <strong>split</strong>: each invoice becomes its own entry and goes through every step on its own, and the file itself is marked Superseded and never paid. Cover pages go with the first invoice; backup pages go with the invoice before them.</p>
+  <p>If the split check cannot run, the invoice carries on and is held at the end: <em>Could not check whether this file holds more than one invoice</em>.</p>
+</section>
+
+<section class="step" id="s4">
+  <p class="label">Step 4</p>
+  <h2>Reading, and the signature or stamp</h2>
+  <div class="can"><span class="chip reject">Sets up a rejection at step 6</span><span class="chip hold">Can hold</span></div>
+  <h3>What Sarvam extracts</h3>
+  <p>Each value comes with a confidence.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Header</th><th>Each charge line</th></tr></thead>
+    <tbody><tr>
+      <td>Document type, vendor name, invoice number, invoice date, PO number, currency, subtotal, tax total, total due, payment terms, bill-to name, shipment references (PRO, BOL, load, container), wording saying it replaces an earlier invoice, bank account number</td>
+      <td>Description, quantity, unit, unit price, amount</td>
+    </tr></tbody>
+  </table></div>
+  <ul>
+    <li><strong>Bank details</strong> are never stored in full: only the last four digits, and a keyed fingerprint to notice a change of bank. They are masked in everything sent to Jev and blacked out of every picture sent to Gemini.</li>
+    <li><strong>Receipt and backup pages.</strong> If the charges do not add up to the total but page 1's alone do, for the same invoice number and total, page 1's charges are used. Receipts behind an invoice are not counted twice.</li>
+    <li><strong>Before anything is rejected for being missing,</strong> Jev reads the page text. If the document type is not "invoice", Jev is asked what it really is. If the invoice number or date was not read, Jev is asked whether one is printed.</li>
+  </ul>
+  <h3>Gemini looks for a signature or stamp</h3>
+  <p>Page by page, as pictures. A pen signature, initials, or an inked company or approval stamp counts. Printed names, logos, letterheads, empty signature lines and handwritten notes do not.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Score</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Any one page 0.50 or more</td><td>Signed: carries on</td></tr>
+      <tr><td>Every page 0.25 or less</td><td>Rejected at step 6, with a note asking for a signed or stamped copy</td></tr>
+      <tr><td>In between</td><td>Held: a person looks</td></tr>
+      <tr><td>Check could not run, or bank details could not be located to black them out (nothing is sent)</td><td>Held: a person looks</td></tr>
+    </tbody>
+  </table></div>
+  <p><code>REQUIRE_SIGNATURE=false</code> turns this off. If Sarvam cannot read the file at all, the invoice shows <em>Could not read this file</em> and <strong>Try again</strong>.</p>
+</section>
+
+<section class="step" id="s5">
+  <p class="label">Step 5</p>
+  <h2>Tidying values and document type</h2>
+  <div class="can"><span class="chip reject">Can reject</span><span class="chip hold">Can hold</span></div>
+  <p>Amounts become exact decimals (never floating point), dates are parsed, and the charge lines are saved. Then the document type decides:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Sarvam says</th><th>Jev says</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Quote, estimate or pro forma</td><td>Quote, or not sure</td><td><strong>Rejected</strong>: not an invoice</td></tr>
+      <tr><td>Quote, statement, credit note or reminder</td><td>A bill, at least 70% sure</td><td>Carries on, held at the end: titled like one, but Jev reads it as a bill</td></tr>
+      <tr><td>Statement, credit note or reminder</td><td>Agrees, or not sure</td><td>Exception: not entered for payment</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="step" id="s6">
+  <p class="label">Step 6</p>
+  <h2>Completeness</h2>
+  <div class="can"><span class="chip reject">Can reject</span><span class="chip review">Can send to Data review</span><span class="chip hold">Can hold</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>No signature or stamp on any page (step 4)</td><td><strong>Rejected</strong>, unless a person reopened it with "I can see the signature or stamp"</td></tr>
+      <tr><td>Signature unclear or not checked</td><td>Held at the end</td></tr>
+      <tr><td>No invoice number, and Jev is at least 70% sure none is printed</td><td><strong>Rejected</strong></td></tr>
+      <tr><td>No invoice date, and Jev is at least 70% sure none is printed</td><td><strong>Rejected</strong></td></tr>
+      <tr><td>Number or date missing, but Jev sees one, or is unsure</td><td>Data review: type it in</td></tr>
+      <tr><td>No vendor name or no total read</td><td>Data review</td></tr>
+      <tr><td>Vendor name below 85% confidence</td><td>Data review</td></tr>
+      <tr><td>Invoice number below 90%</td><td>Data review</td></tr>
+      <tr><td>Invoice date below 85%</td><td>Data review</td></tr>
+      <tr><td>Total below 90%</td><td>Data review</td></tr>
+      <tr><td>PO number below 85%</td><td>Data review</td></tr>
+      <tr><td>Charge lines below 80%</td><td>Data review</td></tr>
+      <tr><td>A date that cannot be understood</td><td>Data review</td></tr>
+      <tr><td>Invoice number equal to the PO number</td><td>Data review</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">A vendor name or PO number that matches our own records exactly counts as certain, whatever Sarvam's confidence. In Data review the person corrects or confirms the values; what they confirm is treated as certain, and the invoice is checked again from step 5.</p>
+</section>
+
+<section class="step" id="s7">
+  <p class="label">Step 7</p>
+  <h2>Arithmetic and tax</h2>
+  <div class="can"><span class="chip hold">Can hold</span></div>
+  <h3>Arithmetic, within $1</h3>
+  <ul>
+    <li>Each line: quantity × unit price must equal the line amount.</li>
+    <li>Lines must add up to the subtotal, if one is printed.</li>
+    <li>Lines + tax = total: tax is <strong>added on top</strong> (or there is none). Amount before tax = total − tax.</li>
+    <li>Lines = total and a tax amount is stated: tax is <strong>inside the prices</strong>. Amount before tax = total − tax, and each item price is reduced in the same proportion before it is compared with a PO rate.</li>
+    <li>Anything else: Exception, <em>Lines plus tax do not make the total</em>.</li>
+  </ul>
+  <h3>Tax, against the tax rules</h3>
+  <p>Gemini reads the current tax rules, the values Sarvam read and every page (bank details blacked out), and answers three things: which of five cases applies, whether a sales tax amount is shown, and whether the page says prices include tax.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Case</th><th>When</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>1. Tax charged, expected</td><td>A tax amount is shown and at least one charge is taxable (or "either")</td><td><span class="chip pass">Passes</span></td></tr>
+      <tr><td>2. Tax charged, not expected</td><td>A tax amount is shown and every charge is set to "no tax", such as a carrier's haul</td><td><span class="chip hold">Held</span></td></tr>
+      <tr><td>3. No tax, expected</td><td>No tax shown, nothing says it is included, and a charge is taxable, such as parts</td><td><span class="chip hold">Held</span> it may be inside the prices, or use tax may be owed</td></tr>
+      <tr><td>4. No tax, not expected</td><td>No tax shown and no charge requires it</td><td><span class="chip pass">Passes</span></td></tr>
+      <tr><td>5. Tax likely included</td><td>No tax amount, but the page says prices include tax</td><td><span class="chip hold">Held</span> the person enters the amount before tax</td></tr>
+    </tbody>
+  </table></div>
+  <p>Whether tax is expected comes from the rules: by charge (linehaul, drayage, fuel surcharge, detention and other accessorials; customs broker fees; port and terminal; storage and handling; parts and labour; fuel), by state, and by vendor overrides. Customs duties, fuel excise taxes, tolls and permits are not sales tax.</p>
+  <h3>Code also holds the invoice, whatever Gemini says, when</h3>
+  <ul>
+    <li>Gemini is less than 70% sure of the case.</li>
+    <li>Gemini and Sarvam disagree on whether a tax amount is shown.</li>
+    <li>A tax amount is shown but not added to the total, and no words say the prices include it.</li>
+    <li>Tax is more than 12% of the amount before tax, or 15% on a fuel bill.</li>
+    <li>The tax check could not run.</li>
+  </ul>
+  <p class="note">On a held invoice a person can set the amount before tax that is compared with the PO, accept the tax as shown, or reject for a tax reason: tax we do not owe, tax missing, wrong rate, or tax included but not stated. The AP lead can change the rules on the <strong>Tax rules</strong> screen and check every held invoice again. <code>CHECK_TAX=false</code> turns this off.</p>
+</section>
+
+<section class="step" id="s8">
+  <p class="label">Step 8</p>
+  <h2>Vendor</h2>
+  <div class="can"><span class="chip hold">Can hold</span></div>
+  <p>The name read is matched with the vendors on file, in this order: MC number, USDOT number, exact name (ignoring punctuation and endings such as LLC, Inc, Corporation), a known alias, then a name at least 90% similar. Two companies matching equally is no match: it never guesses.</p>
+  <p>So "Starbucks Inc.", "STARBUCKS, INC" and "Starbucks Corporation" all match a vendor stored as "Starbucks". "Starbucks Coffee Company" is only 72% similar, so it is held, Jev suggests Starbucks, and once a person confirms, that name is saved as an alias and matches from then on.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Finding</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Not on file</td><td>Held. Jev suggests which known vendor it may be (for a logo or a short name); a person confirms with <strong>Same company as</strong>, which saves the alias. Without a vendor, the PO is not matched</td></tr>
+      <tr><td>Vendor blocked or inactive</td><td>Held</td></tr>
+      <tr><td>Bank details differ from the vendor's record</td><td>Held: verify by phone</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="step" id="s9">
+  <p class="label">Step 9</p>
+  <h2>Look-alike check: duplicates</h2>
+  <div class="can"><span class="chip dup">Can hold as a duplicate</span></div>
+  <p>Every new invoice is compared with earlier invoices from the same vendor, or that share a shipment reference. Invoices not worth holding for (rejected, duplicate, superseded, never read) are skipped, and so are pairs a person already kept apart.</p>
+  <h3>Certain, held at once</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rule</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>DUP-01</td><td>The same file (step 2)</td></tr>
+      <tr><td>DUP-02</td><td>Same vendor, same invoice number (ignoring punctuation, "INV", "No.", "(2)", "COPY") and same total</td></tr>
+      <tr><td>DUP-04</td><td>The same shipment reference with the same kinds of charge, under another number or from another company</td></tr>
+    </tbody>
+  </table></div>
+  <p>Same vendor and number but a different total or suffix (DUP-03) is always held, as probable or possible.</p>
+  <h3>Otherwise it is scored out of 100</h3>
+  <p>Only what both invoices have is counted.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Signal</th><th>How points are earned</th><th class="num">Up to</th></tr></thead>
+    <tbody>
+      <tr><td>Invoice number</td><td>Same 30; differs only by a suffix 24; by one character, or a look-alike such as O and 0, 20; by two characters 10</td><td class="num">30</td></tr>
+      <tr><td>Charge lines</td><td>90% match 25; 70% 18; 50% 10. Same quantity, price within 1%, wording 85% alike (60% counts half)</td><td class="num">25</td></tr>
+      <tr><td>Shipment reference</td><td>Shared</td><td class="num">20</td></tr>
+      <tr><td>Amount</td><td>Equal 15; within 2%, or the difference is exactly the lines that differ, 10</td><td class="num">15</td></tr>
+      <tr><td>PO number</td><td>Same</td><td class="num">10</td></tr>
+      <tr><td>Invoice date</td><td>Same day 8; within 7 days 5; within 30 days 2</td><td class="num">8</td></tr>
+      <tr><td>Revision wording</td><td>Says "revised", "corrected", "replaces" and the like</td><td class="num">5</td></tr>
+      <tr><td>Sender and file name</td><td>Same</td><td class="num">3</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>85 or more: probable. 60 to 84: possible.</strong> Either is held, but only if the number, the shipment reference or 70% of the lines agree, and at least two signals scored.</li>
+    <li>40 to 59: noted as similar in the log, not held.</li>
+    <li>For a vendor that bills the same charge every month, equal amounts and nearby dates do not count, unless it is the same billing period.</li>
+  </ul>
+  <h3>When held</h3>
+  <p>Both invoices go to the Duplicates screen, side by side, with the reason for every point and a line-by-line difference. The PO keeps one reservation (the larger amount) until it is settled. If the earlier one was approved, its payment is held too. A suggestion is shown, never applied.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Situation</th><th>Choices</th></tr></thead>
+    <tbody>
+      <tr><td>Earlier one already paid</td><td>Keep the paid one (the new one is a duplicate); pay only the difference, if the new one asks for more; keep both</td></tr>
+      <tr><td>Neither paid</td><td>Keep the newer (the older is superseded); keep the older (the newer is a duplicate); keep both; reject both</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">A second person must approve when the group is over $25,000, one of them is already paid, the person deciding uploaded one of them, or both are kept on a strong match. <strong>Keep both</strong> means that pair is never held again.</p>
+</section>
+
+<section class="step" id="s10">
+  <p class="label">Step 10</p>
+  <h2>PO match</h2>
+  <div class="can"><span class="chip hold">Can hold</span></div>
+  <p>Skipped when the vendor is not known.</p>
+  <ol>
+    <li><strong>PO number printed:</strong> exact match; then ignoring spaces, punctuation, "PO" and leading zeros; then allowing look-alike characters (O and 0, I and 1, S and 5, B and 8, Z and 2). A printed number that matches nothing is held: <em>No purchase order matches</em>. A printed PO is never swapped for another.</li>
+    <li><strong>No PO number printed:</strong> a shipment reference that is one of this vendor's PO numbers.</li>
+    <li><strong>Otherwise the PO is inferred.</strong> Only this vendor's open POs in the same currency are scored, on what can be measured:</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Criterion</th><th class="num">Points</th></tr></thead>
+    <tbody>
+      <tr><td>Charge lines covered by the PO</td><td class="num">40</td></tr>
+      <tr><td>Shared shipment reference</td><td class="num">30</td></tr>
+      <tr><td>Rates within the PO's threshold</td><td class="num">15</td></tr>
+      <tr><td>Dates inside the PO's validity</td><td class="num">15</td></tr>
+      <tr><td>Enough money left</td><td class="num">15</td></tr>
+    </tbody>
+  </table></div>
+  <p>A PO scoring under 60, covering none of the lines, or sharing no reference when both have one, is set aside. One clear winner (15 points ahead) is used; otherwise <em>More than one PO fits</em>, with the choices. An inferred PO is held for a person to confirm the first time for each vendor. A person can always choose the PO, with a reason, and the invoice is checked again.</p>
+</section>
+
+<section class="step" id="s11">
+  <p class="label">Step 11</p>
+  <h2>Lines, tolerance and balance</h2>
+  <div class="can"><span class="chip hold">Can hold</span></div>
+  <h3>Every charge line against the PO's lines</h3>
+  <p>Lines are sorted into charge types (linehaul, drayage, fuel surcharge, detention, chassis, storage, parts, labour and others). A line matches a PO line of the same type when the words are the same or one contains the other. Different cities, or the same cities reversed, never match. Otherwise <strong>Jev</strong> is asked which PO line it is, and must be 80% sure.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rule</th><th>Held when</th></tr></thead>
+    <tbody>
+      <tr><td>Main charges not on the PO</td><td>None of the main charges is covered</td></tr>
+      <tr><td>Charge not on the PO</td><td>A main charge (linehaul, drayage, fuel, storage, handling, labour, parts) is not on it</td></tr>
+      <tr><td>Could not confirm</td><td>Jev was unsure; the message names the PO line it looks like, if Jev is at least 40% sure</td></tr>
+      <tr><td>Extra charges over the cap</td><td>Extra charges not on the PO total more than $250 or 5% of the amount, whichever is lower</td></tr>
+      <tr><td>Unexplained charges</td><td>"Misc" or "other charges" over the same cap</td></tr>
+      <tr><td>Rate</td><td>A matched line's price differs from the PO rate by more than the PO's threshold (1% by default; only upwards if the PO says so), or the units differ</td></tr>
+      <tr><td>Quantity or line limit</td><td>More than the PO line allows, counting earlier invoices</td></tr>
+      <tr><td>Itemisation</td><td>The PO requires an itemised invoice and this one is one lump sum</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The money</h3>
+  <p>On the amount before tax, or with tax if the PO says so.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rule</th><th>Held when</th></tr></thead>
+    <tbody>
+      <tr><td>PO belongs to another vendor</td><td>Always; nothing else is checked</td></tr>
+      <tr><td>PO closed or cancelled</td><td>Always</td></tr>
+      <tr><td>Outside the PO's dates</td><td>Service date outside the validity</td></tr>
+      <tr><td>Currency differs</td><td>Always</td></tr>
+      <tr><td>Over what is left</td><td>More than what is left plus the tolerance (by default 2% of what is left, at most $500)</td></tr>
+      <tr><td>No money left</td><td>Nothing left, or fully billed</td></tr>
+      <tr><td>Whole PO overrun</td><td>All billing would pass the approved amount plus tolerance</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The amount is reserved on the PO while the invoice waits, so two invoices cannot spend the same money. Steps 9 to 13 run as one locked transaction for the same reason.</p>
+</section>
+
+<section class="step" id="s12">
+  <p class="label">Step 12</p>
+  <h2>Policy</h2>
+  <div class="can"><span class="chip hold">Can hold</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Rule</th><th>Held when</th></tr></thead>
+    <tbody>
+      <tr><td>Future date</td><td>Dated more than one day ahead</td></tr>
+      <tr><td>Stale</td><td>Dated more than 180 days ago</td></tr>
+      <tr><td>Tax-exempt vendor</td><td>A vendor marked exempt has charged tax</td></tr>
+      <tr><td>Approval limit</td><td>The total is over $25,000: only the AP lead can approve it</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="step" id="s13">
+  <p class="label">Step 13</p>
+  <h2>Decision</h2>
+  <div class="can"><span class="chip pass">Can approve</span><span class="chip hold">Can hold</span></div>
+  <ul>
+    <li><strong>Any finding:</strong> Exception, with every reason listed and a suggested next step.</li>
+    <li><strong>No findings and a PO:</strong> before approving, <strong>Jev takes a second look</strong> at the page, the values read and the PO. If Jev says a person must look, or that the page does not ask for payment, and is at least 50% sure, it is held instead. Otherwise it is <strong>approved automatically</strong> and billed to the PO.</li>
+  </ul>
+</section>
+
+<h2 class="part" id="after">After the decision</h2>
+<p class="part-intro">Every one of these is written to the audit log, with who, when and why. The money on each PO is an append-only ledger: reserved, billed, released.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Action</th><th>Who</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>Approve an Exception</td><td>Analyst or lead, with a reason</td><td>Not allowed with an unknown or blocked vendor, a PO of another vendor, or a closed PO. The duplicate check runs again first. Over $25,000 needs the lead</td></tr>
+    <tr><td>Reject</td><td>Anyone, with a reason</td><td>A note for the vendor is prepared</td></tr>
+    <tr><td>Reopen a rejected invoice</td><td>Anyone, with a reason</td><td>Read again from the start</td></tr>
+    <tr><td>Confirm values, choose a PO, same company, set the amount before tax, accept the tax, check again</td><td>Anyone, with a reason</td><td>Checked again from step 5; what was read is kept</td></tr>
+    <tr><td>Reverse an approval</td><td>Anyone, with a reason</td><td>Only before payment; the money goes back on the PO</td></tr>
+    <tr><td>Mark as paid</td><td>AP lead only, with the payment password</td><td>A wrong try is recorded</td></tr>
+    <tr><td>Change the tax rules</td><td>AP lead only, with a reason</td><td>A new version; held invoices can be checked again</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="part" id="failures">When something fails</h2>
+<p class="part-intro">Every outside call (Sarvam, Jev, Gemini, Gmail) has a time limit and three retries, after 2, 8 and 30 seconds. Then:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>What failed</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Sarvam cannot read the file</td><td><em>Could not read this file</em>, Try again</td></tr>
+    <tr><td>A check breaks</td><td><em>A check failed</em>, Try again</td></tr>
+    <tr><td>Signature check</td><td>Held: look for a signature or stamp</td></tr>
+    <tr><td>Tax check</td><td>Held: check the tax on the page</td></tr>
+    <tr><td>Jev on a line</td><td>That line is "could not confirm", held</td></tr>
+    <tr><td>Jev's second look</td><td>Noted in the log; the code decision stands</td></tr>
+    <tr><td>Splitting a file</td><td>Held: could not check for several invoices</td></tr>
+    <tr><td>Gmail</td><td>The error is shown beside the title and on Settings</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="part" id="edge">Edge cases it is built for</h2>
+<div class="cases">
+  <div class="case"><h3>Duplicates that do not look identical</h3><ul>
+    <li>A paid invoice sent again as "INV 1032" against "INV-1032", or "Invoice 1055 (2)"</li>
+    <li>The same load billed under a new number or by another company</li>
+    <li>A corrected rebill: if the earlier one is paid, pay only the difference</li></ul></div>
+  <div class="case"><h3>Tax mistakes</h3><ul>
+    <li>Tax charged on a carrier's haul, or missing on parts</li>
+    <li>Tax inside the prices, said or unsaid, or listed but not added to the total</li>
+    <li>A rate that is too high</li></ul></div>
+  <div class="case"><h3>Several invoices in one PDF</h3><ul>
+    <li>Each invoice is split out and paid once</li>
+    <li>Receipts and backup pages behind an invoice are not counted twice</li></ul></div>
+  <div class="case"><h3>Documents that are not bills</h3><ul>
+    <li>Quotes, statements, credit notes and reminders are kept out</li>
+    <li>Jev is asked before any rejection, so a real bill with an odd title is not thrown away</li></ul></div>
+  <div class="case"><h3>No authorising mark</h3><ul>
+    <li>An unsigned, unstamped invoice is rejected, with a note to the vendor</li>
+    <li>If the model is wrong, a person overrides it, on the record</li></ul></div>
+  <div class="case"><h3>Messy PO references</h3><ul>
+    <li>No PO printed: inferred by scoring the vendor's POs</li>
+    <li>Misread characters, such as O and 0; a PO of another vendor</li>
+    <li>Differently worded lines ("LH Chi–Dal"); reversed routes never match</li>
+    <li>Extra charges up to a cap; two invoices competing for the same PO money</li></ul></div>
+  <div class="case"><h3>Hard-to-read scans and odd vendor names</h3><ul>
+    <li>Unclear values go to Data review instead of being guessed</li>
+    <li>A logo-only or short name: Jev suggests the known vendor, a person confirms</li>
+    <li>A changed bank account holds payment</li></ul></div>
+</div>
+
+<footer>Generated from docs/WORKFLOW.md on 8 December 2026. The tax rules are company policy from public guidance, not tax advice.</footer>
+</main>
+</div>
+
+<script>
+  // Highlight the step in view in the side list.
+  const links = [...document.querySelectorAll(".rail a")];
+  const byId = Object.fromEntries(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      links.forEach((a) => a.classList.remove("active"));
+      byId[entry.target.id]?.classList.add("active");
+    }
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("main [id]").forEach((el) => byId[el.id] && seen.observe(el));
+</script>
+</body>
+</html>
