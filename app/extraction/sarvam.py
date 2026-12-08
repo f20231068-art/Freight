@@ -34,7 +34,7 @@ SPLIT_REQUEST = {
     },
     "language": LANGUAGE,
 }
-POLL_SECONDS = 3.0
+POLL_SECONDS = 1.0  # jobs take a few seconds; a longer wait is mostly idle time (D-84)
 JOB_TIMEOUT_SECONDS = 180.0
 TERMINAL = {"completed", "partially_completed", "failed", "rejected"}
 

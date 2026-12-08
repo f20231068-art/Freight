@@ -11,6 +11,7 @@ import json
 import tempfile
 import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
@@ -568,22 +569,26 @@ class Pipeline:
             invoice = session.get(Invoice, invoice_id)
             file = session.get(File, invoice.file_id)
         info = reader.inspect(file.storage_path)
-        extraction, how = reader.read(file.storage_path, info, self.document_ai)
+        # The signature check needs the page text too: ask for it while the values are read (D-84).
+        with ThreadPoolExecutor(max_workers=1) as beside:
+            areas = None
+            if self.signer is not None and self.document_ai is not None:
+                areas = beside.submit(self.document_ai.private_areas, file.storage_path)
+            extraction, how = reader.read(file.storage_path, info, self.document_ai)
         how += self._without_attachments(file.storage_path, info, extraction)
         self._ask_about_reading(file.storage_path, extraction)
-        how += self._check_signature(file.storage_path, extraction)
+        how += self._check_signature(file.storage_path, extraction, areas)
         with write_session(self.engine) as session:
             data.save_extraction(session, session.get(Invoice, invoice_id), extraction)
         return how
 
-    def _check_signature(self, path, extraction) -> str:
+    def _check_signature(self, path, extraction, areas: Future) -> str:
         """Any page may carry it. If the check cannot run, a person looks: nothing is rejected."""
         if self.signer is None:
             return ""
         try:
             # Bank details are blacked out first; if they cannot be located, nothing is sent.
-            hide = self.document_ai.private_areas(path)
-            mark = self.signer.look(path, hide)
+            mark = self.signer.look(path, areas.result())
         except Exception as error:
             extraction.fields["signature"] = Value("unchecked", 0.0, "gemini")
             return self.redactor(f". Signature check did not run: {error}")[:300]
