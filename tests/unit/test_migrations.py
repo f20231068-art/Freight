@@ -17,12 +17,15 @@ DOC_TABLES = {
 def test_fresh_database_has_the_16_documented_tables_plus_our_additions(engine):
     tables = set(inspect(engine).get_table_names()) - {"alembic_version"}
     assert len(DOC_TABLES) == 16
-    assert tables == DOC_TABLES | {"jobs", "users", "po_lines"}
+    assert tables == DOC_TABLES | {"jobs", "users", "po_lines", "file_contents"}
 
 
 def test_migration_matches_models(engine):
     with engine.connect() as connection:
         diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
+    if engine.dialect.name == "postgresql":
+        # Text is unlimited there on purpose, as it is in SQLite (migration 0006).
+        diff = [d for d in diff if not (isinstance(d, list) and d[0][0] == "modify_type")]
     assert diff == []
 
 

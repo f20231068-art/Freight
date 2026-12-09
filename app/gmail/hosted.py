@@ -12,8 +12,10 @@ from app.gmail import mailbox
 from app.settings import Settings, get_settings
 
 SECRETS = Path("/etc/secrets")
-# The database starts empty each time, so mail already handled would be read, and paid for, again.
+# A database inside the container starts empty each time, so older mail would be read, and paid
+# for, again. A kept database knows what it has imported, so it can look further back.
 LOOK_BACK_SECONDS = 24 * 60 * 60
+KEPT_LOOK_BACK_SECONDS = 7 * LOOK_BACK_SECONDS
 
 
 def prepare(settings: Settings, source: Path = SECRETS, now: float | None = None) -> str:
@@ -21,15 +23,12 @@ def prepare(settings: Settings, source: Path = SECRETS, now: float | None = None
     files = (mailbox.token_file(folder), mailbox.state_file(folder))
     if not all((source / f.name).is_file() for f in files):
         return "Email intake is off: the Gmail secret files were not added."
-    if settings.site_password is None:
-        return (
-            "Email intake is off: set SITE_PASSWORD first, or anyone could read the inbox's bills."
-        )
     folder.mkdir(parents=True, exist_ok=True)
     for file in files:
         shutil.copyfile(source / file.name, file)
     state = mailbox.read_state(folder)
-    earliest = int(now or time.time()) - LOOK_BACK_SECONDS
+    kept = not settings.database_url.startswith("sqlite")
+    earliest = int(now or time.time()) - (KEPT_LOOK_BACK_SECONDS if kept else LOOK_BACK_SECONDS)
     mailbox.write_state(folder, state["address"], max(int(state["since"]), earliest))
     return "Email intake is on."
 

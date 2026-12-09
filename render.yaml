@@ -17,5 +17,8 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
+      # A Postgres address (Neon, Singapore). Without it nothing survives a restart (D-87).
+      - key: DATABASE_URL
+        sync: false
       - key: BANK_FINGERPRINT_KEY
         generateValue: true

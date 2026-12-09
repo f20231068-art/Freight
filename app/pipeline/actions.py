@@ -6,6 +6,7 @@ be checked again.
 
 import hashlib
 import re
+import threading
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,6 +23,7 @@ from app.models import (
     DuplicateGroup,
     DuplicateMatch,
     File,
+    FileContent,
     Invoice,
     LineItem,
     Message,
@@ -98,6 +100,7 @@ def upload(
         storage.mkdir(parents=True, exist_ok=True)
         path = storage / f"{digest}.pdf"
         path.write_bytes(content)
+        _keep(session, digest, content)
         file = File(
             message_id=message.id,
             file_hash=digest,
@@ -117,6 +120,24 @@ def upload(
     return invoice.id
 
 
+def _keep(session: Session, digest: str, content: bytes) -> None:
+    if session.get(FileContent, digest) is None:
+        session.add(FileContent(file_hash=digest, content=content))
+
+
+def original(session: Session, file: File) -> Path:
+    """The file on disk, written back from the database if the disk was wiped."""
+    path = Path(file.storage_path)
+    if not path.exists():
+        kept = session.get(FileContent, file.file_hash)
+        if kept is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_suffix(f".{threading.get_ident()}.part")
+            part.write_bytes(kept.content)
+            part.replace(path)  # whole or not at all
+    return path
+
+
 def split_off(
     session: Session, storage: Path, filename: str, content: bytes, parent: Invoice
 ) -> int:
@@ -126,6 +147,7 @@ def split_off(
     if file is None:
         path = storage / f"{digest}.pdf"
         path.write_bytes(content)
+        _keep(session, digest, content)
         file = File(
             message_id=parent.message_id,
             file_hash=digest,

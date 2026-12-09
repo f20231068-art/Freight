@@ -293,8 +293,11 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
 
 def main(argv: list[str]) -> int:
     settings = get_settings()
-    database = Path(make_url(settings.database_url).database)
     if "--reset" in argv:
+        if make_url(settings.database_url).get_backend_name() != "sqlite":
+            print("--reset only wipes a local SQLite database, never a hosted one.")
+            return 1
+        database = Path(make_url(settings.database_url).database)
         for path in (
             database,
             database.with_name(database.name + "-wal"),

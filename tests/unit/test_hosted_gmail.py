@@ -1,4 +1,4 @@
-"""The inbox sign-in on a host: only with a site password, and without re-reading old mail."""
+"""The inbox sign-in on a host: with or without a site password, and without re-reading old mail."""
 
 import json
 
@@ -33,10 +33,10 @@ def test_a_recent_start_point_is_kept(tmp_path):
     assert mailbox.read_state(settings.gmail_dir)["since"] == NOW - 60
 
 
-def test_without_a_site_password_the_inbox_is_not_connected(tmp_path):
+def test_the_inbox_is_connected_without_a_site_password(tmp_path):
     settings = _settings(tmp_path, password=None)
-    assert "SITE_PASSWORD" in hosted.prepare(settings, _secrets(tmp_path, 100), NOW)
-    assert mailbox.read_state(settings.gmail_dir) is None
+    assert hosted.prepare(settings, _secrets(tmp_path, 100), NOW) == "Email intake is on."
+    assert mailbox.read_state(settings.gmail_dir) is not None
 
 
 def test_missing_files_are_not_an_error(tmp_path):

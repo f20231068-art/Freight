@@ -15,6 +15,7 @@ _known: set[str] = set()
 _HEADERS = (
     re.compile(r"(?i)(header (?:value|name)\s+)b?(['\"]).*?(?:(?<!\\)\2|$)", re.DOTALL),
     re.compile(r"(?i)(\bbearer\s+)[^\s'\",}]+"),
+    re.compile(r"(?i)(\bpostgres(?:ql)?(?:\+\w+)?://)[^\s'\"]+"),
     re.compile(
         r"(?i)((?:authorization|api[-_]subscription[-_]key|x-api-key)['\"]?\s*[:=]\s*)"
         r"b?(['\"]?)(?!bearer\b)[^'\",}\r\n]+\2"

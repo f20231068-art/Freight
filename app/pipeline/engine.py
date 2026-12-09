@@ -143,9 +143,18 @@ class Pipeline:
             step.duration_ms = max(1, int((time.perf_counter() - started) * 1000))
         session.flush()
 
+    def _restore_original(self, invoice_id: int) -> None:
+        from app.pipeline import actions  # it imports this module
+
+        with read_session(self.engine) as session:
+            invoice = session.get(Invoice, invoice_id)
+            if invoice is not None and invoice.file_id is not None:
+                actions.original(session, session.get(File, invoice.file_id))
+
     # --- the run ----------------------------------------------------------------------------
 
     def process(self, invoice_id: int, from_stage: int = 0, trigger: str = "process") -> None:
+        self._restore_original(invoice_id)
         run_id = self._start(invoice_id, from_stage, trigger)
         context: dict = {"findings": [], "notes": []}
         stage = from_stage

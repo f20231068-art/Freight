@@ -35,7 +35,7 @@ def upgrade() -> None:
 
     with op.batch_alter_table('purchase_orders', schema=None) as batch_op:
         batch_op.add_column(sa.Column('freight_refs', sa.JSON(), nullable=True))
-        batch_op.add_column(sa.Column('single_shipment', sa.Boolean(), server_default=sa.text('0'), nullable=False))
+        batch_op.add_column(sa.Column('single_shipment', sa.Boolean(), server_default=sa.false(), nullable=False))
 
     # ### end Alembic commands ###
 

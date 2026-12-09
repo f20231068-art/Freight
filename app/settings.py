@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 from app.scrub import remember
 
@@ -21,6 +22,10 @@ class Settings(BaseSettings):
     def _trim(cls, values: dict) -> dict:
         """A pasted key often ends in a line break; blank means not set."""
         trimmed = {k: v.strip() if isinstance(v, str) else v for k, v in values.items()}
+        address = trimmed.get("database_url")
+        if isinstance(address, str):
+            # Hosts often offer the address as a whole command: psql 'postgresql://...'
+            trimmed["database_url"] = address.removeprefix("psql").strip().strip("'\"")
         return {k: v for k, v in trimmed.items() if v != ""}
 
     @model_validator(mode="after")
@@ -29,6 +34,10 @@ class Settings(BaseSettings):
             value = getattr(self, name)
             if isinstance(value, SecretStr):
                 remember(value.get_secret_value().strip())
+        password = make_url(self.database_url).password
+        if password:  # the connection string is a secret too
+            remember(self.database_url)
+            remember(str(password))
         return self
 
     database_url: str = f"sqlite:///{(ROOT / 'var' / 'app.db').as_posix()}"

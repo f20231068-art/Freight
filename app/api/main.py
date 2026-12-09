@@ -45,7 +45,8 @@ PDFIUM = threading.Lock()
 def migrate(database_url: str) -> None:
     config = Config(str(ROOT / "alembic.ini"))
     config.set_main_option("script_location", str(ROOT / "migrations"))
-    config.set_main_option("sqlalchemy.url", database_url)
+    # "%" is special to the config file reader, and common in passwords.
+    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
     command.upgrade(config, "head")
 
 
@@ -252,6 +253,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
         with read_session(engine) as session:
             invoice = session.get(Invoice, invoice_id)
             file = session.get(File, invoice.file_id) if invoice and invoice.file_id else None
+            if file is not None:
+                actions.original(session, file)
         if file is None or not Path(file.storage_path).exists():
             raise HTTPException(404, "No file.")
         return FileResponse(
@@ -266,6 +269,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
         with read_session(engine) as session:
             invoice = session.get(Invoice, invoice_id)
             file = session.get(File, invoice.file_id) if invoice and invoice.file_id else None
+            if file is not None:
+                actions.original(session, file)
         if file is None or not 1 <= page <= 20:
             raise HTTPException(404, "No such page.")
         try:

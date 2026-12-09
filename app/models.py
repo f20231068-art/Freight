@@ -13,6 +13,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    LargeBinary,
     MetaData,
     String,
     Text,
@@ -86,6 +87,15 @@ class File(Base):
     size_bytes: Mapped[int]
     pages: Mapped[int | None]
     has_text_layer: Mapped[bool | None]
+
+
+class FileContent(Base):
+    """The original's bytes, so it survives a host that wipes its disk (D-87)."""
+
+    __tablename__ = "file_contents"
+
+    file_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class Invoice(Base):
