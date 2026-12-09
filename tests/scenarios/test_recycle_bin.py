@@ -11,18 +11,17 @@ def ids(w, key="invoices"):
 def test_delete_needs_a_reason_and_moves_the_invoice_to_the_bin(world):  # noqa: F811
     first = world.upload(render(world.sheet("1-clean-LSD-2231")))
     assert first["status"] == "approved"
-    world.post(f"/api/invoices/{first['id']}/delete", user="Priya", expect=409, reason="x")
     world.post(f"/api/invoices/{first['id']}/delete", user="Priya", expect=409, reason="")
 
 
 def test_deleted_invoice_leaves_the_list_and_frees_the_po(world):  # noqa: F811
     clean = world.invoice("LSD-2207")
     before = world.po(clean["po"])
-    world.post(f"/api/invoices/{clean['id']}/delete", user="Asha", reason="Entered by mistake")
+    world.post(f"/api/invoices/{clean['id']}/delete", user="Priya", reason="Entered by mistake")
     state = world.state()
     assert clean["id"] not in ids(world)
     binned = next(i for i in state["bin"] if i["id"] == clean["id"])
-    assert binned["deletedBy"] == "Asha"
+    assert binned["deletedBy"] == "Priya"
     assert binned["deletedReason"] == "Entered by mistake"
     assert binned["deletedFrom"] == "approved"
     after = world.po(clean["po"])
@@ -33,7 +32,7 @@ def test_new_copy_is_not_checked_against_a_deleted_invoice(world):  # noqa: F811
     content = render(world.sheet("1-clean-LSD-2231"))
     first = world.upload(content)
     assert first["status"] == "approved"
-    world.post(f"/api/invoices/{first['id']}/delete", user="Asha", reason="Entered by mistake")
+    world.post(f"/api/invoices/{first['id']}/delete", user="Priya", reason="Entered by mistake")
     again = world.upload(content, "again.pdf")
     assert again["status"] == "approved"  # not held as a copy of the deleted one
 
@@ -52,4 +51,4 @@ def test_restore_checks_it_again_and_deleting_an_open_pair_frees_the_other(world
 
 def test_a_paid_invoice_cannot_be_deleted(world):  # noqa: F811
     paid = next(i for i in world.state()["invoices"] if i.get("paidAt"))
-    world.post(f"/api/invoices/{paid['id']}/delete", user="Asha", expect=409, reason="Oops")
+    world.post(f"/api/invoices/{paid['id']}/delete", user="Priya", expect=409, reason="Oops")

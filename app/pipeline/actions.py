@@ -314,7 +314,7 @@ def reopen(session, invoice_id: int, user: User, reason: str) -> list[int]:
 _IN_FLIGHT = (InvoiceStatus.EXTRACTING, InvoiceStatus.VALIDATING)
 
 
-def delete_invoice(session, invoice_id: int, user: User, reason: str) -> list[int]:
+def delete_invoice(session, invoice_id: int, user: User, reason: str, note: str = "") -> list[int]:
     """D-93: move an invoice to the recycle bin. Nothing is erased; nothing compares against it."""
     _need_reason(reason)
     invoice = _invoice(session, invoice_id)
@@ -324,8 +324,6 @@ def delete_invoice(session, invoice_id: int, user: User, reason: str) -> list[in
         raise Refused("It is being read right now. Try again in a moment.")
     if invoice.paid_at:
         raise Refused("It is already paid, so it cannot be deleted.")
-    if invoice.status == InvoiceStatus.APPROVED and user.role != UserRole.LEAD:
-        raise Refused("Only the AP lead can delete an approved invoice.")
 
     again: list[int] = []
     group = groups.open_group_of(session, invoice.id)
@@ -365,6 +363,7 @@ def delete_invoice(session, invoice_id: int, user: User, reason: str) -> list[in
         invoice.id,
         reason,
         was=str(invoice.status),
+        note=note.strip() or None,
     )
     invoice.deleted_from = str(invoice.status)
     invoice.status = InvoiceStatus.DELETED

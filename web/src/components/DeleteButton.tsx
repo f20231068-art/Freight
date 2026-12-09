@@ -1,31 +1,31 @@
-import { Trash2, TriangleAlert, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import type { Invoice } from "../types";
 
-export const DELETE_REASONS = ["Entered by mistake", "Duplicate upload", "Not a freight invoice", "Test file"];
+export const DELETE_REASONS = ["Entered by mistake", "Duplicate upload", "Not a freight invoice", "Test file", "Other"];
 
 /** Moves an invoice to the recycle bin, after the person has read what changes and given a reason. */
 export function DeleteButton({ invoice }: { invoice: Invoice }) {
-  const { send, me, users } = useStore();
+  const { send } = useStore();
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const approved = invoice.status === "approved";
-  const lead = users.find((u) => u.name === me)?.role === "lead";
+  const [note, setNote] = useState("");
   const name = invoice.number ?? invoice.file;
 
   useEffect(() => {
     if (open) {
       setReason("");
+      setNote("");
       if (!dialog.current?.open) dialog.current?.showModal();
     } else dialog.current?.close();
   }, [open]);
 
   const confirm = async () => {
-    const done = await send(`/api/invoices/${invoice.id}/delete`, { reason }, `${name} moved to the recycle bin`);
+    const done = await send(`/api/invoices/${invoice.id}/delete`, { reason, note }, `${name} moved to the recycle bin`);
     if (done) {
       setOpen(false);
       navigate("/recycle-bin");
@@ -34,7 +34,7 @@ export function DeleteButton({ invoice }: { invoice: Invoice }) {
 
   return (
     <>
-      <button className="btn" onClick={() => setOpen(true)} title={approved && !lead ? "Only the AP lead can delete an approved invoice" : undefined}>
+      <button className="btn" onClick={() => setOpen(true)}>
         <Trash2 size={15} aria-hidden /> Delete
       </button>
       <dialog
@@ -49,7 +49,7 @@ export function DeleteButton({ invoice }: { invoice: Invoice }) {
             method="dialog"
             onSubmit={(e) => {
               e.preventDefault();
-              if (reason) void confirm();
+              if (reason && (reason !== "Other" || note.trim())) void confirm();
             }}
           >
             <div className="flex items-start justify-between gap-3 px-5 pt-4">
@@ -68,12 +68,6 @@ export function DeleteButton({ invoice }: { invoice: Invoice }) {
                 {invoice.group && <li>If it is half of a duplicate pair, the other invoice is checked again on its own.</li>}
                 <li>You can restore it from the recycle bin; it is then checked again from the start.</li>
               </ul>
-              {approved && !lead && (
-                <p className="flex gap-2 rounded-control bg-need-tint p-3 text-body text-need">
-                  <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
-                  Only the AP lead can delete an approved invoice. Switch to the lead to continue.
-                </p>
-              )}
               <fieldset>
                 <legend className="mb-1.5 text-body font-semibold">Why?</legend>
                 <div className="flex flex-wrap gap-2">
@@ -90,13 +84,19 @@ export function DeleteButton({ invoice }: { invoice: Invoice }) {
                   ))}
                 </div>
               </fieldset>
+              <label className="block">
+                <span className="mb-1 block text-body font-semibold">
+                  Note <span className="font-normal text-slate">{reason === "Other" ? "(say what the reason is)" : "(optional)"}</span>
+                </span>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="w-full rounded-control border border-edge px-3 py-2 text-body" />
+              </label>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-rule px-5 py-3">
               {!reason && <span className="mr-auto text-meta text-slate">Pick a reason to continue</span>}
               <button type="button" className="btn" onClick={() => setOpen(false)}>
                 Cancel
               </button>
-              <button type="submit" className="btn bg-stop text-paper hover:bg-stop/90 disabled:opacity-50" disabled={!reason}>
+              <button type="submit" className="btn bg-stop text-paper hover:bg-stop/90 disabled:opacity-50" disabled={!reason || (reason === "Other" && !note.trim())}>
                 Move to recycle bin
               </button>
             </div>

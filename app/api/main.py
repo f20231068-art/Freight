@@ -203,7 +203,7 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
             "reject": lambda s, u: actions.reject(s, invoice_id, u, reason, note),
             "reopen": lambda s, u: actions.reopen(s, invoice_id, u, reason),
             "reverse": lambda s, u: actions.reverse(s, invoice_id, u, reason),
-            "delete": lambda s, u: actions.delete_invoice(s, invoice_id, u, reason),
+            "delete": lambda s, u: actions.delete_invoice(s, invoice_id, u, reason, note),
             "restore": lambda s, u: actions.restore_invoice(s, invoice_id, u, reason),
             "paid": lambda s, u: actions.mark_paid(s, invoice_id, u),
             "choose-po": lambda s, u: actions.choose_po(
