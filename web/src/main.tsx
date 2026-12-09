@@ -14,6 +14,7 @@ import { Approved } from "./screens/Approved";
 import { Compare } from "./screens/Compare";
 import { Duplicates } from "./screens/Duplicates";
 import { Inbox } from "./screens/Inbox";
+import { LiveCheck } from "./screens/LiveCheck";
 import { Logs } from "./screens/Logs";
 import { PoForm } from "./screens/PoForm";
 import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
@@ -49,6 +50,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="purchase-orders/:po/edit" element={<PoForm />} />
               <Route path="vendors" element={<Vendors />} />
               <Route path="recycle-bin" element={<RecycleBin />} />
+              <Route path="live" element={<LiveCheck />} />
               <Route path="tax-rules" element={<TaxRules />} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />

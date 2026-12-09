@@ -10,6 +10,7 @@ import {
   Inbox,
   LoaderCircle,
   Menu,
+  Radio,
   Percent,
   ScanSearch,
   Search,
@@ -55,6 +56,7 @@ const NAV: { group: string; items: Item[] }[] = [
   {
     group: "",
     items: [
+      { to: "/live", label: "Live check", Icon: Radio },
       { to: "/tax-rules", label: "Tax rules", Icon: Percent },
       { to: "/settings", label: "Settings", Icon: Settings },
     ],

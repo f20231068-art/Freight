@@ -18,7 +18,8 @@ interface Store extends State {
   notify: (text: string, bad?: boolean) => void;
   /** Send one change to the server, then show the new state. False if it was refused. */
   send: (path: string, body?: unknown, done?: string, method?: string) => Promise<Record<string, unknown> | false>;
-  upload: (files: File[], process: boolean) => Promise<boolean>;
+  /** The ids of the invoices made, or false if the upload was refused. */
+  upload: (files: File[], process: boolean) => Promise<string[] | false>;
 }
 
 const EMPTY: State = { invoices: [], bin: [], groups: [], pos: [], vendors: [], users: [], me: "Priya", nextPo: "PO-1", busy: false, mail: { state: "off", address: null, checkedAt: null, error: null, leftOut: [] } };
@@ -107,13 +108,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const form = new FormData();
       files.forEach((file) => form.append("files", file));
       const count = `${files.length} ${files.length === 1 ? "invoice" : "invoices"}`;
-      return Boolean(
-        await request(
-          `/api/uploads?process=${process}`,
-          { method: "POST", body: form },
-          process ? `${count} uploaded and being checked` : `${count} added to the Inbox`,
-        ),
+      const body = await request(
+        `/api/uploads?process=${process}`,
+        { method: "POST", body: form },
+        process ? `${count} uploaded and being checked` : `${count} added to the Inbox`,
       );
+      return body ? ((body.ids as string[] | undefined) ?? []) : false;
     },
     [request],
   );
