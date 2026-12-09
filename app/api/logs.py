@@ -71,7 +71,7 @@ EVENTS = {
     "choose_po": "PO chosen",
     "confirm_values": "Values confirmed",
     "recheck": "Check again requested",
-    "propose_resolution": "Duplicate choice sent for a second approval",
+    "propose_resolution": "Duplicate choice sent for approval",
     "decline_resolution": "Duplicate choice sent back",
     "resolve": "Duplicate settled",
 }

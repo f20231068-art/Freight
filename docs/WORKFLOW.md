@@ -34,7 +34,7 @@ The possible results:
 There are two ways in.
 
 **Uploaded.** Anyone drags one or more PDFs onto **Upload invoices** (up to 50 at once, 20 MB each).
-They can be processed at once or left in the Inbox for **Process**.
+They are checked at once, one after another; there is no separate step to start them.
 
 **By email.** One Gmail inbox is read, read-only (the app cannot send, label or delete mail), when the
 server starts and then every hour by default (5 minutes to 24 hours on Settings), or at once with
@@ -280,9 +280,8 @@ applied:
 | Earlier one already paid | Keep the paid one (new one is a duplicate); pay only the difference, if the new one asks for more; keep both |
 | Neither paid | Keep the newer (older superseded); keep the older (newer is a duplicate); keep both; reject both |
 
-A second person must approve when the group is over $25,000, one of them is already paid, the person
-deciding uploaded one of them, or both are kept on a strong match. **Keep both** means that pair is
-never held again.
+One person decides, with a reason: no second approval is needed, whatever the amount (D-91).
+**Keep both** means that pair is never held again.
 
 ## Step 10. PO match
 

@@ -465,12 +465,6 @@ def recheck(session, invoice_id: int, user: User) -> list[int]:
 # --- duplicate groups -------------------------------------------------------------------------
 
 
-def _uploader(session, invoice: Invoice) -> str:
-    message = session.get(Message, invoice.message_id)
-    user = session.get(User, message.uploaded_by) if message.uploaded_by else None
-    return user.name if user else "System"
-
-
 def group_choices(session, group: DuplicateGroup, user: User):
     older, newer = (session.get(Invoice, i) for i in group.members)
     a, b = data.dup_doc(session, older), data.dup_doc(session, newer)
@@ -480,8 +474,6 @@ def group_choices(session, group: DuplicateGroup, user: User):
         b,
         match,
         older_paid=bool(older.paid_at),
-        uploaders=(_uploader(session, older), _uploader(session, newer)),
-        resolver=user.name,
     )
     return older, newer, a, b, match, found
 
@@ -521,8 +513,6 @@ def second_approval(session, group_id: int, user: User, accept: bool) -> list[in
         group.suggestion = {**group.suggestion, "pending": None}
         audit(session, user, "decline_resolution", "group", group.id, "declined")
         return []
-    if user.name == pending["by"]:
-        raise Refused("A different person has to give the second approval.")
     *_, found = group_choices(session, group, user)
     option = next(o for o in found if o.action == pending["action"])
     proposer = session.scalars(select(User).where(User.name == pending["by"])).one()

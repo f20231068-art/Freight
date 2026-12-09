@@ -4,18 +4,17 @@ The system suggests and previews; it never applies a choice itself.
 """
 
 from dataclasses import dataclass
-from decimal import Decimal
 
-from app.rules.duplicates import PROBABLE, DupDoc, Match, line_diff, money
-
-SECOND_APPROVER_ABOVE = Decimal("25000.00")
+from app.rules.duplicates import DupDoc, Match, line_diff, money
 
 
 @dataclass(frozen=True)
 class Option:
     action: str  # keep_newer, keep_older, pay_difference, keep_both, discard_all
     fate: dict[str, str]  # invoice id -> rerun, superseded, duplicate, rejected, paid, difference
-    second_approver: tuple[str, ...]  # reasons; empty when one person may decide
+    # Always empty since D-91: one person decides. Kept so a choice already sent for a second
+    # approval before then can still be finished, and for what the screen reads.
+    second_approver: tuple[str, ...] = ()
 
 
 def _many(count: int, word: str) -> str:
@@ -54,34 +53,20 @@ def options(
     match: Match,
     *,
     older_paid: bool,
-    uploaders: tuple[str, ...],
-    resolver: str,
 ) -> list[Option]:
-    shared = []
-    total = (older.total or 0) + (newer.total or 0)
-    if total > SECOND_APPROVER_ABOVE:
-        shared.append(f"The group is over ${SECOND_APPROVER_ABOVE:,.0f}")
-    if older_paid:
-        shared.append("One of these is already paid")
-    if resolver in uploaders:
-        shared.append("You uploaded one of these")
+    def option(action, older_fate, newer_fate):
+        return Option(action, {older.id: older_fate, newer.id: newer_fate})
 
-    def option(action, older_fate, newer_fate, *extra):
-        return Option(action, {older.id: older_fate, newer.id: newer_fate}, (*shared, *extra))
-
-    keep_both_extra = (
-        ["Keeping both on a strong match"] if match.hard_rules or match.score >= PROBABLE else []
-    )
     if older_paid:
         found = [option("keep_older", "paid", "duplicate")]
         if newer.total and older.total and newer.total > older.total:
             found.append(option("pay_difference", "paid", "difference"))
-        found.append(option("keep_both", "paid", "rerun", *keep_both_extra))
+        found.append(option("keep_both", "paid", "rerun"))
         return found
     return [
         option("keep_newer", "superseded", "rerun"),
         option("keep_older", "rerun", "duplicate"),
-        option("keep_both", "rerun", "rerun", *keep_both_extra),
+        option("keep_both", "rerun", "rerun"),
         option("discard_all", "rejected", "rejected"),
     ]
 

@@ -58,9 +58,10 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
   }, [picked]);
 
   const good = rows?.filter((r) => !r.problem) ?? [];
-  const submit = async (process: boolean) => {
+  // Every upload is checked at once; there is no separate step to start it.
+  const submit = async () => {
     setSending(true);
-    const ok = await upload(good.map((r) => r.file), process);
+    const ok = await upload(good.map((r) => r.file), true);
     setSending(false);
     if (ok) {
       setPicked([]);
@@ -158,10 +159,7 @@ export function UploadPanel({ files, onClose }: { files: File[] | null; onClose:
           <button className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn" disabled={!good.length || sending} onClick={() => submit(false)}>
-            Add only
-          </button>
-          <button className="btn btn-primary" disabled={!good.length || sending} onClick={() => submit(true)}>
+          <button className="btn btn-primary" disabled={!good.length || sending} onClick={submit}>
             {sending ? "Uploading" : `Upload and check ${good.length || ""}`}
           </button>
         </div>

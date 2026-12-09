@@ -104,16 +104,13 @@ def test_choosing_the_newer_copy_approves_it_once(world):
     assert (po["unpaid"], po["reserved"], po["available"]) == ("10320.00", "0.00", "180.00")
 
 
-def test_resend_of_a_paid_invoice_needs_a_second_person(world):
+def test_resend_of_a_paid_invoice_is_settled_by_one_person(world):
     copy = world.upload(render(world.sheet("2-resend-of-paid-INV-1032")))
     assert copy["status"] == "held"
     group = next(g for g in world.state()["groups"] if g["id"] == copy["group"])
     assert group["members"][0]["locked"]
     url = f"/api/groups/{group['id']}"
     world.post(f"{url}/resolve", action="keep_older", reason="Identical resend")
-    assert world.invoice("INV 1032")["status"] == "held"
-    world.post(f"{url}/second", expect=409, accept=True)  # same person
-    world.post(f"{url}/second", user="Asha", accept=True)
     assert world.invoice("INV 1032")["status"] == "duplicate"
     assert world.po("PO-5460")["paid"] == "9590.00"
 

@@ -160,9 +160,7 @@ def test_recurring_billing_does_not_count_the_same_amount_and_date():
     rent = replace(
         MONDAY, number="R-100", freight_refs=(), recurring_vendor=True, billing_period="2026-11"
     )
-    next_month = replace(
-        rent, id="b", number="R-207", file_hash="zzz", billing_period="2026-12"
-    )
+    next_month = replace(rent, id="b", number="R-207", file_hash="zzz", billing_period="2026-12")
     assert "amount" not in points(compare(rent, next_month))
     assert "date" not in points(compare(rent, next_month))
 
@@ -186,7 +184,7 @@ def test_an_identical_resend_suggests_keeping_the_earlier_one():
 
 
 def actions(**changes):
-    settings = {"older_paid": False, "uploaders": ("sam", "sam"), "resolver": "priya"}
+    settings = {"older_paid": False}
     newer = changes.pop("newer", TUESDAY)
     settings.update(changes)
     return {o.action: o for o in options(MONDAY, newer, compare(MONDAY, newer), **settings)}
@@ -195,17 +193,15 @@ def actions(**changes):
 def test_choices_for_two_unpaid_invoices():
     found = actions()
     assert set(found) == {"keep_newer", "keep_older", "keep_both", "discard_all"}
-    assert found["keep_newer"].second_approver == ()
     assert found["keep_newer"].fate == {"a": "superseded", "b": "rerun"}
     assert found["keep_older"].fate == {"a": "rerun", "b": "duplicate"}
-    # D-01: keeping both on a hard rule needs a second person.
-    assert found["keep_both"].second_approver
+    assert not any(o.second_approver for o in found.values())  # one person decides (D-91)
 
 
-def test_a_paid_invoice_cannot_be_removed_and_every_choice_needs_a_second_person():
+def test_a_paid_invoice_cannot_be_removed():
     found = actions(older_paid=True)
     assert set(found) == {"keep_older", "pay_difference", "keep_both"}
-    assert all(o.second_approver for o in found.values())
+    assert not any(o.second_approver for o in found.values())
     assert found["pay_difference"].fate == {"a": "paid", "b": "difference"}
 
 
@@ -214,13 +210,9 @@ def test_nothing_to_pay_when_the_new_one_is_not_higher():
     assert "pay_difference" not in actions(older_paid=True, newer=resend)
 
 
-def test_whoever_uploaded_a_member_cannot_decide_alone():
-    assert actions(uploaders=("sam", "priya"))["keep_newer"].second_approver
-
-
-def test_a_large_group_needs_a_second_person():
+def test_even_a_large_group_needs_only_one_person():
     big = replace(TUESDAY, total=D("16000.00"))
-    assert actions(newer=big)["keep_newer"].second_approver
+    assert not any(o.second_approver for o in actions(newer=big).values())
 
 
 def test_the_note_says_what_matched_and_what_is_new():
