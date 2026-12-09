@@ -31,8 +31,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [me, setName] = useState(() => localStorage.getItem("user") ?? "Priya");
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<number>(undefined);
-  /** Only the newest request may replace the state. */
+  /** A reply older than the one on screen is ignored. */
   const latest = useRef(0);
+  const shown = useRef(0);
 
   const dismissToast = useCallback(() => setToast(null), []);
   const notify = useCallback((text: string, bad = false) => {
@@ -44,23 +45,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     const turn = ++latest.current;
     try {
-      const response = await fetch("/api/state", { headers: { "X-User": me } });
+      const response = await fetch("/api/state", { headers: { "X-User": me }, signal: AbortSignal.timeout(30_000) });
       if (!response.ok) throw new Error(response.statusText);
       const next: State = await response.json();
-      if (turn !== latest.current) return;
+      // Not "only the newest": on a slow server that would discard every reply.
+      if (turn < shown.current) return;
+      shown.current = turn;
       setState(next);
       setLoaded(true);
       setOffline(false);
     } catch {
-      if (turn === latest.current) setOffline(true);
+      if (turn > shown.current && turn === latest.current) setOffline(true);
     }
   }, [me]);
 
   // Quick while something is processing, slow otherwise (other tabs and people change things too).
+  // The wait starts when the reply arrives, so requests never pile up on a slow server.
   useEffect(() => {
-    void refresh();
-    const every = window.setInterval(() => void refresh(), state.busy ? 700 : 5000);
-    return () => window.clearInterval(every);
+    let wait: number | undefined;
+    let stopped = false;
+    const poll = async () => {
+      await refresh();
+      if (!stopped) wait = window.setTimeout(poll, state.busy ? 1500 : 5000);
+    };
+    void poll();
+    return () => {
+      stopped = true;
+      window.clearTimeout(wait);
+    };
   }, [refresh, state.busy]);
 
   const request = useCallback(

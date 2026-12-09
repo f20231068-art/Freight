@@ -39,6 +39,7 @@ from app.rules.types import Invoice as RuleInvoice
 from app.rules.types import Vendor as RuleVendor
 from app.rules.vendor import match_vendor, normalise_name
 from app.rules.vendor_facts import LABELS, agreeing, differing, facts_in, shortlist
+from app.scrub import scrub
 from app.types import utcnow
 
 STAGES = (
@@ -185,7 +186,7 @@ class Pipeline:
                         return
                 self._finish(session, run_id, "done")
         except Exception as error:  # no stage may fail silently
-            words = self.redactor(f"{type(error).__name__}: {error}")[:500]
+            words = self.redactor(scrub(f"{type(error).__name__}: {error}"))[:500]
             failed = InvoiceStatus.EXTRACTION_FAILED if stage == 4 else InvoiceStatus.STAGE_ERROR
             with write_session(self.engine) as session:
                 invoice = session.get(Invoice, invoice_id)
@@ -256,7 +257,9 @@ class Pipeline:
             # Kept on the invoice, so a later re-check cannot forget it.
             with write_session(self.engine) as session:
                 data.set_field(session, invoice_id, "split_unchecked", Value("yes", 1.0, "system"))
-            return self.redactor(f"Could not check for several invoices: {error}")[:300], False
+            return self.redactor(scrub(f"Could not check for several invoices: {error}"))[
+                :300
+            ], False
         parts = _invoices_in(segments, file.pages)
         if len(parts) < 2:
             return "One invoice", False
@@ -447,7 +450,7 @@ class Pipeline:
             hide = self.document_ai.private_areas(file.storage_path)
             return self.taxer.look(Path(file.storage_path), hide, rules, facts)
         except Exception as error:
-            return self.redactor(f"{type(error).__name__}: {error}")[:300]
+            return self.redactor(scrub(f"{type(error).__name__}: {error}"))[:300]
 
     # --- reading the file ---------------------------------------------------------------------
 
@@ -591,7 +594,7 @@ class Pipeline:
             mark = self.signer.look(path, areas.result())
         except Exception as error:
             extraction.fields["signature"] = Value("unchecked", 0.0, "gemini")
-            return self.redactor(f". Signature check did not run: {error}")[:300]
+            return self.redactor(scrub(f". Signature check did not run: {error}"))[:300]
         extraction.fields["signature"] = Value(mark.verdict, mark.score, "gemini")
         words = {
             "present": f"found on page {mark.page}",
@@ -616,7 +619,7 @@ class Pipeline:
                 first.write_bytes(content)
                 page = self.document_ai.extract(first)
         except Exception as error:  # no stage fails silently: the log says page 1 was not tried
-            return self.redactor(f". Could not read page 1 on its own: {error}")[:300]
+            return self.redactor(scrub(f". Could not read page 1 on its own: {error}"))[:300]
         same = (
             n.money(page.get("total_amount").text) == n.money(extraction.get("total_amount").text)
             and page.get("invoice_number").text == extraction.get("invoice_number").text

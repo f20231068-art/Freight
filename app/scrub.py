@@ -1,7 +1,8 @@
 """Keep keys, passwords and request headers out of anything shown, stored or logged.
 
 A library error can quote the header it refused, key and all. Every error message goes
-through `scrub` before it leaves the code that caught it (DECISIONS.md D-83).
+through `scrub` before it leaves the code that caught it (DECISIONS.md D-83). It is for error
+messages only: an invoice may well print "Authorization: ..." and must be read as written.
 """
 
 import re

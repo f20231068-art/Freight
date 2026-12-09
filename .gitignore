@@ -14,6 +14,7 @@ demo_invoices/
 .env
 client_secret*.json
 token*.json
+gmail*.json
 
 # real invoices and downloaded datasets are never committed
 evals/real/

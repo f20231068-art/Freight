@@ -60,7 +60,20 @@ def test_a_refused_header_never_shows_the_key(tmp_path):
 )
 def test_headers_are_hidden_even_for_a_key_never_read(message):
     assert "unknown-key-123" not in scrub(message)
-    assert "unknown-key-123" not in Redactor("test")(message)
+
+
+@pytest.mark.parametrize(
+    "printed",
+    [
+        "Authorization: LUMPER-48213",
+        "Detention authorization = DET-5521, approved by phone",
+        "Bearer bond 12 enclosed",
+    ],
+)
+def test_text_read_from_an_invoice_is_never_blanked(printed):
+    redactor = Redactor("test")
+    assert redactor(printed) == printed
+    assert redactor({"blocks": [{"text": printed}]}) == {"blocks": [{"text": printed}]}
 
 
 def test_ordinary_errors_are_left_alone():

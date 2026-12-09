@@ -16,6 +16,6 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY . .
 COPY --from=web /web/dist web/dist
-ENV PATH="/app/.venv/bin:$PATH" EXTERNAL_CALLS=live
+ENV PATH="/app/.venv/bin:$PATH" EXTERNAL_CALLS=live GMAIL_DIR=/tmp/gmail
 # Demo data is read by the built-in sample reader, so starting up spends nothing.
-CMD ["sh", "-c", "EXTERNAL_CALLS=replay python -m app.demo.seed; exec uvicorn app.api.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "EXTERNAL_CALLS=replay python -m app.demo.seed; python -m app.gmail.hosted; exec uvicorn app.api.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

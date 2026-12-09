@@ -78,7 +78,16 @@ render.com choose **New → Blueprint**, pick this repository and fill in the va
 - **Nothing is kept.** The database is inside the container and is rebuilt with the demo data on
   every start, which a free service does after 15 minutes idle (waking takes about a minute).
   Loading the demo data uses the built-in sample reader, so it costs nothing.
-- Uploads are read for real, with your keys. Email intake does not work there.
+- Uploads are read for real, with your keys.
+
+**Email intake (optional).** Connect the inbox on your computer first (below). Then on Render open
+**Environment → Secret Files** and add `gmail_token.json` and `gmail.json` from `~/.freight-ap/`,
+with those exact names. Never commit them or paste them anywhere else.
+
+- It stays off unless `SITE_PASSWORD` is set, because the inbox's invoices appear on the site.
+- After a restart, mail from the last 24 hours is read again (the database is empty by then);
+  anything older is not.
+- The inbox is read only while the service is awake. Press **Check now** after opening the site.
 - Without `SITE_PASSWORD` anyone with the link can act as the AP lead and spend your API credit.
 
 ## What it does
