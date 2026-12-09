@@ -262,12 +262,12 @@
     <li><strong>Before anything is rejected for being missing,</strong> Jev reads the page text. If the document type is not "invoice", Jev is asked what it really is. If the invoice number or date was not read, Jev is asked whether one is printed.</li>
   </ul>
   <h3>Gemini looks for a signature or stamp</h3>
-  <p>Page by page, as pictures. A pen signature, initials, or an inked company or approval stamp counts. Printed names, logos, letterheads, empty signature lines and handwritten notes do not.</p>
+  <p>Page by page, as pictures. A pen signature, initials, an inked company or approval stamp, or a typed sign-off naming a person or authority counts. Empty signature lines or labels with no name, logos, letterheads, contact names and handwritten notes do not.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Score</th><th>Result</th></tr></thead>
     <tbody>
       <tr><td>Any one page 0.50 or more</td><td>Signed: carries on</td></tr>
-      <tr><td>Every page 0.25 or less</td><td>Rejected at step 6, with a note asking for a signed or stamped copy</td></tr>
+      <tr><td>Every page 0.25 or less</td><td>Rejected at step 6, with a note asking for a signed, stamped or named copy</td></tr>
       <tr><td>In between</td><td>Held: a person looks</td></tr>
       <tr><td>Check could not run, or bank details could not be located to black them out (nothing is sent)</td><td>Held: a person looks</td></tr>
     </tbody>
@@ -304,11 +304,11 @@
       <tr><td>Number or date missing, but Jev sees one, or is unsure</td><td>Data review: type it in</td></tr>
       <tr><td>No vendor name read, and step 8's rules cannot identify the vendor from the page</td><td>Data review, showing Jev's suggestion if it has one</td></tr>
       <tr><td>No total read</td><td>Data review</td></tr>
-      <tr><td>Vendor name below 85% confidence</td><td>Data review</td></tr>
-      <tr><td>Invoice number below 90%</td><td>Data review</td></tr>
-      <tr><td>Invoice date below 85%</td><td>Data review</td></tr>
-      <tr><td>Total below 90%</td><td>Data review</td></tr>
-      <tr><td>Charge lines below 80%</td><td>Data review</td></tr>
+      <tr><td>Vendor name below 70% confidence</td><td>Data review</td></tr>
+      <tr><td>Invoice number below 70%</td><td>Data review</td></tr>
+      <tr><td>Invoice date below 70%</td><td>Data review</td></tr>
+      <tr><td>Total below 70%</td><td>Data review</td></tr>
+      <tr><td>Charge lines below 70%</td><td>Data review</td></tr>
       <tr><td>A date that cannot be understood</td><td>Data review</td></tr>
       <tr><td>Invoice number equal to the PO number</td><td>Data review</td></tr>
     </tbody>

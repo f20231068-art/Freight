@@ -32,10 +32,10 @@ ABOUT = (
     "Has exactly this file been received before?",
     "Does the file hold more than one invoice? If so it is split, one each.",
     "Sarvam Document AI reads every value from the page. Gemini looks at each page for a "
-    "signature or stamp. Jev checks anything that looks unpayable or missing.",
+    "signature, stamp or named sign-off. Jev checks anything that looks unpayable or missing.",
     "Dates, amounts, currency and references are put into one standard form.",
-    "A signature or stamp on some page, and every required value read clearly: vendor 85%, "
-    "invoice number 90%, date 85%, total 90%, PO number 85%, charge lines 80%.",
+    "A signature, stamp or named sign-off on some page, and the vendor, invoice number, date, "
+    "total and charge lines each read with at least 70% confidence.",
     "Quantity times rate must give each amount, and the lines plus tax must give the total "
     "(within $1).",
     "The vendor must be on file and active, with unchanged bank details.",

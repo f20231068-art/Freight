@@ -150,7 +150,7 @@ def test_a_file_sarvam_cannot_read_fails_visibly(world, document_ai):
 class FakeSarvam:
     def extract(self, _path):
         def value(text):
-            return Value(text, 0.79, "sarvam")
+            return Value(text, 0.69, "sarvam")  # just under the review limit
 
         return Extraction(
             fields={

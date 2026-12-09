@@ -24,8 +24,9 @@ set it in your shell to change that. Stop the server before running `demo` again
 | Jev, via OpenRouter | Matches differently worded lines; checks before a rejection; takes a second look before approval | Line descriptions, page text and PO lines, bank numbers masked; no-retention providers requested |
 | Gemini Decision 1, via OpenRouter | Looks for a signature or stamp; reads the tax rules and chooses the tax case | A picture of each page, bank details blacked out, the tax rules and the values read; no training, but **zero retention is not available** |
 
-**Every invoice needs a signature or stamp on some page, or it is rejected.** Many genuine
-invoices carry neither: set `REQUIRE_SIGNATURE=false` to turn the check off.
+**Every invoice needs a sign-off on some page, or it is rejected:** a signature, a stamp, or a
+typed name or named authority at a signatory line. Many genuine invoices carry none: set
+`REQUIRE_SIGNATURE=false` to turn the check off.
 
 **Tax is checked against the [tax rules](docs/TAX_RULES.md).** Gemini says which of five cases
 applies; tax that is not expected, missing, or said to be inside the prices holds the invoice, and so

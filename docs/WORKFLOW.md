@@ -102,11 +102,12 @@ this file holds more than one invoice*.
 
 **Then Gemini looks for a signature or stamp**, page by page, as pictures:
 
-- A pen signature, initials, or an inked company or approval stamp counts. Printed names, logos,
-  letterheads, empty signature lines and handwritten notes do not.
+- A pen signature, initials, an inked company or approval stamp, or a typed sign-off naming a
+  person or authority counts. Empty signature lines or labels with no name, logos, letterheads,
+  contact names and handwritten notes do not.
 - Any one page scoring 0.50 or more is enough.
 - Every page at 0.25 or less: the invoice will be **rejected** at step 6, with a note asking for a
-  signed or stamped copy.
+  signed, stamped or named copy.
 - In between: *could not tell*, held for a person. If the check cannot run, or the bank details
   cannot be located to black them out (then nothing is sent), it is held too.
 - `REQUIRE_SIGNATURE=false` turns this off.
@@ -135,11 +136,11 @@ saved. Then the document type decides:
 | Number or date missing, but Jev sees one, or is unsure | Data review: type it in |
 | No vendor name read, and step 8's rules cannot identify the vendor from the page | Data review, showing Jev's suggestion if it has one |
 | No total read | Data review |
-| Vendor name below 85% confidence | Data review |
-| Invoice number below 90% | Data review |
-| Invoice date below 85% | Data review |
-| Total below 90% | Data review |
-| Charge lines below 80% | Data review |
+| Vendor name below 70% confidence | Data review |
+| Invoice number below 70% | Data review |
+| Invoice date below 70% | Data review |
+| Total below 70% | Data review |
+| Charge lines below 70% | Data review |
 | Date that cannot be understood | Data review |
 | Invoice number equal to the PO number | Data review |
 

@@ -42,6 +42,7 @@ from app.rules.vendor_facts import LABELS, agreeing, differing, facts_in, shortl
 from app.scrub import scrub
 from app.types import utcnow
 
+REVIEW_BELOW = 0.70  # a value read with less confidence is checked by a person (D-89)
 STAGES = (
     "Intake",
     "File checks",
@@ -687,10 +688,10 @@ class Pipeline:
                 raise self._rejected(invoice, f"MISSING_{rule}", found)
             problems.append(finding(f"UNREAD_{rule}", "review"))
         for name, rule, limit in (
-            ("vendor_name", "VENDOR", 0.85),
-            ("invoice_number", "INVOICE_NO", 0.90),
-            ("invoice_date", "INVOICE_DATE", 0.85),
-            ("total_amount", "TOTAL", 0.90),
+            ("vendor_name", "VENDOR", REVIEW_BELOW),
+            ("invoice_number", "INVOICE_NO", REVIEW_BELOW),
+            ("invoice_date", "INVOICE_DATE", REVIEW_BELOW),
+            ("total_amount", "TOTAL", REVIEW_BELOW),
             # A PO number read with low confidence is checked against the charges at S10 (D-79).
         ):
             value = get(name)
@@ -708,7 +709,7 @@ class Pipeline:
         if get("total_amount").text and invoice.total is None:
             problems.append(finding("MISSING_TOTAL", "review"))
         lines = get("line_confidence")
-        if data.lines_of(session, invoice.id) and lines.confidence < 0.80:
+        if data.lines_of(session, invoice.id) and lines.confidence < REVIEW_BELOW:
             problems.append(finding("LOW_CONF_LINES", "review", pct=int(lines.confidence * 100)))
         po_text = get("po_number").text
         if po_text and normalise_invoice_no(invoice.invoice_no)[0] == normalise_po_no(po_text):

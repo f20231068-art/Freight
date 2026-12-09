@@ -25,7 +25,7 @@ _SENTENCES: dict[str, tuple[str, str]] = {
         "Could not check whether this file holds more than one invoice",
         "file",
     ),
-    "MISSING_SIGNATURE": ("No signature or stamp on any page", "file"),
+    "MISSING_SIGNATURE": ("No signature, stamp or named sign-off on any page", "file"),
     "SIGNATURE_UNCLEAR": ("Check the page for a signature or stamp: could not tell", "file"),
     "SIGNATURE_UNCHECKED": (
         "The signature check did not run: look for a signature or stamp",
@@ -132,8 +132,8 @@ _SENTENCES: dict[str, tuple[str, str]] = {
 _MONEY = {"over", "available", "amount", "total", "cap", "lines_sum", "subtotal", "tax", "limit"}
 
 VENDOR_REQUESTS = {
-    "MISSING_SIGNATURE": "Invoice {no} for {total} has no signature or company stamp. "
-    "Please resend it signed or stamped by an authorised person.",
+    "MISSING_SIGNATURE": "Invoice {no} for {total} is not signed off. Please resend it signed, "
+    "stamped, or naming who authorised it.",
     "MISSING_INVOICE_NO": "Your invoice dated {date} for {total} has no invoice number. "
     "Please resend it with an invoice number.",
     "MISSING_INVOICE_DATE": "Invoice {no} for {total} has no invoice date. "

@@ -33,7 +33,7 @@ are read and paid for again.
 | 5-unknown-vendor-SH-14 | Exception | Vendor not on file |
 | 6-quote-not-an-invoice | Rejected | A quote is not an invoice; Jev agreed before it was rejected |
 | 7-does-not-add-up-BR-310 | Exception | Lines do not make the total |
-| 8-not-signed-LSD-2240 | Rejected | No signature or stamp on any page |
+| 8-not-signed-LSD-2240 | Rejected | No signature, stamp or named sign-off on any page |
 | 9-tax-on-a-haul-LSD-2245 | Exception | Sales tax on a carrier's haul, which the tax rules expect to be untaxed. Try **Accept the tax as shown**, or set the amount before tax |
 
 The **Tax rules** screen shows the document Gemini reads. As Asha, the AP lead, **Edit the rules**,

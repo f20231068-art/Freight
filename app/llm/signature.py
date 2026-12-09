@@ -1,10 +1,11 @@
-"""Is the document signed or stamped? Gemini Decision 1 looks at a picture of each page.
+"""Is the document signed off? Gemini Decision 1 looks at a picture of each page.
 
 Request shape: https://openrouter.ai/docs/guides/community/multimodal-decisions.md (read
 2026-12-08), checked against live responses: docs/api-probes/gemini-decision-signature.json.
 
-It answers whether a pen signature or an ink stamp is there. It cannot tell whose it is, or
-whether that person may sign. Bank details are blacked out before a page is sent. This model has
+It answers whether a pen signature, an ink stamp or a typed sign-off naming someone is there
+(D-90). It cannot tell whose it is, or whether that person may sign.
+Bank details are blacked out before a page is sent. This model has
 no zero-retention provider, so the request only forbids training on the data (DECISIONS.md D-75).
 """
 
@@ -31,11 +32,13 @@ MAX_PAGES = 20
 LONG_SIDE = 1600  # pixels
 PROVIDER = {"data_collection": "deny"}
 QUESTION = (
-    "Is there a handwritten signature, or an ink or rubber stamp, on this page? A signature is a "
-    "person's pen signature or initials signing the document. A stamp is an inked company seal or "
-    "approval stamp. Not these: printed or typed names, logos, letterheads, county or company "
-    "emblems printed as part of the design, empty signature lines, barcodes, highlighted boxes, "
-    "or handwritten notes and instructions."
+    "Is this page signed off? Any one of these counts: a person's pen signature or initials; an "
+    "inked company seal or approval stamp; or a typed or printed sign-off naming who authorises "
+    "the document, such as a person's name or a named authority written at a signatory, "
+    "'authorised by', 'approved by', 'for and on behalf of' or closing line. Not these: an empty "
+    "signature line or a label such as 'Authorised signatory' with no name, logos, letterheads, "
+    "printed emblems, barcodes, highlighted boxes, handwritten notes and instructions, or names "
+    "given only as a contact, driver, buyer or addressee."
 )
 
 
