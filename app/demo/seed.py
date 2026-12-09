@@ -2,6 +2,7 @@
 
 uv run python -m app.demo.seed          # only into an empty database
 uv run python -m app.demo.seed --reset  # delete the local database and files first
+uv run python -m app.demo.seed --edge-cases  # add the POs for demo_edge_cases/ to what is there
 
 Also writes PDFs to demo_invoices/ for uploading by hand.
 """
@@ -86,6 +87,56 @@ def purchase_orders(today: date) -> list[dict]:
         _po("PO-5900", "Cascade Freight", "7500.00",
             _lane("Linehaul Seattle to Boise", "1875.00"), today, end=12),
     ]  # fmt: skip
+
+
+def edge_case_purchase_orders(today: date) -> list[dict]:
+    """The POs behind the files in demo_edge_cases/. Each is set up to make one point."""
+    return [
+        # 1. Near duplicate: GL-2001 and GL-2087 name this PO and the same load. It can pay both,
+        # so the hold comes from the look-alike check, not from the balance.
+        _po("PO-6101", "Great Lakes Carriers", "6000.00",
+            _lane("Linehaul Toledo to Indianapolis", "2400.00"), today, start=-20, end=70,
+            refs=["LOAD-6101"]),
+        # 2. Two invoices in one PDF: one PO each, both with room to approve.
+        _po("PO-6201", "Blue Ridge Haulage", "2500.00",
+            _lane("Linehaul Knoxville to Atlanta", "1900.00"), today, start=-20, end=70),
+        _po("PO-6202", "Blue Ridge Haulage", "3000.00",
+            _lane("Linehaul Memphis to Louisville", "2300.00"), today, start=-20, end=70),
+        # 3. No PO number printed: only the shipment reference points here. The vendor's other PO
+        # (PO-5801, Omaha to Denver) is a different lane, so it must not win.
+        _po("PO-6301", "Prairie Line Logistics", "2000.00",
+            _lane("Linehaul Omaha to Kansas City", "1500.00"), today, start=-20, end=70,
+            refs=["LOAD-6301"]),
+        # 4. Item not on the PO: drayage and fuel only, no extras, so pallet storage is not covered.
+        _po("PO-6401", "Lone Star Drayage", "1500.00",
+            [
+                {"description": "Drayage Port of Houston to Baytown", "type": "drayage",
+                 "unit": "load", "rate": "950.00"},
+                {"description": "Fuel surcharge", "type": "fuel_surcharge"},
+            ],
+            today, start=-20, end=70, extras=[]),
+    ]  # fmt: skip
+
+
+def add_edge_case_pos(settings: Settings, today: date | None = None) -> list[str]:
+    """Add those POs to the database as it is, skipping any that already exist. Nothing is
+    deleted or changed. Returns the numbers added."""
+    today = today or date.today()
+    migrate(settings.database_url)
+    engine = make_engine(settings.database_url)
+    ensure_users(engine)
+    added = []
+    with write_session(engine) as session:
+        sam = session.scalars(select(User).where(User.name == "Sam")).one()
+        have = set(session.scalars(select(PurchaseOrder.po_no)))
+        for form in edge_case_purchase_orders(today):
+            if form["po"] in have:
+                continue
+            form["reason"] = "Added for the edge-case demo"
+            actions.save_po(session, form, sam)
+            added.append(form["po"])
+    engine.dispose()
+    return added
 
 
 def sheets(today: date) -> tuple[dict, dict]:
@@ -293,6 +344,10 @@ def seed(settings: Settings, today: date | None = None, folder: Path = FOLDER) -
 
 def main(argv: list[str]) -> int:
     settings = get_settings()
+    if "--edge-cases" in argv:
+        added = add_edge_case_pos(settings)
+        print(f"Added {', '.join(added)}." if added else "Those POs are already there.")
+        return 0
     if "--reset" in argv:
         if make_url(settings.database_url).get_backend_name() != "sqlite":
             print("--reset only wipes a local SQLite database, never a hosted one.")
