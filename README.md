@@ -108,6 +108,7 @@ with those exact names. Never commit them or paste them anywhere else.
 | Rejected | Rejected, duplicate and superseded invoices, the reason, and a note for the vendor |
 | Purchase orders | Approved, cleared, approved but not cleared, reserved, left and expiry; rules; create, edit, download PDF |
 | Vendors | Approved vendors, their other names, MC, USDOT, tax ID, domain and bank (last 4 only); the AP lead adds or changes them and can recheck bills held for an unknown vendor |
+| Recycle bin | Deleted invoices (any invoice page has a Delete button that asks for confirmation and a reason). They leave every list, PO balance and duplicate check; Restore brings one back and checks it again |
 | Tax rules | When sales tax is expected, by charge and state; the AP lead edits them and can recheck held invoices |
 
 On your computer everything is saved in SQLite (`var/app.db`), with original files in

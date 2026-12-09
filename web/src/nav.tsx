@@ -25,6 +25,7 @@ const NAMES: Record<string, string> = {
   "/invoices": "All invoices",
   "/purchase-orders": "Purchase orders",
   "/vendors": "Vendors",
+  "/recycle-bin": "Recycle bin",
   "/tax-rules": "Tax rules",
   "/settings": "Settings",
 };

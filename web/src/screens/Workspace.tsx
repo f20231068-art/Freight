@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { DocumentView } from "../components/DocumentView";
 import { PoCovers } from "../components/PoCovers";
 import { WhyThisPo } from "../components/PoPanels";
+import { DeleteButton } from "../components/DeleteButton";
 import { ReasonButton } from "../components/ReasonButton";
 import { PayButton } from "../components/PayButton";
 import { typing } from "../components/Shell";
@@ -234,6 +235,7 @@ function DecisionCard({ invoice }: { invoice: Invoice }) {
         {invoice.status === "rejected" && (
           <ReasonButton label="Reopen" reasons={[...(invoice.rules?.some((r) => r.id === "MISSING_SIGNATURE") ? ["I can see the signature or stamp"] : []), "Rejected in error", "Vendor explained it"]} onChoose={(reason) => send(`${url}/reopen`, { reason }, "Reopened")} />
         )}
+        {!busy && !invoice.paidAt && <DeleteButton invoice={invoice} />}
         {invoice.group && (
           <Link to={`/duplicates/${invoice.group}`} className={`btn ${invoice.status === "held" ? "btn-primary" : ""}`}>
             <Columns2 size={15} aria-hidden />

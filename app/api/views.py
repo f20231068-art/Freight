@@ -45,6 +45,7 @@ _STATUS = {
     InvoiceStatus.DUPLICATE: "duplicate",
     InvoiceStatus.SUPERSEDED: "superseded",
     InvoiceStatus.ON_HOLD: "exception",
+    InvoiceStatus.DELETED: "deleted",
 }
 _FIELDS = (
     ("vendor", "vendor_name", "Vendor"),
@@ -289,7 +290,9 @@ def po_view(session, po: PurchaseOrder, today: date) -> dict:
     vendor = session.get(Vendor, po.vendor_id)
     invoices = []
     for invoice in session.scalars(
-        select(Invoice).where(Invoice.po_id == po.id).order_by(Invoice.id.desc())
+        select(Invoice)
+        .where(Invoice.po_id == po.id, Invoice.status != InvoiceStatus.DELETED)
+        .order_by(Invoice.id.desc())
     ):
         if invoice.status == InvoiceStatus.APPROVED:
             counted = "paid" if invoice.paid_at else "unpaid"
@@ -412,7 +415,8 @@ def vendors_view(session) -> dict:
         pos.setdefault(po.vendor_id, []).append(po)
     invoices: dict[int, list[Invoice]] = {}
     unknown: dict[str, list[str]] = {}
-    for invoice in session.scalars(select(Invoice).order_by(Invoice.id.desc())):
+    live = select(Invoice).where(Invoice.status != InvoiceStatus.DELETED)
+    for invoice in session.scalars(live.order_by(Invoice.id.desc())):
         if invoice.vendor_id:
             invoices.setdefault(invoice.vendor_id, []).append(invoice)
         elif invoice.status == InvoiceStatus.EXCEPTION:
@@ -462,9 +466,25 @@ def vendors_view(session) -> dict:
 
 
 def state(session, me: User, today: date) -> dict:
-    invoices = session.scalars(select(Invoice).order_by(Invoice.id.desc())).all()
+    everything = session.scalars(select(Invoice).order_by(Invoice.id.desc())).all()
+    invoices = [i for i in everything if i.status != InvoiceStatus.DELETED]
+    binned = sorted(
+        (i for i in everything if i.status == InvoiceStatus.DELETED),
+        key=lambda i: i.deleted_at or i.created_at,
+        reverse=True,
+    )
     return {
         "invoices": [invoice_view(session, i) for i in invoices],
+        "bin": [
+            {
+                **invoice_view(session, i),
+                "deletedAt": iso(i.deleted_at),
+                "deletedBy": i.deleted_by,
+                "deletedReason": i.deleted_reason,
+                "deletedFrom": i.deleted_from,
+            }
+            for i in binned
+        ],
         "groups": [
             group_view(session, g, me)
             for g in session.scalars(select(DuplicateGroup).order_by(DuplicateGroup.id.desc()))

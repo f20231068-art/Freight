@@ -140,6 +140,10 @@ class Invoice(Base):
     approved_by: Mapped[str | None] = mapped_column(String(80))
     paid_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # D-22
     payment_hold: Mapped[bool] = mapped_column(default=False)  # D-22
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)  # recycle bin (D-93)
+    deleted_by: Mapped[str | None] = mapped_column(String(80))
+    deleted_reason: Mapped[str | None] = mapped_column(String(60))
+    deleted_from: Mapped[str | None] = mapped_column(String(32))  # status before deletion
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 

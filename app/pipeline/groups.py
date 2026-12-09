@@ -27,6 +27,7 @@ NOT_COMPARED = (
     InvoiceStatus.DUPLICATE,
     InvoiceStatus.SUPERSEDED,
     InvoiceStatus.STAGE_ERROR,
+    InvoiceStatus.DELETED,
 )
 
 

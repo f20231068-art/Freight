@@ -9,7 +9,8 @@ export type Status =
   | "rejected"
   | "held"
   | "duplicate"
-  | "superseded";
+  | "superseded"
+  | "deleted";
 
 export type StageState = "done" | "flagged" | "running" | "waiting";
 
@@ -203,8 +204,17 @@ export type TermKey =
   | "description"
   | "notes";
 
+export interface Binned extends Invoice {
+  deletedAt: string | null;
+  deletedBy: string | null;
+  deletedReason: string | null;
+  /** What it was before it was deleted. */
+  deletedFrom: string | null;
+}
+
 export interface State {
   invoices: Invoice[];
+  bin: Binned[];
   groups: Group[];
   pos: PurchaseOrder[];
   vendors: string[];

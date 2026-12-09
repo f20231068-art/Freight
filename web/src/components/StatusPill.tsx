@@ -1,4 +1,4 @@
-import { Banknote, CircleCheck, CircleDashed, CircleX, Copy, Eye, LoaderCircle, Replace, TriangleAlert } from "lucide-react";
+import { Banknote, CircleCheck, CircleDashed, CircleX, Copy, Eye, LoaderCircle, Replace, Trash2, TriangleAlert } from "lucide-react";
 import type { Status } from "../types";
 
 export const STATUS = {
@@ -14,6 +14,7 @@ export const STATUS = {
   held: { word: "Duplicate review", Icon: Copy, tone: "bg-stop-tint text-stop" },
   duplicate: { word: "Duplicate", Icon: Copy, tone: "bg-stop-tint text-stop" },
   superseded: { word: "Superseded", Icon: Replace, tone: "bg-idle-tint text-idle" },
+  deleted: { word: "Deleted", Icon: Trash2, tone: "bg-idle-tint text-idle" },
 } satisfies Record<Status, { word: string; Icon: typeof Copy; tone: string }>;
 
 export function StatusPill({ status }: { status: Status }) {

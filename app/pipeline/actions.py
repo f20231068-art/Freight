@@ -15,7 +15,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import ledger, tax_rules
-from app.enums import Channel, GroupStatus, InvoiceStatus, POStatus, UserRole, VendorStatus
+from app.enums import (
+    Channel,
+    GroupStatus,
+    InvoiceStatus,
+    JobStatus,
+    POStatus,
+    UserRole,
+    VendorStatus,
+)
 from app.extraction import normalise as n
 from app.extraction.schema import Value
 from app.models import (
@@ -25,6 +33,7 @@ from app.models import (
     File,
     FileContent,
     Invoice,
+    Job,
     LineItem,
     Message,
     PurchaseOrder,
@@ -299,6 +308,83 @@ def reopen(session, invoice_id: int, user: User, reason: str) -> list[int]:
     if reason == SEEN_SIGNATURE:  # the person's eyes over the model's, on the record
         invoice.overrides = [*(invoice.overrides or []), {"signed": True, "by": user.name}]
     audit(session, user, "reopen", "invoice", invoice.id, reason)
+    return [invoice.id]
+
+
+_IN_FLIGHT = (InvoiceStatus.EXTRACTING, InvoiceStatus.VALIDATING)
+
+
+def delete_invoice(session, invoice_id: int, user: User, reason: str) -> list[int]:
+    """D-93: move an invoice to the recycle bin. Nothing is erased; nothing compares against it."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id)
+    if invoice.status == InvoiceStatus.DELETED:
+        raise Refused("It is already in the recycle bin.")
+    if invoice.status in _IN_FLIGHT:
+        raise Refused("It is being read right now. Try again in a moment.")
+    if invoice.paid_at:
+        raise Refused("It is already paid, so it cannot be deleted.")
+    if invoice.status == InvoiceStatus.APPROVED and user.role != UserRole.LEAD:
+        raise Refused("Only the AP lead can delete an approved invoice.")
+
+    again: list[int] = []
+    group = groups.open_group_of(session, invoice.id)
+    if group is not None:
+        other_id = next(i for i in group.members if i != invoice.id)
+        groups.drop_reservation(session, group, user.name)
+        for match in session.scalars(
+            select(DuplicateMatch).where(DuplicateMatch.group_id == group.id)
+        ):
+            match.resolution, match.resolved_by = "deleted", user.id
+        group.status, group.resolution = GroupStatus.RESOLVED, "deleted"
+        group.resolved_by, group.resolved_at, group.reason_code = user.id, utcnow(), reason[:60]
+        group.suggestion = {**(group.suggestion or {}), "pending": None}
+        other = session.get(Invoice, other_id)
+        if other is not None and other.status != InvoiceStatus.DELETED:
+            other.payment_hold = False
+            if other.status in (InvoiceStatus.DUPLICATE_REVIEW, InvoiceStatus.EXCEPTION):
+                again.append(other.id)  # no longer a look-alike: checked afresh
+        for waiting in session.scalars(
+            select(Invoice).where(Invoice.status == InvoiceStatus.DUPLICATE_REVIEW)
+        ):
+            if (waiting.view or {}).get("waitingFor") == group.id and waiting.id not in again:
+                again.append(waiting.id)
+
+    ledger.release_all(session, invoice, user.name)
+    if invoice.po_id:
+        ledger.refresh_status(session, session.get(PurchaseOrder, invoice.po_id))
+    for job in session.scalars(
+        select(Job).where(Job.invoice_id == invoice.id, Job.status == JobStatus.PENDING)
+    ):
+        job.status, job.last_error = JobStatus.DONE, "invoice deleted"
+    audit(
+        session,
+        user,
+        "delete_invoice",
+        "invoice",
+        invoice.id,
+        reason,
+        was=str(invoice.status),
+    )
+    invoice.deleted_from = str(invoice.status)
+    invoice.status = InvoiceStatus.DELETED
+    invoice.deleted_at, invoice.deleted_by, invoice.deleted_reason = (
+        utcnow(),
+        user.name,
+        reason[:60],
+    )
+    invoice.approved_at = invoice.approved_by = None
+    invoice.payment_hold = False
+    return again
+
+
+def restore_invoice(session, invoice_id: int, user: User, reason: str) -> list[int]:
+    """Take an invoice out of the recycle bin; it is checked again from the start."""
+    _need_reason(reason)
+    invoice = _invoice(session, invoice_id, InvoiceStatus.DELETED)
+    audit(session, user, "restore_invoice", "invoice", invoice.id, reason)
+    invoice.deleted_at = invoice.deleted_by = invoice.deleted_reason = invoice.deleted_from = None
+    invoice.vendor_draft = None
     return [invoice.id]
 
 

@@ -203,6 +203,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
             "reject": lambda s, u: actions.reject(s, invoice_id, u, reason, note),
             "reopen": lambda s, u: actions.reopen(s, invoice_id, u, reason),
             "reverse": lambda s, u: actions.reverse(s, invoice_id, u, reason),
+            "delete": lambda s, u: actions.delete_invoice(s, invoice_id, u, reason),
+            "restore": lambda s, u: actions.restore_invoice(s, invoice_id, u, reason),
             "paid": lambda s, u: actions.mark_paid(s, invoice_id, u),
             "choose-po": lambda s, u: actions.choose_po(
                 s, invoice_id, u, str(body.get("po", "")), reason
@@ -224,7 +226,8 @@ def create_app(settings: Settings | None = None, *, start_worker: bool = True) -
         if action == "paid":
             check_may_pay(invoice_id, str(body.get("password", "")), x_user)
         # A reopened invoice is read again from the start.
-        return act(x_user, handlers[action], "process" if action == "reopen" else "recheck")
+        fresh = action in ("reopen", "restore")
+        return act(x_user, handlers[action], "process" if fresh else "recheck")
 
     def check_may_pay(invoice_id: int, given: str, x_user: str | None) -> None:
         """An analyst never marks as paid; the lead does, with the payment password."""

@@ -14,6 +14,7 @@ import {
   ScanSearch,
   Search,
   Settings,
+  Trash2,
   Truck,
   Upload,
   Wallet,
@@ -48,6 +49,7 @@ const NAV: { group: string; items: Item[] }[] = [
       { to: "/invoices", label: "All invoices", Icon: Files },
       { to: "/purchase-orders", label: "Purchase orders", Icon: Wallet },
       { to: "/vendors", label: "Vendors", Icon: Truck },
+      { to: "/recycle-bin", label: "Recycle bin", Icon: Trash2 },
     ],
   },
   {

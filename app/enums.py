@@ -19,6 +19,7 @@ class InvoiceStatus(StrEnum):
     SUPERSEDED = "superseded"
     ON_HOLD = "on_hold"
     STAGE_ERROR = "stage_error"
+    DELETED = "deleted"  # in the recycle bin (D-93)
 
 
 class Channel(StrEnum):

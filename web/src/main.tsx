@@ -20,6 +20,7 @@ import { PurchaseOrderPage, PurchaseOrders } from "./screens/PurchaseOrders";
 import { Rejected } from "./screens/Rejected";
 import { Settings } from "./screens/Settings";
 import { TaxRules } from "./screens/TaxRules";
+import { RecycleBin } from "./screens/RecycleBin";
 import { Vendors } from "./screens/Vendors";
 import { Workspace } from "./screens/Workspace";
 import { StoreProvider } from "./store";
@@ -47,6 +48,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="purchase-orders/:po" element={<PurchaseOrderPage />} />
               <Route path="purchase-orders/:po/edit" element={<PoForm />} />
               <Route path="vendors" element={<Vendors />} />
+              <Route path="recycle-bin" element={<RecycleBin />} />
               <Route path="tax-rules" element={<TaxRules />} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -51,6 +51,10 @@ class Worker:
                 return False
             job.status, job.attempts, job.locked_at = JobStatus.RUNNING, job.attempts + 1, utcnow()
             job_id, invoice_id, kind = job.id, job.invoice_id, job.kind
+            gone = session.get(Invoice, invoice_id)
+            if gone is not None and gone.status == InvoiceStatus.DELETED:
+                job.status, job.last_error = JobStatus.DONE, "invoice deleted"
+                return True
         # Values already read are kept on a re-run.
         from_stage = CHECKS_FROM if kind == "recheck" else 0
         error = None
