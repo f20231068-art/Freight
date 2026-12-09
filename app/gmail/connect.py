@@ -58,8 +58,14 @@ def main(argv: list[str]) -> int:
     credentials = flow.run_local_server(
         port=WEB_PORT if web else 0,
         timeout_seconds=300,
+        # Without these Google omits the refresh token on a repeat sign-in, and it dies in an hour.
+        access_type="offline",
+        prompt="consent",
         **({"login_hint": wanted} if wanted else {}),
     )
+    if not credentials.refresh_token:
+        print("Google sent no refresh token, so the sign-in would last an hour. Nothing was saved.")
+        return 1
     address = mailbox.Mailbox(credentials).address()
     if wanted and address.lower() != wanted:
         print(f"You signed in as {address}, but GMAIL_MAILBOX is {wanted}. Nothing was saved.")
