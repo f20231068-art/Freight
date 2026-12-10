@@ -1,8 +1,11 @@
-import { Landmark, Plus, Search, TriangleAlert, X } from "lucide-react";
+import { ChevronRight, Landmark, Pencil, Plus, Search, TriangleAlert, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { day, money } from "../format";
+import { Link, useParams } from "react-router-dom";
+import { StatusPill } from "../components/StatusPill";
+import { day, money, sumMoney } from "../format";
+import { Back, useRememberList } from "../nav";
 import { useStore } from "../store";
+import { STATE, Usage, expiry } from "./PurchaseOrders";
 
 interface Vendor {
   id: string;
@@ -263,14 +266,12 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
   );
 }
 
-export function Vendors() {
-  const { me, users, invoices } = useStore();
-  const lead = users.find((u) => u.name === me)?.role === "lead";
+/** The vendor list from the server, reloaded whenever an invoice changes state. */
+function useVendors() {
+  const { invoices } = useStore();
   const [list, setList] = useState<Vendor[] | null>(null);
   const [waiting, setWaiting] = useState<Waiting[]>([]);
   const [failed, setFailed] = useState(false);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [query, setQuery] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -287,10 +288,25 @@ export function Vendors() {
   // Reload when invoices change, so names waiting for a vendor stay current.
   const signature = invoices.map((i) => `${i.id}:${i.status}`).join(",");
   useEffect(() => void load(), [load, signature]);
+  return { list, waiting, failed, load };
+}
 
-  const heldForVendor = invoices.filter(
+/** Bills held because their vendor is unknown or blocked: a vendor change can recheck them. */
+function useHeldForVendor() {
+  const { invoices } = useStore();
+  return invoices.filter(
     (i) => i.status === "exception" && i.rules.some((r) => r.id === "VENDOR_UNKNOWN" || r.id === "VENDOR_BLOCKED"),
   ).length;
+}
+
+export function Vendors() {
+  const { me, users, invoices } = useStore();
+  const lead = users.find((u) => u.name === me)?.role === "lead";
+  const { list, waiting, failed, load } = useVendors();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [query, setQuery] = useState("");
+  const heldForVendor = useHeldForVendor();
+
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -383,15 +399,12 @@ export function Vendors() {
         <ul>
           {rows.map((v) => (
             <li key={v.id} className="border-b border-rule last:border-b-0">
-              <button
-                className={`grid w-full grid-cols-2 gap-x-3 gap-y-1 px-4 py-3 text-left text-body transition-colors hover:bg-dock ${grid} ${
-                  draft?.id === v.id ? "bg-interstate-tint" : ""
-                }`}
-                onClick={() => setDraft(fromVendor(v))}
-                aria-label={`${lead ? "Change" : "Show"} ${v.name}`}
+              <Link
+                to={`/vendors/${v.id}`}
+                className={`grid w-full grid-cols-2 gap-x-3 gap-y-1 px-4 py-3 text-left text-body transition-colors hover:bg-dock ${grid}`}
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{v.name}</span>
+                  <span className="block truncate font-semibold text-interstate">{v.name}</span>
                   {v.aliases.length > 0 && <span className="block truncate text-meta text-slate">Also: {v.aliases.join(", ")}</span>}
                 </span>
                 <span className="max-lg:text-right">
@@ -418,10 +431,230 @@ export function Vendors() {
                   {money(v.approvedTotal)}
                   {v.lastInvoice && <span className="block text-meta text-slate">Last bill {day(v.lastInvoice.slice(0, 10))}</span>}
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Whether a PO can still be billed: open or partly billed, and not past its expiry. */
+const live = (o: { status: string; ended: boolean }) => !o.ended && (o.status === "open" || o.status === "partially_billed");
+
+export function VendorPage() {
+  const { id } = useParams();
+  const { me, users, invoices, pos, loaded } = useStore();
+  const lead = users.find((u) => u.name === me)?.role === "lead";
+  const { list, failed, load } = useVendors();
+  const held = useHeldForVendor();
+  const [editing, setEditing] = useState(false);
+  const vendor = list?.find((v) => v.id === id);
+
+  const orders = useMemo(
+    () =>
+      pos
+        .filter((p) => p.vendor === vendor?.name)
+        // Open ones first, then the latest to expire.
+        .sort((a, b) => Number(live(b)) - Number(live(a)) || (b.validTill ?? "").localeCompare(a.validTill ?? "")),
+    [pos, vendor?.name],
+  );
+  const bills = useMemo(
+    () => invoices.filter((i) => i.vendor === vendor?.name).sort((a, b) => b.received.localeCompare(a.received)),
+    [invoices, vendor?.name],
+  );
+  useRememberList(bills.map((i) => i.id));
+
+  if (!vendor)
+    return (
+      <div className="p-5">
+        <h1 className="text-title font-bold">
+          {failed ? "Vendors could not be loaded. Check that the server is running." : list && loaded ? "No such vendor" : "Loading"}
+        </h1>
+        <Link to="/vendors" className="btn mt-3">
+          All vendors
+        </Link>
+      </div>
+    );
+
+  const open = orders.filter(live);
+  const tiles: { label: string; value: string; note: string; dot?: string }[] = [
+    { label: "Open POs", value: String(open.length), note: `of ${orders.length} issued` },
+    { label: "Open PO value", value: money(sumMoney(open.map((o) => o.approved))), note: "Approved on open POs" },
+    { label: "Cleared", value: money(sumMoney(orders.map((o) => o.paid))), note: "Paid, across all their POs", dot: "bg-interstate" },
+    { label: "Approved, not cleared", value: money(sumMoney(orders.map((o) => o.unpaid))), note: "Waiting for payment", dot: "bg-ok" },
+    { label: "Reserved", value: money(sumMoney(orders.map((o) => o.reserved))), note: "Still under review", dot: "bg-need" },
+    { label: "Left on open POs", value: money(sumMoney(open.map((o) => o.available))), note: "Can still be billed", dot: "bg-edge" },
+  ];
+  const details: [string, string | null][] = [
+    ["Other names on their bills", vendor.aliases.join(", ") || null],
+    ["MC number", vendor.mc],
+    ["USDOT number", vendor.usdot],
+    ["Tax ID (EIN)", vendor.ein],
+    ["Email or web domain", vendor.domain],
+    ["Bank account", vendor.bankLast4 ? `Ending ${vendor.bankLast4}` : null],
+    ["Remit-to address", vendor.remitTo],
+    ["Tax", vendor.taxExempt ? "Exempt: a bill that charges tax is held" : "Not exempt"],
+    ["PO found from the charges", vendor.allowInference ? "Trusted without asking" : "A person confirms it"],
+  ];
+  const grid = "xl:grid xl:grid-cols-[minmax(80px,0.9fr)_minmax(110px,1fr)_repeat(5,minmax(90px,1fr))_minmax(112px,1fr)] xl:items-center xl:gap-x-3";
+
+  return (
+    <div className="w-full px-3 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <Back to="/vendors" label="Vendors" />
+        <h1 className="text-title font-bold">{vendor.name}</h1>
+        <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-meta font-medium ${STATUS[vendor.status].tone}`}>
+          {STATUS[vendor.status].word}
+        </span>
+        <span className="ml-auto flex gap-2">
+          {lead && !editing && (
+            <button className="btn btn-sm" onClick={() => setEditing(true)}>
+              <Pencil size={14} aria-hidden /> Edit vendor
+            </button>
+          )}
+          <Link to="/purchase-orders/new" className="btn btn-sm btn-primary">
+            <Plus size={14} aria-hidden /> New PO
+          </Link>
+        </span>
+      </div>
+
+      {editing && (
+        <Editor
+          draft={fromVendor(vendor)}
+          lead={lead}
+          held={held}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            void load();
+          }}
+        />
+      )}
+
+      <dl className="panel mt-3 grid grid-cols-2 gap-px overflow-hidden bg-rule sm:grid-cols-3 xl:grid-cols-6">
+        {tiles.map((t) => (
+          <div key={t.label} className="bg-paper px-4 py-3">
+            <dt className="flex items-center gap-1.5 text-meta text-slate">
+              {t.dot && <span className={`size-2 rounded-full ${t.dot}`} aria-hidden />}
+              {t.label}
+            </dt>
+            <dd className="money font-display text-title font-bold">{t.value}</dd>
+            <dd className="text-meta text-slate">{t.note}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-3 grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <section className="panel min-w-0 overflow-hidden" aria-labelledby="vendor-pos">
+          <h2 id="vendor-pos" className="px-4 pb-1 pt-3 text-section font-bold">
+            Purchase orders issued to {vendor.name}
+          </h2>
+          <div className={`hidden border-b border-rule px-4 py-2 text-meta text-slate ${grid}`} aria-hidden>
+            <span>PO</span>
+            <span>Status</span>
+            <span className="text-right">PO amount</span>
+            <span className="text-right">Cleared</span>
+            <span className="text-right">Not cleared</span>
+            <span className="text-right">Reserved</span>
+            <span className="text-right">Left</span>
+            <span>Expires</span>
+          </div>
+          {orders.length === 0 && <p className="px-4 py-8 text-center text-body text-slate">No purchase orders issued to this vendor yet.</p>}
+          <ul>
+            {orders.map((order) => {
+              const ends = expiry(order);
+              const word = order.ended ? "Expired" : STATE[order.status];
+              const cells: [string, string, string?][] = [
+                ["PO amount", order.approved],
+                ["Cleared", order.paid],
+                ["Not cleared", order.unpaid],
+                ["Reserved", order.reserved],
+                ["Left", order.available, "font-semibold"],
+              ];
+              return (
+                <li key={order.po} className="border-b border-rule last:border-b-0">
+                  <Link
+                    to={`/purchase-orders/${order.po}`}
+                    className={`grid grid-cols-2 gap-x-3 gap-y-1 px-4 py-3 text-body transition-colors hover:bg-dock ${grid}`}
+                  >
+                    <span className="font-semibold text-interstate">{order.po}</span>
+                    <span className="max-xl:text-right">
+                      <span
+                        className={`inline-flex h-6 items-center rounded-full px-2.5 text-meta font-medium ${
+                          live(order) ? "bg-ok-tint text-ok" : "bg-idle-tint text-idle"
+                        }`}
+                      >
+                        {word}
+                      </span>
+                    </span>
+                    {cells.map(([name, value, extra]) => (
+                      <span key={name} className={`money xl:text-right ${extra ?? (Number(value) ? "" : "text-slate")}`}>
+                        <span className="text-slate xl:hidden">{name} </span>
+                        {money(value)}
+                      </span>
+                    ))}
+                    <span>
+                      <span className="money block">{day(order.validTill)}</span>
+                      {live(order) && <span className={`text-meta ${ends.tone}`}>{ends.words}</span>}
+                    </span>
+                    {[order.paid, order.unpaid, order.reserved].some(Number) && (
+                      <span className="col-span-full pt-1">
+                        <Usage order={order} />
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <div className="space-y-3">
+          <section className="panel p-4" aria-labelledby="vendor-details">
+            <h2 id="vendor-details" className="text-section font-bold">
+              Details
+            </h2>
+            <dl className="mt-1 divide-y divide-rule text-body">
+              {details.map(([name, value]) => (
+                <div key={name} className="py-2">
+                  <dt className="text-meta text-slate">{name}</dt>
+                  <dd className={`whitespace-pre-line break-words ${value ? "" : "text-slate"}`}>{value || "None on file"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="panel p-4" aria-labelledby="vendor-bills">
+            <h2 id="vendor-bills" className="text-section font-bold">
+              Bills from {vendor.name}
+            </h2>
+            {bills.length === 0 ? (
+              <p className="mt-1 text-body text-slate">None yet.</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-rule text-body">
+                {bills.map((i) => (
+                  <li key={i.id}>
+                    <Link to={`/invoices/${i.id}`} className="flex items-center justify-between gap-2 py-2 hover:bg-dock">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium text-interstate">{i.number ?? i.file}</span>
+                        <span className="text-meta text-slate">
+                          {i.po ?? "No PO"} · {day(i.received.slice(0, 10))}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <StatusPill status={i.paidAt ? "paid" : i.status} />
+                        <span className="money">{money(i.amount)}</span>
+                        <ChevronRight size={14} className="text-slate" aria-hidden />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

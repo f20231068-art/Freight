@@ -9,7 +9,7 @@ import { useStore } from "../store";
 import type { Invoice, PurchaseOrder } from "../types";
 
 /** Paid, approved but unpaid, reserved, and what is left, as one bar. */
-function Usage({ order }: { order: PurchaseOrder }) {
+export function Usage({ order }: { order: PurchaseOrder }) {
   const parts = [
     { value: order.paid, tone: "bg-interstate", label: "Cleared" },
     { value: order.unpaid, tone: "bg-ok", label: "Approved, not cleared" },
@@ -30,7 +30,7 @@ function Usage({ order }: { order: PurchaseOrder }) {
   );
 }
 
-const STATE = {
+export const STATE = {
   open: "Open",
   partially_billed: "Partly billed",
   fully_billed: "Fully billed",
@@ -39,7 +39,7 @@ const STATE = {
   expired: "Expired",
 };
 
-function expiry(order: PurchaseOrder): { words: string; tone: string } {
+export function expiry(order: PurchaseOrder): { words: string; tone: string } {
   if (order.daysLeft === null) return { words: "No expiry", tone: "text-slate" };
   if (order.daysLeft < 0) return { words: "Expired", tone: "text-stop" };
   if (order.daysLeft <= 30)

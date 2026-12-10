@@ -38,6 +38,7 @@ function nameOf(pathname: string, search: string) {
   if (pathname.startsWith("/duplicates/")) return "Comparison";
   if (pathname.endsWith("/logs")) return "Logs";
   if (pathname.startsWith("/invoices/")) return "Invoice";
+  if (pathname.startsWith("/vendors/")) return "Vendor";
   const po = pathname.match(/^\/purchase-orders\/([^/]+)$/)?.[1];
   return po && po !== "new" ? decodeURIComponent(po) : "Back";
 }
