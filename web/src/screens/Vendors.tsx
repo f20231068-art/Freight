@@ -103,6 +103,8 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
   useEffect(() => setForm(draft), [draft]);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setForm((f) => ({ ...f, [key]: value }));
   const adding = form.id === null;
+  // Anyone may add a vendor; only the lead may change one (D-94).
+  const editable = lead || adding;
 
   const save = async () => {
     if (!form.name.trim()) return notify("Give the vendor's name.", true);
@@ -130,7 +132,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
       <input
         className="input mt-1 w-full"
         value={form[key]}
-        disabled={!lead}
+        disabled={!editable}
         placeholder={placeholder}
         onChange={(e) => set(key, e.target.value)}
         required={key === "name"}
@@ -159,7 +161,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
         {text("name", "Legal or trading name", undefined, "Lone Star Drayage LLC")}
         <label className="block text-body">
           <span className="font-medium">Status</span>
-          <select className="input mt-1 w-full" value={form.status} disabled={!lead} onChange={(e) => set("status", e.target.value as Draft["status"])}>
+          <select className="input mt-1 w-full" value={form.status} disabled={!editable} onChange={(e) => set("status", e.target.value as Draft["status"])}>
             <option value="active">Active: bills can be approved</option>
             <option value="blocked">Blocked: every bill is held</option>
             <option value="inactive">Inactive: every bill is held</option>
@@ -168,7 +170,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
         <label className="block text-body md:col-span-2">
           <span className="font-medium">Other names on their bills</span>
           <span className="block text-meta text-slate">One per line: short names, trading names, the wording of a logo.</span>
-          <textarea className="input mt-1 h-20 w-full py-2" value={form.aliases} disabled={!lead} onChange={(e) => set("aliases", e.target.value)} />
+          <textarea className="input mt-1 h-20 w-full py-2" value={form.aliases} disabled={!editable} onChange={(e) => set("aliases", e.target.value)} />
         </label>
         {text("mc", "MC number", "4 to 8 digits", "MC-123456")}
         {text("usdot", "USDOT number", "5 to 8 digits", "1234567")}
@@ -176,7 +178,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
         {text("domain", "Email or web domain", "The part after @ on their emails", "lonestardrayage.com")}
         <label className="block text-body md:col-span-2">
           <span className="font-medium">Remit-to address</span>
-          <textarea className="input mt-1 h-16 w-full py-2" value={form.remitTo} disabled={!lead} onChange={(e) => set("remitTo", e.target.value)} />
+          <textarea className="input mt-1 h-16 w-full py-2" value={form.remitTo} disabled={!editable} onChange={(e) => set("remitTo", e.target.value)} />
         </label>
         <div className="md:col-span-2">
           <label className="block text-body">
@@ -194,12 +196,12 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
               autoComplete="off"
               inputMode="numeric"
               value={form.bankAccount}
-              disabled={!lead}
+              disabled={!editable}
               onChange={(e) => set("bankAccount", e.target.value)}
               placeholder={form.bankLast4 ? `•••• ${form.bankLast4}` : "Account number"}
             />
           </label>
-          {form.bankLast4 && lead && (
+          {form.bankLast4 && editable && (
             <label className="mt-2 flex items-center gap-2 text-body">
               <input type="checkbox" checked={form.clearBank} onChange={(e) => set("clearBank", e.target.checked)} />
               Remove the bank details on file
@@ -207,7 +209,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
           )}
         </div>
         <label className="flex items-start gap-2 text-body">
-          <input type="checkbox" className="mt-1" checked={form.taxExempt} disabled={!lead} onChange={(e) => set("taxExempt", e.target.checked)} />
+          <input type="checkbox" className="mt-1" checked={form.taxExempt} disabled={!editable} onChange={(e) => set("taxExempt", e.target.checked)} />
           <span>
             Tax exempt
             <span className="block text-meta text-slate">A bill from them that charges tax is held.</span>
@@ -218,7 +220,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
             type="checkbox"
             className="mt-1"
             checked={form.allowInference}
-            disabled={!lead}
+            disabled={!editable}
             onChange={(e) => set("allowInference", e.target.checked)}
           />
           <span>
@@ -228,7 +230,7 @@ function Editor({ draft, lead, held, onClose, onSaved }: { draft: Draft; lead: b
         </label>
       </div>
 
-      {lead && (
+      {editable && (
         <div className="mt-5 border-t border-rule pt-4">
           <label className="block text-body">
             <span className="font-medium">Why?</span>
@@ -298,20 +300,18 @@ export function Vendors() {
   const grid = "lg:grid lg:grid-cols-[minmax(180px,1.6fr)_96px_minmax(150px,1.3fr)_104px_80px_96px_120px] lg:items-center lg:gap-x-3";
 
   return (
-    <div className="max-w-7xl px-3 py-4 sm:px-5 sm:py-5">
+    <div className="w-full px-3 py-4 sm:px-5 sm:py-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-page font-bold leading-tight">Vendors</h1>
           <p className="mt-1 text-body text-slate">
             {list ? `${list.length} approved ${list.length === 1 ? "vendor" : "vendors"}. ` : ""}
-            {lead ? "Only vendors here can have bills approved." : "Only the AP lead can add or change vendors."}
+            {lead ? "Only vendors here can have bills approved." : "Anyone can add a vendor; only the AP lead can change one."}
           </p>
         </div>
-        {lead && (
-          <button className="btn btn-primary" onClick={() => setDraft(blank())}>
-            <Plus size={15} aria-hidden /> Add vendor
-          </button>
-        )}
+        <button className="btn btn-primary" onClick={() => setDraft(blank())}>
+          <Plus size={15} aria-hidden /> Add vendor
+        </button>
       </div>
 
       {waiting.length > 0 && (
@@ -336,11 +336,9 @@ export function Vendors() {
                     ))}
                   </span>
                 </span>
-                {lead && (
-                  <button className="btn btn-sm" onClick={() => setDraft(blank(w.name))}>
-                    <Plus size={13} aria-hidden /> Add as a vendor
-                  </button>
-                )}
+                <button className="btn btn-sm" onClick={() => setDraft(blank(w.name))}>
+                  <Plus size={13} aria-hidden /> Add as a vendor
+                </button>
               </li>
             ))}
           </ul>

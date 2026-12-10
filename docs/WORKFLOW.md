@@ -216,7 +216,7 @@ A fact that two of our vendors share (a factoring company's bank, a broker's MC 
 domain) proves nothing and is not used. When a person confirms with **Same company as**, the name read
 is saved as an alias and matches by name from then on.
 
-**Where the facts come from.** The AP lead can enter them on the **Vendors** screen, with a reason
+**Where the facts come from.** Anyone can add a vendor with them on the **Vendors** screen (only the AP lead can change one), with a reason
 (audited; a bank number is kept only as a fingerprint and its last 4). Otherwise each vendor's facts are
 learned from its approved bills (automatic or by a person), and only fill what is empty: never
 overwritten. A number is learned only when the page shows one value for it; a domain only when it looks

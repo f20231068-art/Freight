@@ -1,4 +1,4 @@
-"""D-81: the AP lead keeps the list of approved vendors."""
+"""D-81, D-94: anyone adds an approved vendor; the AP lead keeps the list."""
 
 from sqlalchemy import select
 from test_pipeline import world  # noqa: F401
@@ -44,10 +44,18 @@ def test_the_lead_adds_a_vendor_and_the_bank_number_is_never_kept(world):  # noq
         assert "ending 4321" in kept[-1]
 
 
-def test_only_the_lead_changes_vendors_and_a_reason_is_needed(world):  # noqa: F811
-    assert world.client.post("/api/vendors", json=NEW, headers=ANALYST).status_code == 409
+def test_anyone_adds_a_vendor_but_only_the_lead_changes_one(world):  # noqa: F811
+    assert world.client.post("/api/vendors", json=NEW, headers=ANALYST).status_code == 200
+    vid = next(v["id"] for v in vendors(world)["vendors"] if v["name"] == "Summit Haulers LLC")
+    edit = {**NEW, "bankAccount": "111122223333"}
+    assert world.client.put(f"/api/vendors/{vid}", json=edit, headers=ANALYST).status_code == 409
+    got = next(v for v in vendors(world)["vendors"] if v["id"] == vid)
+    assert got["bankLast4"] == "4321"
+
+
+def test_a_reason_is_needed(world):  # noqa: F811
     no_reason = {**NEW, "reason": ""}
-    assert world.client.post("/api/vendors", json=no_reason, headers=LEAD).status_code == 409
+    assert world.client.post("/api/vendors", json=no_reason, headers=ANALYST).status_code == 409
 
 
 def test_bad_or_duplicate_details_are_refused(world):  # noqa: F811

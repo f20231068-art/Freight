@@ -717,11 +717,12 @@ def _digits_only(value) -> str:
 def save_vendor(
     session, form: dict, user: User, fingerprint, existing: int | None = None, recheck=False
 ) -> list[int]:
-    """D-81: the AP lead adds or changes an approved vendor. A bank account number is never
-    stored: only its keyed fingerprint and last four digits. Returns invoices to check again."""
+    """D-81, D-94: anyone adds an approved vendor; only the AP lead changes one. A bank account
+    number is never stored: only its keyed fingerprint and last four digits. Returns invoices
+    to check again."""
     _need_reason(str(form.get("reason") or ""))
-    if user.role != UserRole.LEAD:
-        raise Refused("Only the AP lead can add or change vendors.")
+    if existing is not None and user.role != UserRole.LEAD:
+        raise Refused("Only the AP lead can change a vendor.")
     name = " ".join(str(form.get("name") or "").split())[:200]
     if not normalise_name(name):
         raise Refused("A vendor name is required.")

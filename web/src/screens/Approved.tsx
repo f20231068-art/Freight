@@ -62,6 +62,8 @@ export function Approved() {
     { label: "All approved", list: approved, Icon: CircleCheck },
   ];
 
+  const heldVendors = new Set(onHold.map((g) => g.vendor)).size;
+
   return (
     <div className="px-3 py-4 sm:px-5 sm:py-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -89,15 +91,20 @@ export function Approved() {
         ))}
       </dl>
 
-      {onHold.map((g) => (
-        <p key={g.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-panel bg-need-tint px-4 py-2.5 text-body text-need">
+      {/* One line however many there are: warnings never stack. */}
+      {onHold.length > 0 && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 rounded-panel bg-need-tint px-4 py-2.5 text-body text-need">
           <PauseCircle size={16} aria-hidden />
-          <span>One approved invoice from {g.vendor} is on hold while a possible duplicate is checked.</span>
-          <Link to={`/duplicates/${g.id}`} className="font-semibold underline underline-offset-2">
-            Compare them
+          <span>
+            {onHold.length === 1
+              ? `One approved invoice from ${onHold[0].vendor} is on hold while a possible duplicate is checked.`
+              : `${onHold.length} approved invoices from ${heldVendors === 1 ? onHold[0].vendor : `${heldVendors} vendors`} are on hold while possible duplicates are checked.`}
+          </span>
+          <Link to={onHold.length === 1 ? `/duplicates/${onHold[0].id}` : "/duplicates"} className="font-semibold underline underline-offset-2">
+            {onHold.length === 1 ? "Compare them" : "Review duplicates"}
           </Link>
         </p>
-      ))}
+      )}
 
       <div className="mt-4 flex gap-1" role="group" aria-label="Filter">
         {VIEWS.map((v) => (
